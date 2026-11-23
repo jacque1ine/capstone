@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<title>User flow and tap budget</title>
+
+</head>
+<body>
+
+
+
+
+<style>
+body{margin:0}
+</style>
+
+<div style="width: 2400px; height: 820px; box-sizing: border-box; background: #F4F5F7; color: #12161C; font-family: Inter, system-ui, sans-serif; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 40px; font-weight: 800">How a crew uses the app</h1>
+<div style="font-size: 20px; color: #505B69">Design goal: the fewest taps between "dispatched" and "seeing the floor the robot is on". Max navigation depth = 2 screens from the map.</div>
+</div>
+
+<div style="display: flex; gap: 64px; align-items: flex-start">
+<section style="width: 1100px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">How the app is broken out</h2>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Department</b><span style="font-size: 15px; color: #505B69; line-height: 20px">Waterloo Fire Rescue</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Station</b><span style="font-size: 15px; color: #505B69; line-height: 20px">4 stations, Stn 1–4</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFF4DF; border: 3px solid #FFB020; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Truck</b><span style="font-size: 15px; color: #3D4652; line-height: 20px">The crew that gets dispatched</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Robot + iPad</b><span style="font-size: 15px; color: #505B69; line-height: 20px">Paired to the truck</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Incident</b><span style="font-size: 15px; color: #505B69; line-height: 20px">One per call, address from dispatch</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="width: 150px; height: 132px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 18px">Floors</b><span style="font-size: 15px; color: #505B69; line-height: 20px">Basement, 1, 2, 3</span></div>
+</div>
+<div style="font-size: 17px; color: #505B69; line-height: 26px; max-width: 1060px">Why the truck, not the station or platoon: stations send trucks to different calls at the same time, and each truck runs with its own crew (standard response is one truck staffed by four). So the iPad and robot belong to a truck. Platoon is never a screen — the shift calendar fills it in for the record.</div>
+</section>
+
+<section style="flex: 1; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">Tap budget</h2>
+<table style="border-collapse: collapse; width: 100%; font-size: 17px; background: #FFFFFF; border: 2px solid #D9DDE3; border-radius: 14px; overflow: hidden">
+<thead><tr style="background: #E9ECF0; text-align: left">
+<th style="padding: 10px 16px; font-weight: 800">Task</th><th style="padding: 10px 16px; font-weight: 800; width: 90px">Taps</th><th style="padding: 10px 16px; font-weight: 800; width: 100px">Target</th><th style="padding: 10px 16px; font-weight: 800">How</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Pick truck at shift start</td><td style="padding: 9px 16px; font-weight: 800">2</td><td style="padding: 9px 16px">≤ 2</td><td style="padding: 9px 16px; color: #505B69">Station, then truck (0 if iPad stays on truck)</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Open the map after dispatch</td><td style="padding: 9px 16px; font-weight: 800">1</td><td style="padding: 9px 16px">≤ 1</td><td style="padding: 9px 16px; color: #505B69">START SCAN (0 with dispatch auto-open)</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">See the floor the robot is on</td><td style="padding: 9px 16px; font-weight: 800">0</td><td style="padding: 9px 16px">0</td><td style="padding: 9px 16px; color: #505B69">Map auto-follows the robot's floor</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Look at another floor</td><td style="padding: 9px 16px; font-weight: 800">1</td><td style="padding: 9px 16px">1</td><td style="padding: 9px 16px; color: #505B69">Floor rail, always visible</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Take manual control</td><td style="padding: 9px 16px; font-weight: 800">1</td><td style="padding: 9px 16px">1</td><td style="padding: 9px 16px; color: #505B69">DRIVE</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Save Home</td><td style="padding: 9px 16px; font-weight: 800">2</td><td style="padding: 9px 16px">≤ 2</td><td style="padding: 9px 16px; color: #505B69">SET HOME HERE, then a label (label = save)</td></tr>
+<tr style="border-top: 1px solid #E3E6EA"><td style="padding: 9px 16px">Send robot Home</td><td style="padding: 9px 16px; font-weight: 800">1</td><td style="padding: 9px 16px">1</td><td style="padding: 9px 16px; color: #505B69">On Map and Drive</td></tr>
+<tr style="border-top: 1px solid #E3E6EA; background: #FDECEC"><td style="padding: 9px 16px; font-weight: 700">Stop the robot</td><td style="padding: 9px 16px; font-weight: 800">1</td><td style="padding: 9px 16px">1</td><td style="padding: 9px 16px; color: #505B69">STOP on every incident screen</td></tr>
+</tbody></table>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 800">On a call</h2>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">SHIFT START</span><b style="font-size: 21px">Pick truck</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">2 taps · once</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">DISPATCHED</span><b style="font-size: 21px">START SCAN</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">1 tap</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFF4DF; border: 3px solid #FFB020; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">ON SCENE</span><b style="font-size: 21px">Map follows robot's floor</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">0 taps</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">OPTIONAL</span><b style="font-size: 21px">Check another floor</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">1 tap</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">OPTIONAL</span><b style="font-size: 21px">DRIVE robot</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">1 tap</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">AT ENTRY POINT</span><b style="font-size: 21px">Save Home</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">2 taps</span></div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B97A7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 2px solid #D9DDE3; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #505B69">DONE</span><b style="font-size: 21px">Return Home</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #9A5A00">1 tap</span></div>
+<div style="width: 24px"></div>
+<div style="flex: 1; height: 150px; box-sizing: border-box; border-radius: 16px; background: #FDECEC; border: 3px solid #C42127; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #8E1A1F">ANY TIME</span><b style="font-size: 21px">STOP</b><span style="margin-top: auto; font-size: 18px; font-weight: 800; color: #8E1A1F">1 tap, every screen</span></div>
+</div>
+</section>
+
+</div>
+
+
+</body>
+</html>

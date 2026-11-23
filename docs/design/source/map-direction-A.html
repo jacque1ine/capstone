@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<title>Direction A · Command map</title>
+
+</head>
+<body>
+
+
+
+
+<style>
+body{margin:0}
+</style>
+
+<div style="width: 1194px; height: 834px; position: relative; overflow: hidden; background: #F5F7FA; color: #111827; font-family: Inter, system-ui, sans-serif">
+<svg role="img" aria-label="Floor 1 map: robot in the kitchen, Home at the front door, back-right room not explored" viewBox="-130 -110 1194 834" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs><pattern id="gridA" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#E1E6ED" stroke-width="1"></path></pattern><pattern id="hatchA" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#EEF1F5"></rect><line x1="0" y1="0" x2="0" y2="12" stroke="#CBD3DD" stroke-width="4"></line></pattern></defs>
+<rect x="-130" y="-110" width="1194" height="834" fill="#F5F7FA"></rect>
+<rect x="-130" y="-110" width="1194" height="834" fill="url(#gridA)"></rect>
+<rect x="60" y="60" width="680" height="440" fill="#FFFFFF"></rect>
+<rect x="500" y="300" width="240" height="200" fill="url(#hatchA)"></rect>
+<text x="620" y="406" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#5A6576">Not explored</text>
+<g stroke="#1F2933" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 60 H740 M60 60 V500 M740 60 V300 M60 500 H190 M260 500 H500"></path><path d="M330 60 V180 M330 240 V300"></path><path d="M60 300 H150 M210 300 H380 M440 300 H740"></path><path d="M500 300 V360 M500 420 V500"></path></g>
+<path d="M740 300 V500 M500 500 H740" stroke="#9AA4B2" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" fill="none"></path>
+<g stroke="#5A6576" stroke-width="2" fill="none"><rect x="600" y="80" width="120" height="90" rx="4"></rect><path d="M615 80 V170 M630 80 V170 M645 80 V170 M660 80 V170 M675 80 V170 M690 80 V170 M705 80 V170"></path></g>
+<text x="660" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#5A6576">Stairs</text>
+<polyline points="225,478 225,400 180,340 180,250 250,180 360,210 470,200 520,236" fill="none" stroke="#B45309" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"></polyline>
+<circle cx="520" cy="240" r="46" fill="#FFB020" opacity="0.16"></circle>
+<path d="M520 240 L596 206 A84 84 0 0 1 596 274 Z" fill="#FFB020" opacity="0.3"></path>
+<circle cx="520" cy="240" r="19" fill="none" stroke="#1F2933" stroke-width="1.5"></circle>
+<circle cx="520" cy="240" r="17" fill="#FFB020" stroke="#FFFFFF" stroke-width="4"></circle>
+<path d="M513 232 L530 240 L513 248 Z" fill="#1F2933"></path>
+<path d="M225 500 C225 500 205 478 205 464 A20 20 0 0 1 245 464 C245 478 225 500 225 500 Z" fill="#0B63CE" stroke="#FFFFFF" stroke-width="3"></path>
+<path d="M216 466 L225 457 L234 466 M218.5 464 V473 H231.5 V464" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="150" y="514" width="150" height="32" rx="16" fill="#FFFFFF" stroke="#0B63CE" stroke-width="2"></rect>
+<text x="225" y="535" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0B63CE">Home · Front door</text>
+</svg>
+
+<div style="position: absolute; left: 24px; top: 24px; box-sizing: border-box; padding: 16px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 28px; font-weight: 700; letter-spacing: -0.01em; line-height: 34px">123 Example Street</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 500; color: #4B5563"><span>Structure fire</span><span style="width: 4px; height: 4px; border-radius: 2px; background: #9AA4B2"></span><span style="font-variant-numeric: tabular-nums">06:42 on scene</span><span style="width: 4px; height: 4px; border-radius: 2px; background: #9AA4B2"></span><span>Pumper 1</span></div>
+</div>
+
+<div style="position: absolute; right: 24px; top: 24px; height: 64px; box-sizing: border-box; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); display: flex; align-items: center; font-size: 18px; font-weight: 600">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 20px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2" fill="currentColor"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg><span>Mapping</span></div>
+<div style="width: 1px; height: 32px; background: #E3E7ED"></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 20px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#12804A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"></path></svg><span>Strong</span></div>
+<div style="width: 1px; height: 32px; background: #E3E7ED"></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 20px; font-variant-numeric: tabular-nums"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="2" y="7" width="18" height="10" rx="2"></rect><path d="M23 11v2"></path><rect x="4.5" y="9.5" width="10" height="5" fill="currentColor" stroke="none"></rect></svg><span>78%</span></div>
+</div>
+
+<nav aria-label="Floors" style="position: absolute; left: 24px; top: 168px; width: 120px; box-sizing: border-box; padding: 12px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); display: flex; flex-direction: column; gap: 10px; align-items: stretch">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; color: #4B5563; text-align: center; padding-top: 4px">FLOOR</div>
+<button style="height: 96px; border-radius: 18px; border: none; background: #F1F3F6; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer"><span style="font-size: 34px; font-weight: 700; color: #111827">2</span><span style="font-size: 15px; font-weight: 600; color: #4B5563">Partial</span></button>
+<button aria-pressed="true" style="height: 96px; border-radius: 18px; border: none; background: #111827; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; position: relative"><span style="position: absolute; top: 10px; right: 10px; width: 14px; height: 14px; border-radius: 7px; background: #FFB020; border: 2px solid #111827; box-shadow: 0 0 0 2px #FFB020"></span><span style="font-size: 34px; font-weight: 700; color: #FFFFFF">1</span><span style="font-size: 15px; font-weight: 600; color: #FFD27A">Robot</span></button>
+<button style="height: 96px; border-radius: 18px; border: none; background: #F1F3F6; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer"><span style="font-size: 34px; font-weight: 700; color: #111827">B</span><span style="font-size: 15px; font-weight: 600; color: #4B5563">None</span></button>
+<div style="height: 1px; background: #E3E7ED; margin: 2px 4px"></div>
+<button style="height: 72px; border-radius: 18px; border: none; background: #FFF4DB; font-family: inherit; color: #7A4700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 15px; font-weight: 700; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7A4700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"></path></svg>Following</button>
+</nav>
+
+<div style="position: absolute; left: 24px; bottom: 24px; height: 56px; box-sizing: border-box; padding: 0 20px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); display: flex; align-items: center; gap: 20px; font-size: 15px; font-weight: 600; color: #374151">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #FFB020; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #1F2933"></span>Robot</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #0B63CE"></span>Home</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 0; border-top: 3px dotted #B45309"></span>Breadcrumbs</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 0; border-top: 4px solid #1F2933"></span>Wall</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 0; border-top: 3px dashed #9AA4B2"></span>Guessed</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(45deg, #CBD3DD 0 3px, #EEF1F5 3px 7px)"></span>Not explored</span>
+</div>
+
+<div style="position: absolute; right: 24px; bottom: 24px; width: 264px; display: flex; flex-direction: column; gap: 12px">
+<a href="Drive.dc.html" style="height: 128px; box-sizing: border-box; border-radius: 24px; background: #FFB020; color: #111827; text-decoration: none; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); display: flex; align-items: center; gap: 16px; padding: 0 24px"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5" fill="currentColor"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path></svg><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Drive</span><span style="font-size: 15px; font-weight: 600; color: #5C3A00">Manual control</span></span></a>
+<button style="height: 88px; box-sizing: border-box; border-radius: 22px; border: none; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); font-family: inherit; display: flex; align-items: center; gap: 14px; padding: 0 24px; font-size: 22px; font-weight: 700; color: #111827; cursor: pointer"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0B63CE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>Return Home</button>
+<button style="height: 88px; box-sizing: border-box; border-radius: 22px; border: none; background: #C42127; box-shadow: 0 1px 2px rgba(16,24,40,0.08), 0 8px 24px rgba(16,24,40,0.12); font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 26px; font-weight: 800; letter-spacing: 0.06em; color: #FFFFFF; cursor: pointer"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"></path></svg>STOP</button>
+</div>
+</div>
+
+
+</body>
+</html>
