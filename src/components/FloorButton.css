@@ -1,0 +1,95 @@
+/* Floor rail, left edge on every screen. Floor buttons are critical controls: 116 pt. */
+
+.floor-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--touch-gap);
+  background: var(--color-surface);
+  border-radius: var(--radius-large-panel);
+  box-shadow: var(--shadow-floating);
+  padding: 14px;
+}
+
+.floor-rail-title {
+  font-size: var(--font-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+.floor-btn {
+  position: relative;
+  width: var(--touch-critical);
+  height: var(--touch-critical);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.floor-number {
+  font-size: 40px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.floor-caption {
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.floor-selected {
+  background: var(--color-floor-selected-bg);
+  color: var(--color-floor-selected-text);
+}
+
+.floor-selected .floor-caption {
+  color: var(--color-floor-selected-caption);
+}
+
+.floor-robot-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-robot);
+  border: 2px solid var(--color-robot-outline);
+}
+
+.floor-rail-divider {
+  height: 1px;
+  background: var(--color-divider);
+  margin: 2px 8px;
+}
+
+/* "Following" chip under the rail: the map tracks the robot's floor. */
+.follow-chip {
+  min-height: var(--touch-min);
+  border-radius: var(--radius-chip);
+  background: var(--color-follow-bg);
+  color: var(--color-follow-text);
+  font-size: var(--font-caption);
+  font-weight: var(--weight-bold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+}
+
+.follow-chip.follow-off {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
