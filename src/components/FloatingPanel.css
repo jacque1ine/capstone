@@ -1,0 +1,36 @@
+/* Floating white panels over the map (Direction A). */
+
+.panel {
+  border-radius: var(--radius-large-panel);
+  box-shadow: var(--shadow-floating);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.panel-padded {
+  padding: var(--space-panel-padding) 20px;
+}
+
+/* Alert panel: only for the signal-lost banner. Red means STOP and danger only. */
+.panel-alert {
+  background: var(--color-stop);
+  color: var(--color-on-stop);
+}
+
+.panel-title {
+  font-size: var(--font-title);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+.panel-subtitle {
+  font-size: var(--font-label);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.panel-alert .panel-subtitle {
+  color: var(--color-on-stop);
+  opacity: 0.95;
+}
