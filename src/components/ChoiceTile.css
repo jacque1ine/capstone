@@ -1,0 +1,33 @@
+/* Choice tile: Home labels and floor confirmation. One tap labels and confirms. */
+
+.choice-tile {
+  min-height: var(--touch-critical);
+  min-width: 200px;
+  flex: 1 1 0;
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  border: 2px solid var(--color-divider);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 20px;
+}
+
+.choice-tile:active {
+  background: var(--color-surface-muted);
+}
+
+.choice-label {
+  font-size: var(--font-button);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
+
+.choice-sublabel {
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
