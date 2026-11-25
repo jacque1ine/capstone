@@ -34,7 +34,7 @@ export function FloorMap({
   const view = useMemo(() => {
     if (!map) return null
     // Fit the floor into the screen, leaving room for the floating panels.
-    const inset = { left: 190, right: 300, top: 130, bottom: 120 }
+    const inset = { left: 300, right: 320, top: 140, bottom: 120 }
     const availableW = width - inset.left - inset.right
     const availableH = height - inset.top - inset.bottom
     const scale = Math.min(availableW / map.bounds.w, availableH / map.bounds.h)
@@ -128,7 +128,7 @@ export function FloorMap({
               key={`h${i}`}
               cx={toX(h.x)}
               cy={toY(h.y)}
-              r={1.4 * scale}
+              r={heatRadius(h.temp) * scale}
               fill={`url(#heat-${i})`}
             />
           ))}
@@ -281,6 +281,16 @@ export function heatColour(temp: number): string {
   const t = Math.max(0, Math.min(1, (temp - 30) / 120))
   const i = Math.min(stops.length - 1, Math.floor(t * stops.length))
   return stops[i]
+}
+
+/**
+ * Hotter reads bigger. A warm-but-ordinary reading must not paint a blob the
+ * size of a room: that is exactly the "misleading or incomplete data" risk in
+ * the sustainability notes.
+ */
+function heatRadius(temp: number): number {
+  const t = Math.max(0, Math.min(1, (temp - 35) / 100))
+  return 0.5 + t * 1.3
 }
 
 function conePath(cx: number, cy: number, theta: number, r: number): string {
