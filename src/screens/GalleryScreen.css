@@ -1,0 +1,77 @@
+/* The component gallery. Not part of the app: a workbench for checking the
+   parts against the visual language sheet and for glove testing. */
+
+.gallery {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 32px 40px 80px;
+  background: var(--color-map-background);
+}
+
+.gallery-head h1 {
+  font-size: 34px;
+  font-weight: var(--weight-bold);
+  margin: 0 0 6px;
+}
+
+.gallery-head p {
+  margin: 0 0 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-label);
+  font-weight: var(--weight-semibold);
+}
+
+.gallery-section {
+  border-top: 1px solid var(--color-divider);
+  padding-top: 20px;
+  margin-top: 28px;
+}
+
+.gallery-section h2 {
+  font-size: var(--font-title);
+  font-weight: var(--weight-bold);
+  margin: 0;
+}
+
+.gallery-note {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+}
+
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 18px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  gap: var(--touch-gap);
+  width: min(760px, 100%);
+}
+
+.gallery-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.gallery-map {
+  position: relative;
+  width: 340px;
+  height: 240px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  box-shadow: var(--shadow-floating);
+}
