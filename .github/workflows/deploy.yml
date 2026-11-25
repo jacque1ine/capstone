@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+# Builds the app and publishes it to GitHub Pages so the team and WFR can open
+# it on an iPad without running anything locally.
+#
+# Note: Pages on a private repository needs a paid GitHub plan (Pro, Team or
+# Enterprise). On a free account, either make the repository public or keep
+# testing over Wi-Fi with `npm run dev -- --host`.
+#
+# The published build is a TEST BUILD in one respect: VITE_LOGGING is off here,
+# so the event log and the test panel are not in it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a queued run replaces an older one rather than racing.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Test the hard rules
+        run: npm test
+
+      - name: Build
+        # The repository name is the path GitHub Pages serves this from.
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
