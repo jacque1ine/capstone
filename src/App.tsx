@@ -53,7 +53,12 @@ function AppShell() {
   return (
     <div className="scout-root">
       <Routes>
-        <Route path={ROUTES.ready} element={<ReadyScreen />} />
+        {/* A scan is ended by holding END SCAN, never by navigating. With one
+            running, Ready would claim the robot is idle, so it redirects. */}
+        <Route
+          path={ROUTES.ready}
+          element={scan ? <Navigate to={ROUTES.map} replace /> : <ReadyScreen />}
+        />
         {/* Deep-linking into a scan that is not running lands on Ready
             rather than on an empty map. */}
         <Route

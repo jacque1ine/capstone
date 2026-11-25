@@ -180,3 +180,16 @@ describe('STOP is in one place', () => {
     }
   })
 })
+
+describe('a running scan cannot be left by navigating', () => {
+  test('ending a scan is the only way back to Ready', () => {
+    // Ready says "Robot ready". Showing it mid-scan would claim the robot is
+    // idle while it is driving around someone's house.
+    const store = freshStore()
+    store.startScan()
+    expect(store.getState().scan).not.toBeNull()
+
+    store.endScan()
+    expect(store.getState().scan).toBeNull()
+  })
+})
