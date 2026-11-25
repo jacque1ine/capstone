@@ -9,6 +9,13 @@ The app currently runs entirely on **fake data**: there is no robot link yet.
 Every screen and every state works, so the interface can be tested with
 firefighters before the robot is wired up (dev-plan Phase 2).
 
+**Live:** https://jacque1ine.github.io/capstone/ — deployed from `main` by
+GitHub Actions on every push. The repository is private; the published site is
+public, which is how Pages works outside an Enterprise plan. It is a prototype
+on fake data, so there is nothing real on it.
+
+Add `?gallery` to that URL for every component in every state.
+
 ## Run it
 
 ```bash
