@@ -109,8 +109,9 @@ export function MapScreen() {
         </div>
       </div>
 
-      {/* Bottom-right: Drive, Return Home, STOP. Same place on every screen. */}
-      <div className="slot slot-bottom-right">
+      {/* Bottom-right: Drive, Return Home, STOP. Same place on every screen.
+          STOP is in the safety layer, so a sheet's scrim never dims it. */}
+      <div className="slot slot-bottom-right safety-layer">
         <div className="stack map-actions">
           <Button
             variant="primary"
@@ -144,7 +145,7 @@ export function MapScreen() {
         </div>
       </div>
 
-      {sheet === 'floorConfirm' ? <FloorConfirmSheet floors={floors} /> : null}
+      <FloorConfirmSheet floors={floors} open={sheet === 'floorConfirm'} />
     </>
   )
 }
@@ -153,11 +154,13 @@ export function MapScreen() {
  * Crews carry the robot between floors, so it is set down without knowing
  * where it is. One tap says which floor (decisions log, 2026-11-25).
  */
-export function FloorConfirmSheet({ floors }: { floors: FloorId[] }) {
+export function FloorConfirmSheet({ floors, open }: { floors: FloorId[]; open: boolean }) {
   return (
     <Sheet
+      open={open}
+      onClose={() => store.closeSheet()}
       title="Which floor is the robot on?"
-      subtitle="The robot was carried. Tap the floor it is standing on now."
+      description="The robot was carried, so it does not know. Tap the floor it is standing on now."
       position="centre"
       footer={
         <Button variant="secondary" size="sm" label="Cancel" id="floor-cancel" onPress={() => store.closeSheet()} />
@@ -166,7 +169,9 @@ export function FloorConfirmSheet({ floors }: { floors: FloorId[] }) {
       {[...floors].reverse().map((floor) => (
         <ChoiceTile
           key={floor}
+          badge={floor}
           label={floor === 'B' ? 'Basement' : `Floor ${floor}`}
+          sublabel={store.link.getMap(floor)?.coverage === 'none' ? 'Not mapped yet' : 'Already mapped'}
           onPress={() => store.confirmRobotFloor(floor)}
         />
       ))}

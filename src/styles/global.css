@@ -122,3 +122,13 @@ button {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* --- Safety layer ---------------------------------------------------------
+   STOP must be visible and work in 1 tap on every screen, including while a
+   sheet is open. The scrim sits at z-index 40, so anything the crew must still
+   be able to reach is raised above it here rather than being dimmed with the
+   rest of the screen. Nothing else belongs in this layer. */
+
+.safety-layer {
+  z-index: 60;
+}
