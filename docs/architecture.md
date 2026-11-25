@@ -95,15 +95,36 @@ rather than three copies.
 ## Rules that are structural, not stylistic
 
 **There is exactly one STOP, and the app shell draws it.** `StopButton` is
-rendered by `App`, pinned bottom-right, above the sheet scrim. No screen
-renders STOP, so no screen can move it, forget it, or let a sheet cover it;
-a test fails if a screen tries. This is also why sheets run with Radix's
-`modal={false}`: a modal dialog makes everything underneath inert, which
-would break the one rule that cannot break.
+rendered by `App`, pinned in the **top-left corner**, above the sheet scrim.
+No screen renders STOP, so no screen can move it, forget it, or let a sheet
+cover it; a test fails if a screen tries. This is also why sheets run with
+Radix's `modal={false}`: a modal dialog makes everything underneath inert,
+which would break the one rule that cannot break.
 
-Everything else along the bottom of a screen keeps clear of that corner
-through `--layout-stop-column`. The joystick is bottom-left for the same
-reason: the hand that stops the robot is never the hand that is driving it.
+Why that corner, since it deviates from the mock-ups:
+
+- A corner is the fastest target to hit without looking, because the two
+  screen edges stop the finger for you (Fitts's law). The crew is watching
+  the robot, not the iPad.
+- Accidental touches cluster where the hands grip the tablet and the thumbs
+  rest — the bottom and the sides. The top band is the one place no hand
+  rests while driving, so STOP cannot be knocked by accident there.
+- Safety guidance for e-stops says the same thing in other words:
+  unobstructed, isolated from other controls, always in the same place.
+
+**`STOP_ZONE` is exclusive.** Nothing else is ever placed in it. Screens start
+their content after `--layout-stop-zone-width` / `-height`: the top band is a
+single `.top-bar` row that begins to the right of the zone, and the floor rail
+starts below it. If something new needs to go near the top-left, it does not
+go there.
+
+**Navigation is a pinned bottom bar.** Map and Drive, drawn by the shell like
+STOP, in the same place on every screen, so getting between them never depends
+on finding the right button on the screen you are on. Drive is therefore not
+duplicated as a button on the Map screen.
+
+The joystick is bottom-right, under the right thumb, since most people are
+right-handed; the Home buttons sit bottom-left, clear of it.
 
 **The URL says which screen is showing.** Hash routes (`#/ready`, `#/map`,
 `#/drive`, `#/gallery`), because GitHub Pages would 404 on a refresh of
