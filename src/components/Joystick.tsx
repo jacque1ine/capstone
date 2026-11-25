@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DRIVE_HZ } from '../robot/types'
+import { DRIVE_HZ, JOYSTICK_KNOB_RATIO, JOYSTICK_SIZE } from '../config'
 import { log } from '../lib/log'
 import './Joystick.css'
 
@@ -16,7 +16,7 @@ import './Joystick.css'
  * lifting anywhere still releases.
  */
 export function Joystick({
-  size = 260,
+  size = JOYSTICK_SIZE,
   onCommand,
   onRelease,
   disabled = false,
@@ -33,7 +33,7 @@ export function Joystick({
   const padRef = useRef<HTMLDivElement>(null)
 
   const radius = size / 2
-  const knobRadius = size * 0.26
+  const knobRadius = size * JOYSTICK_KNOB_RATIO
 
   // One timer for the whole hold: exactly DRIVE_HZ, not once per pointer move.
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { log } from '../lib/log'
+import { END_SCAN_HOLD_MS } from '../config'
 import './HoldToConfirm.css'
 
 /**
@@ -11,7 +12,7 @@ import './HoldToConfirm.css'
  */
 export function HoldToConfirm({
   label,
-  holdMs = 1500,
+  holdMs = END_SCAN_HOLD_MS,
   onConfirm,
   id,
 }: {

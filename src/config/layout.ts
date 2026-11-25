@@ -1,0 +1,84 @@
+/**
+ * Layout numbers that are not design tokens.
+ *
+ * Colours, type sizes, radii, spacing and touch targets live in
+ * docs/design/tokens.json and are read through src/styles/tokens.ts. What is
+ * left here is geometry: how much room the floating panels need, and how big
+ * the corner view is. Change it here, not inside a component.
+ */
+
+/**
+ * Room the floating panels take along each edge of the map, in CSS px at the
+ * reference size. They scale with the viewport (see mapInsetsFor), because the
+ * panels themselves do not shrink: touch targets are a physical size.
+ */
+export const MAP_INSETS = {
+  /** floor rail + its "Robot moved floors" button */
+  left: 300,
+  /** Drive, Return Home, STOP */
+  right: 320,
+  /** scan panel and status cluster */
+  top: 140,
+  /** legend */
+  bottom: 120,
+} as const
+
+/** The size the designs were drawn at: iPad 11-inch landscape. */
+export const REFERENCE_SIZE = { width: 1194, height: 834 } as const
+
+/** Small map inside the corner view: nothing floats over it. */
+export const COMPACT_MAP_INSET = 16
+
+/** Corner view on the Drive screen. */
+export const CORNER_VIEW = { width: 320, height: 220 } as const
+
+/** Joystick diameter. Well above the 116 pt critical size. */
+export const JOYSTICK_SIZE = 260
+
+/** Knob diameter as a fraction of the pad. */
+export const JOYSTICK_KNOB_RATIO = 0.26
+
+/** Width of the action stack and the STOP button on Drive. */
+export const ACTION_COLUMN_WIDTH = 300
+export const DRIVE_STOP_WIDTH = 260
+
+/**
+ * The floating panels are a fixed physical size on every iPad: a 116 pt button
+ * must stay 116 pt whatever the screen. So the insets are the same number of
+ * pixels everywhere, and a smaller screen simply leaves the map less room.
+ *
+ * The clamp is the floor: on a screen too small for the panels and a usable
+ * map, the map keeps this share rather than collapsing to nothing. Panels
+ * overlapping the map's edge is the lesser problem, since the map is a
+ * background and the panels are the controls.
+ */
+export const MIN_MAP_SHARE = 0.4
+
+export function mapInsetsFor(width: number, height: number) {
+  const scaleX = Math.min(1, (width * (1 - MIN_MAP_SHARE)) / (MAP_INSETS.left + MAP_INSETS.right))
+  const scaleY = Math.min(1, (height * (1 - MIN_MAP_SHARE)) / (MAP_INSETS.top + MAP_INSETS.bottom))
+  return {
+    left: MAP_INSETS.left * scaleX,
+    right: MAP_INSETS.right * scaleX,
+    top: MAP_INSETS.top * scaleY,
+    bottom: MAP_INSETS.bottom * scaleY,
+  }
+}
+
+/**
+ * Layout constants the stylesheets need. Set once on :root, so a number lives
+ * in this file and not in both a component and a CSS file.
+ */
+export function layoutVariables(): Record<string, string> {
+  return {
+    '--layout-action-column': `${ACTION_COLUMN_WIDTH}px`,
+    '--layout-stop-width': `${DRIVE_STOP_WIDTH}px`,
+    '--layout-corner-width': `${CORNER_VIEW.width}px`,
+    '--layout-corner-height': `${CORNER_VIEW.height}px`,
+    '--layout-joystick': `${JOYSTICK_SIZE}px`,
+    // Room a bottom sheet must leave for the STOP column and the joystick, so
+    // a sheet never sits on top of a control the crew may need.
+    '--layout-sheet-clear-left': `${DRIVE_STOP_WIDTH + 40}px`,
+    '--layout-sheet-clear-right': `${JOYSTICK_SIZE + 60}px`,
+  }
+}

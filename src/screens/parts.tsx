@@ -2,6 +2,7 @@ import { StatusCluster, StatusPill } from '../components/StatusPill'
 import { heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
 import { color } from '../styles/tokens'
+import { LOW_BATTERY_PERCENT } from '../config'
 import type { RobotState } from '../robot/types'
 import './parts.css'
 
@@ -45,13 +46,13 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
         icon="battery"
         label="Robot battery"
         value={`${Math.round(robot.robotBattery)}%`}
-        tone={robot.robotBattery <= 20 ? 'warn' : 'neutral'}
+        tone={robot.robotBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
       />
       <StatusPill
         icon="thermal"
         label="Thermal camera battery"
         value={`${Math.round(robot.thermalBattery)}%`}
-        tone={robot.thermalBattery <= 20 ? 'warn' : 'neutral'}
+        tone={robot.thermalBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
       />
     </StatusCluster>
   )

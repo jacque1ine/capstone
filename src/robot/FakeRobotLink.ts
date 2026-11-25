@@ -2,6 +2,7 @@ import type { RobotLink } from './RobotLink'
 import { fakeFloors, fakeMapFor } from './fakeMap'
 import type { DriveCommand, FloorId, FloorMapData, RobotState } from './types'
 import { log } from '../lib/log'
+import { FAKE_PUBLISH_MS, FAKE_ROBOT_START, FAKE_TURN_RATE } from '../config'
 
 /**
  * A robot that only exists in the browser. Drives, maps, drains its batteries
@@ -20,13 +21,13 @@ export class FakeRobotLink implements RobotLink {
 
   constructor() {
     this.state = {
-      pose: { x: 7.1, y: 5.2, theta: 0.1 },
-      floor: '1',
-      robotBattery: 78,
-      thermalBattery: 46,
+      pose: { ...FAKE_ROBOT_START.pose },
+      floor: FAKE_ROBOT_START.floor,
+      robotBattery: FAKE_ROBOT_START.robotBattery,
+      thermalBattery: FAKE_ROBOT_START.thermalBattery,
       signal: 'strong',
       mapping: true,
-      hottestTemp: 118,
+      hottestTemp: FAKE_ROBOT_START.hottestTemp,
       lastUpdate: Date.now(),
       lifted: false,
     }
@@ -38,7 +39,7 @@ export class FakeRobotLink implements RobotLink {
 
   connect(): void {
     if (this.timer !== null) return
-    this.timer = window.setInterval(() => this.tick(), 100)
+    this.timer = window.setInterval(() => this.tick(), FAKE_PUBLISH_MS)
   }
 
   disconnect(): void {
@@ -130,8 +131,8 @@ export class FakeRobotLink implements RobotLink {
 
     let { x, y, theta } = this.state.pose
     if (this.command) {
-      const dt = 0.1
-      theta += this.command.turn * 1.2 * dt
+      const dt = FAKE_PUBLISH_MS / 1000
+      theta += this.command.turn * FAKE_TURN_RATE * dt
       const v = this.command.forward * this.command.speedLimit
       x += Math.cos(theta) * v * dt
       y += Math.sin(theta) * v * dt
