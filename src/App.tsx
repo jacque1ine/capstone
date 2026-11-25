@@ -5,6 +5,7 @@ import { MapScreen } from './screens/MapScreen'
 import { DriveScreen } from './screens/DriveScreen'
 import { GalleryScreen } from './screens/GalleryScreen'
 import { StopButton } from './components/StopButton'
+import { NavBar } from './components/NavBar'
 import { DevPanel } from './dev/DevPanel'
 import { store } from './state/store'
 import { ROUTES, setNavigator } from './state/navigation'
@@ -67,8 +68,11 @@ function AppShell() {
         <Route path="*" element={<Navigate to={ROUTES.ready} replace />} />
       </Routes>
 
-      {/* One STOP, same corner on every screen, above the sheet scrim. */}
+      {/* One STOP, same place on every screen, above the sheet scrim. */}
       {onGallery ? null : <StopButton />}
+
+      {/* Nav bar only during a scan: before one there is nowhere to go. */}
+      {onGallery || !scan ? null : <NavBar />}
 
       <div className="rotate-notice">
         <strong>Turn the iPad sideways</strong>

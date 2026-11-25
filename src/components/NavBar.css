@@ -1,0 +1,46 @@
+/* Bottom nav bar, pinned centre. Tabs are critical-control height: Drive is
+   one, and the two must be the same size. */
+
+.nav-bar {
+  position: fixed;
+  bottom: var(--space-screen-inset);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--color-surface);
+  border-radius: var(--radius-large-panel);
+  box-shadow: var(--shadow-floating);
+  z-index: 30;
+}
+
+.nav-tab {
+  min-width: 190px;
+  min-height: var(--layout-nav-height);
+  border-radius: var(--radius-chip);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+/* The screen you are on is filled, not just tinted: colour is never the only
+   signal, so the label weight and the fill change together. */
+.nav-tab-on {
+  background: var(--color-floor-selected-bg);
+  color: var(--color-floor-selected-text);
+}
+
+.nav-tab:active {
+  background: var(--color-surface-muted);
+}
+
+.nav-tab-on:active {
+  background: var(--color-floor-selected-bg);
+}
