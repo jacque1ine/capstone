@@ -1,0 +1,62 @@
+/* END SCAN: press and hold, with a filling ring. */
+
+.hold-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-min);
+  padding: 0 20px;
+  border-radius: var(--radius-button);
+  background: var(--color-surface-muted);
+  border: 2px solid var(--color-divider);
+  color: var(--color-text);
+  text-align: left;
+  touch-action: none;
+}
+
+.hold-active {
+  background: var(--color-follow-bg);
+  border-color: var(--color-warn);
+}
+
+.hold-ring {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.hold-ring-track {
+  fill: none;
+  stroke: var(--color-divider);
+  stroke-width: 5;
+}
+
+.hold-ring-fill {
+  fill: none;
+  stroke: var(--color-warn);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 26px 26px;
+}
+
+.hold-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hold-label {
+  font-size: var(--font-label);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.02em;
+}
+
+.hold-sublabel {
+  font-size: var(--font-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.hold-active .hold-sublabel {
+  color: var(--color-warn);
+}
