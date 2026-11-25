@@ -1,0 +1,54 @@
+/* Test builds only: deliberately small and plain so it never reads as part of
+   the firefighter interface. */
+
+.dev-tab,
+.dev-panel {
+  position: absolute;
+  z-index: 200;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dev-tab {
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.75);
+  color: #fff;
+  border-radius: 0 0 10px 10px;
+  padding: 2px 12px;
+  opacity: 0.6;
+}
+
+.dev-panel {
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.92);
+  color: #fff;
+  border-radius: 0 0 14px 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 420px;
+}
+
+.dev-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dev-panel button {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+.dev-readout {
+  opacity: 0.7;
+}
