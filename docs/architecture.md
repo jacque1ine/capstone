@@ -94,10 +94,22 @@ rather than three copies.
 
 ## Rules that are structural, not stylistic
 
-**STOP is in its own layer.** `.safety-layer` sits above the sheet scrim, so a
-sheet dims the screen without ever dimming or blocking STOP. This is also why
-sheets run with Radix's `modal={false}`: a modal dialog makes everything
-underneath inert, which would break the one rule that cannot break.
+**There is exactly one STOP, and the app shell draws it.** `StopButton` is
+rendered by `App`, pinned bottom-right, above the sheet scrim. No screen
+renders STOP, so no screen can move it, forget it, or let a sheet cover it;
+a test fails if a screen tries. This is also why sheets run with Radix's
+`modal={false}`: a modal dialog makes everything underneath inert, which
+would break the one rule that cannot break.
+
+Everything else along the bottom of a screen keeps clear of that corner
+through `--layout-stop-column`. The joystick is bottom-left for the same
+reason: the hand that stops the robot is never the hand that is driving it.
+
+**The URL says which screen is showing.** Hash routes (`#/ready`, `#/map`,
+`#/drive`, `#/gallery`), because GitHub Pages would 404 on a refresh of
+`/map`. The store changes screens by calling `navigateTo`, which the router
+registers on mount, so the store stays free of React. Deep-linking into
+`#/map` without a scan running lands on Ready rather than on an empty map.
 
 **Disabled controls say why.** A dashed button with "No signal" or "Save Home
 first" under it, never a greyed shape. Colour is never the only signal: every
