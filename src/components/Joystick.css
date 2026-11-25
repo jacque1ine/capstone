@@ -1,0 +1,62 @@
+/* The joystick is the only drag in the app. Bottom-right, under the right thumb. */
+
+.joystick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  border: 2px solid var(--color-divider);
+  touch-action: none; /* the browser must not steal the drag for scrolling */
+}
+
+.joystick-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+}
+
+.joystick-cross {
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-divider);
+}
+
+.joystick-knob {
+  position: relative;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 3px solid var(--color-robot-outline);
+  transition: transform 40ms linear;
+}
+
+.joystick-held .joystick-knob {
+  transition: none;
+}
+
+.joystick-hint {
+  position: absolute;
+  bottom: 16px;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.joystick-held .joystick-hint {
+  color: var(--color-warn);
+}
+
+.joystick-disabled {
+  border-style: dashed;
+  border-color: var(--color-disabled-border);
+}
+
+.joystick-disabled .joystick-knob {
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-border);
+}

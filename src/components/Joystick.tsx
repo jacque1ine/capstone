@@ -1,0 +1,116 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { DRIVE_HZ } from '../robot/types'
+import { log } from '../lib/log'
+import './Joystick.css'
+
+/**
+ * Hold-to-drive. The hard rule: send drive commands about 10 times a second
+ * while held, and nothing at all when released.
+ *
+ * Releasing does not send a stop command, it stops sending. The robot's own
+ * watchdog stops it when commands stop arriving (within 1 s), which also
+ * covers the cases a stop message could not: a dead tab, a dropped link, an
+ * iPad that went to sleep mid-drive.
+ *
+ * Pointer capture means a thumb that slides off the pad still drives, and
+ * lifting anywhere still releases.
+ */
+export function Joystick({
+  size = 260,
+  onCommand,
+  onRelease,
+  disabled = false,
+}: {
+  size?: number
+  /** forward and turn, each -1..1. Called at about DRIVE_HZ while held. */
+  onCommand: (forward: number, turn: number) => void
+  onRelease: () => void
+  disabled?: boolean
+}) {
+  const [knob, setKnob] = useState<{ x: number; y: number } | null>(null)
+  const vector = useRef({ forward: 0, turn: 0 })
+  const held = useRef(false)
+  const padRef = useRef<HTMLDivElement>(null)
+
+  const radius = size / 2
+  const knobRadius = size * 0.26
+
+  // One timer for the whole hold: exactly DRIVE_HZ, not once per pointer move.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!held.current) return
+      onCommand(vector.current.forward, vector.current.turn)
+    }, 1000 / DRIVE_HZ)
+    return () => window.clearInterval(id)
+  }, [onCommand])
+
+  const update = useCallback(
+    (clientX: number, clientY: number) => {
+      const pad = padRef.current
+      if (!pad) return
+      const box = pad.getBoundingClientRect()
+      const dx = clientX - (box.left + box.width / 2)
+      const dy = clientY - (box.top + box.height / 2)
+      const limit = radius - knobRadius
+      const dist = Math.hypot(dx, dy)
+      const k = dist > limit ? limit / dist : 1
+      const x = dx * k
+      const y = dy * k
+      setKnob({ x, y })
+      vector.current = {
+        forward: clamp(-y / limit),
+        turn: clamp(-x / limit),
+      }
+    },
+    [radius, knobRadius],
+  )
+
+  const release = useCallback(() => {
+    if (!held.current) return
+    held.current = false
+    vector.current = { forward: 0, turn: 0 }
+    setKnob(null)
+    log('drive.release')
+    onRelease()
+  }, [onRelease])
+
+  return (
+    <div
+      ref={padRef}
+      className={`joystick${disabled ? ' joystick-disabled' : ''}${knob ? ' joystick-held' : ''}`}
+      style={{ width: size, height: size }}
+      role="application"
+      aria-label="Drive joystick: hold and drag to drive, let go to stop"
+      onPointerDown={(e) => {
+        if (disabled) return
+        ;(e.target as Element).setPointerCapture(e.pointerId)
+        held.current = true
+        log('drive.hold')
+        update(e.clientX, e.clientY)
+      }}
+      onPointerMove={(e) => {
+        if (!held.current) return
+        update(e.clientX, e.clientY)
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
+    >
+      <div className="joystick-ring" />
+      <div className="joystick-cross" aria-hidden />
+      <div
+        className="joystick-knob"
+        style={{
+          width: knobRadius * 2,
+          height: knobRadius * 2,
+          transform: `translate(${knob?.x ?? 0}px, ${knob?.y ?? 0}px)`,
+        }}
+      />
+      <span className="joystick-hint">{knob ? 'Driving' : 'Hold to drive'}</span>
+    </div>
+  )
+}
+
+function clamp(v: number): number {
+  return Math.max(-1, Math.min(1, v))
+}
