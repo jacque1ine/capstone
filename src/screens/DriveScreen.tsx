@@ -19,10 +19,10 @@ import './DriveScreen.css'
  * Manual control. The camera view fills the screen with the map in the corner;
  * tapping the corner swaps them.
  *
- * STOP is pinned bottom-right by the app shell, the same corner as on every
- * other screen, so the joystick sits bottom-left under the left thumb. The
- * two hands never cross, and the hand that stops the robot is never the hand
- * that is driving it.
+ * The joystick is bottom-right, under the right thumb, because most people
+ * are right-handed. STOP is not down here at all: the app shell pins it
+ * top-centre, away from both thumbs, so it is in the same place on every
+ * screen and cannot be hit while driving.
  */
 export function DriveScreen() {
   const { home, selectedFloor, speed, sheet } = useScout()
@@ -59,26 +59,16 @@ export function DriveScreen() {
         <span className="corner-label">{swapped ? 'Camera' : `Floor ${selectedFloor}`}</span>
       </button>
 
-      <div className="slot slot-top-left">
-        <div className="stack">
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="back"
-            label="Map"
-            id="back-to-map"
-            onPress={() => store.go('map')}
-          />
-          <TempReadout temp={robot?.hottestTemp ?? 20} />
-        </div>
-      </div>
-
-      <div className="slot slot-top-right">
+      {/* The top band, right of STOP's corner. No back button: the nav bar
+          at the bottom is how you get back to the map. */}
+      <div className="top-bar">
+        <TempReadout temp={robot?.hottestTemp ?? 20} />
         <RobotStatus robot={robot} />
       </div>
 
-      {/* Home controls: blue, and never beside STOP. Hidden while the Save
-          Home sheet is open: the question replaces the button that asked it. */}
+      {/* Home controls: bottom-left, clear of the joystick and the nav bar.
+          Hidden while the Save Home sheet is open: the question replaces the
+          button that asked it. */}
       <div className="drive-home-controls" hidden={sheet === 'saveHome'}>
         <FloatingPanel padded={false}>
           <div className="drive-home-inner">
@@ -106,10 +96,9 @@ export function DriveScreen() {
         </FloatingPanel>
       </div>
 
-      {/* Bottom-left, left thumb: speed, then the joystick. STOP is pinned
-          bottom-right by the app shell and is never drawn here. */}
-      <div className="slot slot-bottom-left">
-        <div className="drive-left">
+      {/* Bottom-right, right thumb: speed, then the joystick. */}
+      <div className="slot slot-bottom-right">
+        <div className="drive-right">
           <div className="speed-toggle" role="group" aria-label="Speed">
             <button
               type="button"

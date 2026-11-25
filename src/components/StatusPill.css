@@ -13,8 +13,8 @@
 .status-pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 20px;
+  gap: 9px;
+  padding: 0 15px;
   min-height: var(--touch-min);
   font-size: var(--font-label);
   font-weight: var(--weight-bold);

@@ -42,3 +42,9 @@
   font-size: var(--font-label);
   font-weight: var(--weight-bold);
 }
+
+/* The status cluster never shrinks: a battery percentage cut in half is
+   worse than a scan title cut short. */
+.status-cluster {
+  flex: 0 0 auto;
+}

@@ -38,10 +38,11 @@ export function MapScreen() {
         state={lost ? 'frozen' : 'live'}
       />
 
-      {/* The left column: scan panel, floor rail, "robot moved floors".
-          One column rather than two free-floating slots, so the rail can
-          never land on top of the scan panel on a shorter screen. */}
-      <div className="left-column">
+      {/* The top band, right of STOP's corner: the scan and END SCAN on the
+          left, the status cluster on the right, in one row so neither can
+          ever land on the other. */}
+      <div className="top-bar">
+        <div className="top-bar-main">
         {lost ? (
           <FloatingPanel tone="alert">
             <div className="lost-banner">
@@ -67,12 +68,17 @@ export function MapScreen() {
 
         {/* How old the frozen map is, kept with the banner that froze it. */}
         {lost ? (
-          <FloatingPanel tone="alert">
-            <DataAge seconds={ageSeconds} />
-          </FloatingPanel>
-        ) : null}
+            <FloatingPanel tone="alert">
+              <DataAge seconds={ageSeconds} />
+            </FloatingPanel>
+          ) : null}
+        </div>
 
-        {/* Floors. 0 taps to see the robot's floor, 1 tap to look at another. */}
+        <RobotStatus robot={robot} />
+      </div>
+
+      {/* Floors, down the left edge, starting below STOP's zone. */}
+      <div className="left-column">
         <div className="stack floor-column">
           <FloorRail>
             {[...floors].reverse().map((floor) => (
@@ -99,30 +105,15 @@ export function MapScreen() {
         </div>
       </div>
 
-      <div className="slot slot-top-right">
-        <RobotStatus robot={robot} />
-      </div>
-
       {/* Bottom-left: the legend. */}
       <div className="slot slot-bottom-left legend-slot">
         <Legend />
       </div>
 
-      {/* Bottom-right: Drive and Return Home, stacked directly above the
-          pinned STOP, which the app shell draws. */}
+      {/* Bottom-right: Return Home. Drive is one of the nav bar's two
+          destinations, so it is not duplicated here. */}
       <div className="slot slot-bottom-right map-action-slot">
         <div className="stack map-actions">
-          <Button
-            variant="primary"
-            size="xl"
-            icon="drive"
-            label="Drive"
-            sublabel="Manual control"
-            disabled={lost}
-            disabledReason={lost ? 'No signal' : undefined}
-            id="drive"
-            onPress={() => store.go('drive')}
-          />
           <Button
             variant="home"
             size="lg"

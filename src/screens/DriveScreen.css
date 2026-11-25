@@ -40,7 +40,7 @@
   position: absolute;
   left: 50%;
   /* Under the reticle, in the empty middle of the view: the top band holds
-     the readouts and the status cluster, the bottom band the controls. */
+     the readouts, the bottom band the controls. */
   top: calc(50% + 110px);
   transform: translateX(-50%);
   max-width: 440px;
@@ -84,10 +84,10 @@
   border-radius: 12px;
 }
 
-/* The small view in the top-right corner: tap to swap. */
+/* The small view, under the top band on the right: tap to swap. */
 .corner-view {
   position: absolute;
-  top: 110px;
+  top: calc(var(--space-screen-inset) + var(--touch-min) + var(--touch-gap) + 8px);
   right: var(--space-screen-inset);
   width: var(--layout-corner-width);
   height: var(--layout-corner-height);
@@ -117,28 +117,27 @@
   z-index: 2;
 }
 
-/* The Home controls sit in the gap between the joystick and the pinned STOP,
-   so neither can ever be covered. */
+/* Bottom-left: clear of the joystick on the right and of the nav bar in the
+   middle, stacked so two buttons fit the narrow column. */
 .drive-home-controls {
   position: absolute;
-  left: var(--layout-sheet-clear-left);
-  right: var(--layout-sheet-clear-right);
+  left: var(--space-screen-inset);
   bottom: var(--space-screen-inset);
-  display: flex;
-  justify-content: center;
   z-index: 20;
 }
 
 .drive-home-inner {
   display: flex;
+  flex-direction: column;
   gap: var(--touch-gap);
   padding: 12px;
+  width: 300px;
 }
 
-.drive-left {
+.drive-right {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--touch-gap);
 }
 
