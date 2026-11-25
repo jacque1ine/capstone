@@ -1,0 +1,25 @@
+.scan-panel {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 420px;
+}
+
+.scan-panel > div:first-child {
+  flex: 1 1 auto;
+}
+
+.lost-banner {
+  min-width: 420px;
+}
+
+.map-actions {
+  width: 300px;
+  align-items: stretch;
+}
+
+/* The floor rail and the actions must never be covered by the map labels. */
+.slot-left,
+.slot-bottom-right {
+  z-index: 20;
+}
