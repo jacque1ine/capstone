@@ -22,6 +22,7 @@ export function FloorMap({
   showHeat = true,
   width = 1194,
   height = 834,
+  compact = false,
 }: {
   map: FloorMapData | null
   pose: Pose | null
@@ -30,11 +31,15 @@ export function FloorMap({
   showHeat?: boolean
   width?: number
   height?: number
+  /** Small view, e.g. the corner map on Drive: no room is needed for panels. */
+  compact?: boolean
 }) {
   const view = useMemo(() => {
     if (!map) return null
     // Fit the floor into the screen, leaving room for the floating panels.
-    const inset = { left: 300, right: 320, top: 140, bottom: 120 }
+    const inset = compact
+      ? { left: 16, right: 16, top: 16, bottom: 16 }
+      : { left: 300, right: 320, top: 140, bottom: 120 }
     const availableW = width - inset.left - inset.right
     const availableH = height - inset.top - inset.bottom
     const scale = Math.min(availableW / map.bounds.w, availableH / map.bounds.h)
@@ -44,7 +49,7 @@ export function FloorMap({
     const toX = (x: number) => originX + (x - map.bounds.x) * scale
     const toY = (y: number) => originY + (map.bounds.h - (y - map.bounds.y)) * scale
     return { scale, toX, toY }
-  }, [map, width, height])
+  }, [map, width, height, compact])
 
   if (!map || !view) {
     return (
@@ -109,15 +114,17 @@ export function FloorMap({
               strokeWidth={2}
               strokeDasharray="8 6"
             />
-            <text
-              className="map-label"
-              x={toX(r.x + r.w / 2)}
-              y={toY(r.y + r.h / 2)}
-              textAnchor="middle"
-              dominantBaseline="middle"
-            >
-              Not explored
-            </text>
+            {compact ? null : (
+              <text
+                className="map-label"
+                x={toX(r.x + r.w / 2)}
+                y={toY(r.y + r.h / 2)}
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Not explored
+              </text>
+            )}
           </g>
         ))}
 
@@ -156,14 +163,11 @@ export function FloorMap({
                 strokeWidth={1.5}
               />
             ))}
-            <text
-              className="map-label"
-              x={toX(r.x + r.w / 2)}
-              y={toY(r.y) + 24}
-              textAnchor="middle"
-            >
-              Stairs
-            </text>
+            {compact ? null : (
+              <text className="map-label" x={toX(r.x + r.w / 2)} y={toY(r.y) + 24} textAnchor="middle">
+                Stairs
+              </text>
+            )}
           </g>
         ))}
 
@@ -247,7 +251,7 @@ export function FloorMap({
         ) : null}
       </svg>
 
-      {home && home.floor === map.floor ? (
+      {home && home.floor === map.floor && !compact ? (
         <div
           className="home-pin-label"
           style={{ left: `${(toX(home.x) / width) * 100}%`, top: `${(toY(home.y) / height) * 100}%` }}

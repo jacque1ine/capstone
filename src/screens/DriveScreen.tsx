@@ -30,18 +30,21 @@ export function DriveScreen() {
   const lost = robot?.signal === 'lost'
   const map = store.link.getMap(selectedFloor)
 
-  const mapView = (
+  const mapView = (compact: boolean) => (
     <FloorMap
       map={map}
       pose={robot && robot.floor === selectedFloor ? robot.pose : null}
       home={home}
       state={lost ? 'frozen' : 'live'}
+      compact={compact}
+      width={compact ? 320 : 1194}
+      height={compact ? 220 : 834}
     />
   )
 
   return (
     <>
-      {swapped ? mapView : <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} />}
+      {swapped ? mapView(false) : <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} />}
 
       {/* Corner view: tap to swap the big and small views. */}
       <button
@@ -51,7 +54,7 @@ export function DriveScreen() {
         onClick={() => setSwapped((s) => !s)}
       >
         <div className="corner-inner">
-          {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView}
+          {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView(true)}
         </div>
         <span className="corner-label">{swapped ? 'Camera' : `Floor ${selectedFloor}`}</span>
       </button>
