@@ -28,7 +28,8 @@ export function useNow(intervalMs = 1000): number {
 
 /** "2:14 PM" */
 export function clockTime(t: number): string {
-  return new Date(t).toLocaleTimeString('en-CA', {
+  // en-US, not en-CA: en-CA renders "4:03 p.m.", and the screens say "4:03 PM".
+  return new Date(t).toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
