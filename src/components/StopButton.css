@@ -1,0 +1,18 @@
+/* The one STOP, in the one place it is ever drawn.
+
+   Bottom-right on every screen, above everything including the sheet scrim
+   (z-index sits above .sheet-scrim and .sheet). Nothing else may be placed in
+   this corner: the layout variables below reserve it. */
+
+.stop-slot {
+  position: fixed;
+  right: var(--space-screen-inset);
+  bottom: var(--space-screen-inset);
+  width: var(--layout-stop-column);
+  z-index: 100;
+}
+
+.stop-slot .btn {
+  width: 100%;
+  justify-content: center;
+}

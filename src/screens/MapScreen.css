@@ -38,23 +38,29 @@
   min-width: 420px;
 }
 
-.map-actions {
-  width: var(--layout-action-column);
-  align-items: stretch;
+/* Drive and Return Home stack directly above the pinned STOP, aligned to the
+   same column, so the bottom-right corner reads as one group of actions with
+   STOP always the last and largest. */
+.map-action-slot {
+  bottom: calc(var(--space-screen-inset) + var(--touch-critical) + var(--touch-gap));
+  z-index: 20;
 }
 
-.slot-bottom-right {
-  z-index: 20;
+.map-actions {
+  width: var(--layout-stop-column);
+  align-items: stretch;
 }
 
 /* The legend sits to the right of the floor rail and left of the action
    column, so it cannot collide with either however tall the left column gets
    (the signal-lost state adds a banner to it). It wraps rather than dropping
    items: every symbol on the map needs its key. */
-.slot-bottom-left {
+/* Scoped to the legend, not to every bottom-left slot: the Drive screen uses
+   that corner for the joystick. */
+.legend-slot {
   left: calc(var(--space-screen-inset) * 2 + var(--layout-rail-width));
   max-width: calc(
-    100% - var(--layout-rail-width) - var(--layout-action-column) - var(--space-screen-inset) * 4
+    100% - var(--layout-rail-width) - var(--layout-stop-column) - var(--space-screen-inset) * 4
   );
 }
 

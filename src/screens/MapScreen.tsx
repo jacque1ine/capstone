@@ -104,13 +104,13 @@ export function MapScreen() {
       </div>
 
       {/* Bottom-left: the legend. */}
-      <div className="slot slot-bottom-left">
+      <div className="slot slot-bottom-left legend-slot">
         <Legend />
       </div>
 
-      {/* Bottom-right: Drive, Return Home, STOP. Same place on every screen.
-          STOP is in the safety layer, so a sheet's scrim never dims it. */}
-      <div className="slot slot-bottom-right safety-layer">
+      {/* Bottom-right: Drive and Return Home, stacked directly above the
+          pinned STOP, which the app shell draws. */}
+      <div className="slot slot-bottom-right map-action-slot">
         <div className="stack map-actions">
           <Button
             variant="primary"
@@ -132,14 +132,6 @@ export function MapScreen() {
             disabledReason={!home ? 'Save Home first' : lost ? 'No signal' : undefined}
             id="return-home"
             onPress={() => store.returnHome()}
-          />
-          <Button
-            variant="stop"
-            size="xl"
-            icon="stop"
-            label="STOP"
-            id="stop"
-            onPress={() => store.stopRobot()}
           />
         </div>
       </div>

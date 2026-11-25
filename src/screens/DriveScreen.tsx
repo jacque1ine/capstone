@@ -19,9 +19,10 @@ import './DriveScreen.css'
  * Manual control. The camera view fills the screen with the map in the corner;
  * tapping the corner swaps them.
  *
- * STOP sits bottom-left under the left thumb and the joystick bottom-right
- * under the right thumb, so the two-hand grip never crosses over itself and
- * STOP is never under the hand that is driving.
+ * STOP is pinned bottom-right by the app shell, the same corner as on every
+ * other screen, so the joystick sits bottom-left under the left thumb. The
+ * two hands never cross, and the hand that stops the robot is never the hand
+ * that is driving it.
  */
 export function DriveScreen() {
   const { home, selectedFloor, speed, sheet } = useScout()
@@ -105,16 +106,10 @@ export function DriveScreen() {
         </FloatingPanel>
       </div>
 
-      {/* Bottom-left, left thumb: STOP. */}
-      <div className="slot slot-bottom-left safety-layer">
-        <div className="drive-stop">
-          <Button variant="stop" size="xl" icon="stop" label="STOP" id="stop-drive" onPress={() => store.stopRobot()} />
-        </div>
-      </div>
-
-      {/* Bottom-right, right thumb: speed, then the joystick. */}
-      <div className="slot slot-bottom-right">
-        <div className="drive-right">
+      {/* Bottom-left, left thumb: speed, then the joystick. STOP is pinned
+          bottom-right by the app shell and is never drawn here. */}
+      <div className="slot slot-bottom-left">
+        <div className="drive-left">
           <div className="speed-toggle" role="group" aria-label="Speed">
             <button
               type="button"

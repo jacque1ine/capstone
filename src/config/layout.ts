@@ -41,9 +41,16 @@ export const JOYSTICK_SIZE = 260
 /** Knob diameter as a fraction of the pad. */
 export const JOYSTICK_KNOB_RATIO = 0.26
 
-/** Width of the action stack and the STOP button on Drive. */
+/**
+ * STOP is pinned bottom-right on every screen and nothing else may be placed
+ * in that corner. Everything along the bottom of a screen keeps clear of this
+ * column, which is why it is a layout constant rather than a number inside a
+ * screen's stylesheet.
+ */
+export const STOP_COLUMN_WIDTH = 300
+
+/** The Drive / Return Home stack on the Map screen, directly above STOP. */
 export const ACTION_COLUMN_WIDTH = 300
-export const DRIVE_STOP_WIDTH = 260
 
 /**
  * The floating panels are a fixed physical size on every iPad: a 116 pt button
@@ -75,14 +82,14 @@ export function mapInsetsFor(width: number, height: number) {
 export function layoutVariables(): Record<string, string> {
   return {
     '--layout-action-column': `${ACTION_COLUMN_WIDTH}px`,
-    '--layout-stop-width': `${DRIVE_STOP_WIDTH}px`,
+    '--layout-stop-column': `${STOP_COLUMN_WIDTH}px`,
     '--layout-corner-width': `${CORNER_VIEW.width}px`,
     '--layout-corner-height': `${CORNER_VIEW.height}px`,
     '--layout-joystick': `${JOYSTICK_SIZE}px`,
     '--layout-rail-width': `${FLOOR_RAIL_WIDTH}px`,
-    // Room a bottom sheet must leave for the STOP column and the joystick, so
-    // a sheet never sits on top of a control the crew may need.
-    '--layout-sheet-clear-left': `${DRIVE_STOP_WIDTH + 40}px`,
-    '--layout-sheet-clear-right': `${JOYSTICK_SIZE + 60}px`,
+    // Room anything along the bottom must leave for the joystick on the left
+    // and the pinned STOP on the right, so nothing ever sits on either.
+    '--layout-sheet-clear-left': `${JOYSTICK_SIZE + 60}px`,
+    '--layout-sheet-clear-right': `${STOP_COLUMN_WIDTH + 40}px`,
   }
 }
