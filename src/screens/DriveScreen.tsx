@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
+import { Icon } from '../components/Icon'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloatingPanel } from '../components/FloatingPanel'
 import { FloorMap } from '../components/FloorMap'
@@ -9,10 +10,10 @@ import { RobotStatus, TempReadout } from './parts'
 import { store } from '../state/store'
 import { useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
+import { HOME_LABELS } from '../config'
 import { heatColour } from '../components/FloorMap'
 import './DriveScreen.css'
 
-const HOME_LABELS = ['Front door', 'Back door', 'Side door', 'Garage']
 
 /**
  * Manual control. The camera view fills the screen with the map in the corner;
@@ -37,8 +38,6 @@ export function DriveScreen() {
       home={home}
       state={lost ? 'frozen' : 'live'}
       compact={compact}
-      width={compact ? 320 : 1194}
-      height={compact ? 220 : 834}
     />
   )
 
@@ -77,8 +76,9 @@ export function DriveScreen() {
         <RobotStatus robot={robot} />
       </div>
 
-      {/* Home controls: blue, and never beside STOP. */}
-      <div className="drive-home-controls">
+      {/* Home controls: blue, and never beside STOP. Hidden while the Save
+          Home sheet is open: the question replaces the button that asked it. */}
+      <div className="drive-home-controls" hidden={sheet === 'saveHome'}>
         <FloatingPanel padded={false}>
           <div className="drive-home-inner">
             <Button
@@ -106,7 +106,7 @@ export function DriveScreen() {
       </div>
 
       {/* Bottom-left, left thumb: STOP. */}
-      <div className="slot slot-bottom-left">
+      <div className="slot slot-bottom-left safety-layer">
         <div className="drive-stop">
           <Button variant="stop" size="xl" icon="stop" label="STOP" id="stop-drive" onPress={() => store.stopRobot()} />
         </div>
@@ -145,7 +145,7 @@ export function DriveScreen() {
         </div>
       </div>
 
-      {sheet === 'saveHome' ? <SaveHomeSheet /> : null}
+      <SaveHomeSheet open={sheet === 'saveHome'} />
     </>
   )
 }
@@ -154,33 +154,50 @@ export function DriveScreen() {
  * Save Home: the label and the confirmation are the same tap, which is what
  * keeps Save Home at 2 taps. Home lives only for this scan.
  */
-export function SaveHomeSheet() {
+export function SaveHomeSheet({ open }: { open: boolean }) {
   return (
     <Sheet
+      open={open}
+      onClose={() => store.closeSheet()}
       title="Save this spot as Home?"
-      subtitle="The robot comes back here when you tap Return Home. Kept only for this scan."
+      description="The robot comes back here when you tap Return Home. Tap the way in you are standing at. Kept only for this scan."
+      position="bottom"
       footer={
         <Button variant="secondary" size="sm" label="Cancel" id="home-cancel" onPress={() => store.closeSheet()} />
       }
     >
       {HOME_LABELS.map((label) => (
-        <ChoiceTile key={label} label={label} onPress={() => store.saveHome(label)} />
+        <ChoiceTile key={label} icon="home" label={label} onPress={() => store.saveHome(label)} />
       ))}
     </Sheet>
   )
 }
 
 /**
- * Placeholder for the camera or thermal view until the FLIR ONE Pro reaches
- * ROS 2 (dev-plan Phase 0, the biggest technical unknown). It is drawn from
- * the heat scale so the colours on screen are already the ones that will ship.
+ * The camera view.
+ *
+ * There is no feed yet: how FLIR ONE Pro frames reach ROS 2 is the biggest
+ * open technical question (dev-plan Phase 0). So this is drawn as an obviously
+ * disconnected view rather than as a plausible-looking picture. A placeholder
+ * that looks like a real thermal image is the worst option on a screen whose
+ * whole job is telling the crew what is actually there.
  */
 function CameraView({ temp, frozen, small = false }: { temp: number; frozen?: boolean; small?: boolean }) {
   return (
     <div className={`camera-view${frozen ? ' camera-frozen' : ''}${small ? ' camera-small' : ''}`}>
-      <div className="camera-blob" style={{ background: heatColour(temp) }} />
-      <div className="camera-blob camera-blob-2" style={{ background: heatColour(temp * 0.6) }} />
-      {small ? null : <span className="camera-note">Camera view · placeholder until the thermal feed is wired up</span>}
+      <div className="camera-grid" aria-hidden />
+      <div className="camera-reticle" aria-hidden>
+        <span style={{ borderColor: heatColour(temp) }} />
+      </div>
+      {small ? null : (
+        <div className="camera-note">
+          <Icon name="thermal" size={24} />
+          <span>
+            <strong>No camera feed</strong>
+            Thermal view appears here once the FLIR camera is connected
+          </span>
+        </div>
+      )}
     </div>
   )
 }

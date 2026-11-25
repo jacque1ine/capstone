@@ -1,6 +1,14 @@
 import { useMemo } from 'react'
 import type { FloorMapData, HomePoint, Pose } from '../robot/types'
 import { color } from '../styles/tokens'
+import { useElementSize } from '../lib/useElementSize'
+import {
+  COMPACT_MAP_INSET,
+  HEAT_RADIUS_M,
+  HEAT_SCALE_RANGE_C,
+  REFERENCE_SIZE,
+  mapInsetsFor,
+} from '../config'
 import './FloorMap.css'
 
 export type MapState = 'live' | 'frozen' | 'empty'
@@ -20,8 +28,6 @@ export function FloorMap({
   home,
   state = 'live',
   showHeat = true,
-  width = 1194,
-  height = 834,
   compact = false,
 }: {
   map: FloorMapData | null
@@ -29,17 +35,21 @@ export function FloorMap({
   home: HomePoint | null
   state?: MapState
   showHeat?: boolean
-  width?: number
-  height?: number
   /** Small view, e.g. the corner map on Drive: no room is needed for panels. */
   compact?: boolean
 }) {
+  // The map is drawn at whatever size it actually has, so one layout covers
+  // every iPad, split screen and desktop browser.
+  const [containerRef, size] = useElementSize<HTMLDivElement>()
+  const width = size.width || REFERENCE_SIZE.width
+  const height = size.height || REFERENCE_SIZE.height
+
   const view = useMemo(() => {
     if (!map) return null
     // Fit the floor into the screen, leaving room for the floating panels.
     const inset = compact
-      ? { left: 16, right: 16, top: 16, bottom: 16 }
-      : { left: 300, right: 320, top: 140, bottom: 120 }
+      ? { left: COMPACT_MAP_INSET, right: COMPACT_MAP_INSET, top: COMPACT_MAP_INSET, bottom: COMPACT_MAP_INSET }
+      : mapInsetsFor(width, height)
     const availableW = width - inset.left - inset.right
     const availableH = height - inset.top - inset.bottom
     const scale = Math.min(availableW / map.bounds.w, availableH / map.bounds.h)
@@ -53,7 +63,7 @@ export function FloorMap({
 
   if (!map || !view) {
     return (
-      <div className="floor-map">
+      <div className="floor-map" ref={containerRef}>
         <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
           <Grid width={width} height={height} />
         </svg>
@@ -67,7 +77,7 @@ export function FloorMap({
   const { scale, toX, toY } = view
 
   return (
-    <div className={`floor-map${state === 'frozen' ? ' floor-map-frozen' : ''}`}>
+    <div className={`floor-map${state === 'frozen' ? ' floor-map-frozen' : ''}`} ref={containerRef}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid slice"
@@ -282,7 +292,8 @@ function Grid({ width, height }: { width: number; height: number }) {
 /** Low to high temperature, from the placeholder scale in tokens.json. Never STOP red. */
 export function heatColour(temp: number): string {
   const stops = color.heatScale
-  const t = Math.max(0, Math.min(1, (temp - 30) / 120))
+  const { low, high } = HEAT_SCALE_RANGE_C
+  const t = Math.max(0, Math.min(1, (temp - low) / (high - low)))
   const i = Math.min(stops.length - 1, Math.floor(t * stops.length))
   return stops[i]
 }
@@ -293,8 +304,9 @@ export function heatColour(temp: number): string {
  * the sustainability notes.
  */
 function heatRadius(temp: number): number {
-  const t = Math.max(0, Math.min(1, (temp - 35) / 100))
-  return 0.5 + t * 1.3
+  const { low, high } = HEAT_SCALE_RANGE_C
+  const t = Math.max(0, Math.min(1, (temp - low) / (high - low)))
+  return HEAT_RADIUS_M.min + t * (HEAT_RADIUS_M.max - HEAT_RADIUS_M.min)
 }
 
 function conePath(cx: number, cy: number, theta: number, r: number): string {
