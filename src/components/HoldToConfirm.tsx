@@ -10,6 +10,19 @@ import './HoldToConfirm.css'
  *
  * Letting go early cancels and the ring empties: nothing happens silently.
  */
+/**
+ * Capturing can throw if the pointer is already gone, e.g. a touch that ended
+ * between the event and the handler. The hold must still start: losing the
+ * capture only means the finger has to stay on the button.
+ */
+function capturePointer(element: Element, pointerId: number): void {
+  try {
+    element.setPointerCapture?.(pointerId)
+  } catch {
+    // no capture: the hold still works, it just does not follow the finger off
+  }
+}
+
 export function HoldToConfirm({
   label,
   holdMs = END_SCAN_HOLD_MS,
@@ -67,7 +80,7 @@ export function HoldToConfirm({
       className={`hold-btn${progress > 0 ? ' hold-active' : ''}`}
       aria-label={`${label}. Press and hold.`}
       onPointerDown={(e) => {
-        ;(e.target as Element).setPointerCapture?.(e.pointerId)
+        capturePointer(e.target as Element, e.pointerId)
         begin()
       }}
       onPointerUp={cancel}

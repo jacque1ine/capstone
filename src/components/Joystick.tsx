@@ -83,7 +83,12 @@ export function Joystick({
       aria-label="Drive joystick: hold and drag to drive, let go to stop"
       onPointerDown={(e) => {
         if (disabled) return
-        ;(e.target as Element).setPointerCapture(e.pointerId)
+        try {
+          ;(e.target as Element).setPointerCapture(e.pointerId)
+        } catch {
+          // Capture can throw if the pointer is already gone. Driving still
+          // works; the thumb just has to stay on the pad.
+        }
         held.current = true
         log('drive.hold')
         update(e.clientX, e.clientY)
