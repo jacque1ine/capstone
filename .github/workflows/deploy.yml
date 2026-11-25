@@ -36,6 +36,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Turns Pages on the first time this runs, so nobody has to find the
+      # setting, and sets the source to Actions.
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - run: npm ci
 
       - name: Check types
