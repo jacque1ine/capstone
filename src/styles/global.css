@@ -88,6 +88,25 @@ button {
   top: var(--space-screen-inset);
   right: var(--space-screen-inset);
 }
+/* The top band, to the right of STOP's corner: whatever the screen puts
+   there on the left, the status cluster on the right. One row, so the two
+   can never overlap however wide either gets. */
+.top-bar {
+  position: absolute;
+  z-index: 15;
+  top: var(--space-screen-inset);
+  left: calc(var(--layout-stop-zone-width) + var(--touch-gap));
+  right: var(--space-screen-inset);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
 .slot-left {
   top: 50%;
   left: var(--space-screen-inset);

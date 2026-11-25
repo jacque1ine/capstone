@@ -1,14 +1,19 @@
 /* The one STOP, in the one place it is ever drawn.
 
-   Bottom-right on every screen, above everything including the sheet scrim
-   (z-index sits above .sheet-scrim and .sheet). Nothing else may be placed in
-   this corner: the layout variables below reserve it. */
+   Top-left corner on every screen, in a zone nothing else may enter.
+   A corner is the fastest thing to hit without looking, and the top band is
+   the one place no hand rests while driving, so it cannot be hit by accident.
+   See STOP_ZONE in src/config/layout.ts for the reasoning in full.
+
+   Above the sheet scrim (z-index over .sheet-scrim and .sheet), so a modal
+   can never cover or dim it. Nothing else goes in this band: the panels on
+   on every screen keep clear of it through --layout-stop-zone-*. */
 
 .stop-slot {
   position: fixed;
-  right: var(--space-screen-inset);
-  bottom: var(--space-screen-inset);
-  width: var(--layout-stop-column);
+  top: var(--space-screen-inset);
+  left: var(--space-screen-inset);
+  width: var(--layout-stop-width);
   z-index: 100;
 }
 

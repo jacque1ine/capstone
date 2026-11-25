@@ -42,12 +42,30 @@ export const JOYSTICK_SIZE = 260
 export const JOYSTICK_KNOB_RATIO = 0.26
 
 /**
- * STOP is pinned bottom-right on every screen and nothing else may be placed
- * in that corner. Everything along the bottom of a screen keeps clear of this
- * column, which is why it is a layout constant rather than a number inside a
- * screen's stylesheet.
+ * STOP: pinned in the top-left corner on every screen, and nothing else is
+ * ever placed in that zone.
+ *
+ * Why the top-left corner:
+ * - A corner is the fastest target on a screen to hit without looking: the
+ *   two edges stop the finger for you, so the effective target is larger than
+ *   the button (Fitts's law). This matters when the crew is watching the
+ *   robot, not the iPad.
+ * - Accidental touches cluster along the bottom and sides, where the hands
+ *   grip the tablet and the thumbs rest while driving. STOP must never be hit
+ *   by accident, so it goes in the band no hand rests in.
+ * - Stable placement beats proximity for a rare, critical action: the hand
+ *   goes to the same corner on every screen without searching.
+ * - Safety guidance for e-stops (ISO 13850, ANSI/RIA R15.06 in spirit) is the
+ *   same point: unobstructed, isolated from other controls, always in reach.
+ *
+ * STOP_ZONE is the exclusive area. Everything else on every screen starts
+ * after it: see --layout-stop-zone-width / --layout-stop-zone-height.
  */
-export const STOP_COLUMN_WIDTH = 300
+export const STOP_WIDTH = 260
+export const STOP_ZONE = { width: 300, height: 164 } as const
+
+/** The bottom nav bar: Map and Drive, pinned, same place on every screen. */
+export const NAV_BAR_HEIGHT = 96
 
 /** The Drive / Return Home stack on the Map screen, directly above STOP. */
 export const ACTION_COLUMN_WIDTH = 300
@@ -82,14 +100,16 @@ export function mapInsetsFor(width: number, height: number) {
 export function layoutVariables(): Record<string, string> {
   return {
     '--layout-action-column': `${ACTION_COLUMN_WIDTH}px`,
-    '--layout-stop-column': `${STOP_COLUMN_WIDTH}px`,
+    '--layout-stop-width': `${STOP_WIDTH}px`,
+    '--layout-stop-zone-width': `${STOP_ZONE.width}px`,
+    '--layout-stop-zone-height': `${STOP_ZONE.height}px`,
+    '--layout-nav-height': `${NAV_BAR_HEIGHT}px`,
     '--layout-corner-width': `${CORNER_VIEW.width}px`,
     '--layout-corner-height': `${CORNER_VIEW.height}px`,
     '--layout-joystick': `${JOYSTICK_SIZE}px`,
     '--layout-rail-width': `${FLOOR_RAIL_WIDTH}px`,
-    // Room anything along the bottom must leave for the joystick on the left
-    // and the pinned STOP on the right, so nothing ever sits on either.
+    // Room anything along the bottom must leave for the joystick on the right.
     '--layout-sheet-clear-left': `${JOYSTICK_SIZE + 60}px`,
-    '--layout-sheet-clear-right': `${STOP_COLUMN_WIDTH + 40}px`,
+    '--layout-sheet-clear-right': `${JOYSTICK_SIZE + 60}px`,
   }
 }
