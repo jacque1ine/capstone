@@ -1,0 +1,123 @@
+# Architecture
+
+How the app is put together, and why. Read this before adding a screen or a
+feature; it is shorter than finding the rules out the hard way.
+
+## The one rule
+
+**Dependencies point downwards. Nothing lower ever imports from higher.**
+
+```
+  screens/      what a firefighter sees: Ready, Map, Drive, and the sheets
+      │
+  components/   the reusable parts: Button, FloorMap, Joystick, Sheet, …
+      │
+  state/        the app's own state: scan, floor, Home, which screen
+      │
+  robot/        the robot: one RobotLink interface, two implementations
+      │
+  config/ lib/ styles/   numbers, small helpers, design tokens
+```
+
+A component never reaches for the store. A screen never reaches past the store
+into a ROS message. `robot/` has no idea React exists. Keeping this straight is
+what lets the whole interface be built and judged on fake data, and what will
+let the robot link be swapped in without touching a screen.
+
+## The layers
+
+### `config/` — every number
+
+No value is written inline anywhere else. Three files, three kinds of number:
+
+- `specs.ts` — values from `docs/specs.md` and the Decisions log, each with
+  the clause it comes from. Every one is a preliminary target, so when testing
+  confirms or changes one, it changes here and nowhere else.
+- `layout.ts` — geometry that is not a design token: how much room the
+  floating panels need, the corner view, the joystick. Exported to CSS as
+  custom properties, so a number is never written in both a component and a
+  stylesheet.
+- `placeholders.ts` — stand-ins that must be replaced before real use. They
+  live together so none of them can ship by accident inside a component.
+
+Design tokens are deliberately **not** here. Colour, type, radius, spacing and
+touch targets come from `docs/design/tokens.json` through `styles/tokens.ts`,
+so the design doc stays their single source of truth.
+
+### `robot/` — the robot, behind one interface
+
+`RobotLink` is the only way the app talks to a robot. `FakeRobotLink` is a
+robot that exists in the browser: it drives, it maps, its batteries drain, and
+it can be made to drop its link. `RosRobotLink` is the real one, deliberately
+unimplemented until the topic names are confirmed on the robot.
+
+Units are metres, radians and seconds throughout. A ROS `OccupancyGrid` is
+turned into `FloorMapData` inside the link, so no component ever learns what
+ROS is.
+
+Safety lives here, not in the UI:
+
+- `stop()` is its own command, never a drive command with zeros.
+- Releasing the joystick sends **nothing**. The robot's own watchdog stops it
+  when commands stop arriving. A stop message cannot cover a dead tab, a
+  dropped link or a sleeping iPad; the watchdog does.
+
+### `state/` — one store
+
+A small store with `useSyncExternalStore`, not a framework. It holds what the
+app knows that the robot does not: which screen, the scan, the saved Home, the
+selected floor, whether the map is following the robot.
+
+The scan record is the only thing written to storage, so a crash can offer
+RESUME SCAN. **No map and no Home point is ever persisted** (MFIPPA: interior
+maps of private homes are personal information), and ending a scan clears all
+three.
+
+### `components/` — presentational, with one exception
+
+Components take props and render. They never read the store. The exception is
+`Joystick`, which owns its own 10 Hz timer because that rate is a safety
+property, not a render concern.
+
+Behaviour that is easy to get wrong and invisible when right — focus traps,
+Escape, focus return, screen-reader announcements — comes from Radix
+primitives. The look is entirely ours, from the tokens. We did not take a
+styled kit: every control here is a custom size (116 pt) with custom states,
+so a styled kit would be fought on every component rather than used.
+
+### `screens/` — composition only
+
+A screen wires components to the store and decides nothing else. The pieces
+that are identical on every screen (status cluster, legend) live in
+`screens/parts.tsx`, so "the same place on every screen" is one definition
+rather than three copies.
+
+## Rules that are structural, not stylistic
+
+**STOP is in its own layer.** `.safety-layer` sits above the sheet scrim, so a
+sheet dims the screen without ever dimming or blocking STOP. This is also why
+sheets run with Radix's `modal={false}`: a modal dialog makes everything
+underneath inert, which would break the one rule that cannot break.
+
+**Disabled controls say why.** A dashed button with "No signal" or "Save Home
+first" under it, never a greyed shape. Colour is never the only signal: every
+state carries a word.
+
+**The map is a background, the panels are the controls.** On a screen too
+small for both, the panels keep their size — a 116 pt target is a physical
+measurement — and the map keeps a minimum share underneath them.
+
+## Testing
+
+`src/__tests__` holds the checks that protect the hard rules: the tap budget,
+no persistence after a scan ends, STOP being its own command, drive commands
+stopping on release. They are about behaviour that must not regress, not about
+coverage.
+
+## What is not built yet
+
+- `RosRobotLink`: waiting on confirmed topic names (dev-plan Phase 3).
+- The thermal feed: how FLIR ONE Pro frames reach ROS 2 is the biggest open
+  question (Phase 0). The camera view is drawn as an obviously disconnected
+  instrument rather than a plausible picture.
+- A component gallery page showing every component in every state.
