@@ -1,0 +1,70 @@
+# Open questions
+
+Things the app assumes that the team has not settled. Taken from the comments
+on the Google Doc ("SCOUT Design Considerations and Engineering Specifications")
+as of 2026-11-25, plus what building the interface surfaced.
+
+Each one says what the app does today, so nobody has to read the code to find
+out which way an unsettled question was answered.
+
+## From the team's comments on the doc
+
+**Does the robot stop on signal loss, or keep going?** The comment on the 1 s
+auto-stop: *"this is debatable. im inclined to agree. if its fully autonomous
+i think its fine. if its remote control i fear it will just continuously go
+straight (or last control) if it loses connectivity."*
+
+> The app assumes stop. The joystick sends nothing on release and the robot's
+> own watchdog stops it when commands stop arriving, which is the same
+> mechanism that covers a lost link. The Signal lost state says "Robot
+> stopped" and does **not** send it Home. If this changes, it changes on the
+> robot, not in the app.
+
+**Is 2 seconds the right staleness threshold?** The comment: *"ehh i disagree."*
+
+> `STALE_AFTER_MS` in `src/config/specs.ts`, one line to change. Nothing else
+> in the app assumes 2 s.
+
+**How does authentication work?** The comment: *"more security means more
+steps to start using the app... which firefighters don't have time to... we
+should ask firefighters about how auth works for their ipads."* and
+*"SHOULD JUST MIRROR CURRENT IPAD AUTH"*.
+
+> The app has no login and assumes Guided Access on a paired iPad. Nothing in
+> the code would have to move to add one, but a passcode mid-call would break
+> the no-typing rule, so it should not be added without asking WFR first.
+
+**Task-completion rate ≥ 90%:** *"i really like this and i think this will be
+super important for us to justify the iPad app design."*
+
+> The test-build event log records every tap, screen change and command with
+> timestamps and the scan ID, which is what a timed task test needs. Download
+> it with `window.scoutDownloadLog()` after a run.
+
+**Distinguishing explored / unexplored / occupied / uncertain:** *"this would
+be more a michelle/taira/kasia moment to measure success."*
+
+> All four are drawn and in the legend: white floor, hatched unexplored, dark
+> walls, dashed guessed walls.
+
+## Surfaced while building
+
+**The Home labels are a guess.** Front door, back door, side door, garage.
+Confirm with WFR before a usability round; they are in
+`src/config/placeholders.ts`.
+
+**The heat blob radius is not real.** It currently scales with temperature so
+a warm spot cannot paint a room-sized blob. The real radius comes from the
+camera's field of view and its distance to the surface, once the thermal
+projection exists.
+
+**The hold length for END SCAN is 1.5 s** because the brief says so. It has
+not been tried with structural gloves on.
+
+**Topic names are unconfirmed.** `src/robot/RosRobotLink.ts` lists the usual
+TurtleBot4 names with `confirmed: false` and the commands to check them on the
+robot. Nothing is coded against them yet.
+
+**No component gallery yet.** The design brief asks for a page showing every
+component in every state at 1194 × 834. Worth building before usability
+round 1.
