@@ -3,6 +3,7 @@ import { heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
 import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
+import { elapsed } from '../state/useScout'
 import type { RobotState } from '../robot/types'
 import './parts.css'
 
@@ -127,12 +128,15 @@ export function TempReadout({ temp }: { temp: number }) {
   )
 }
 
-/** Shown on frozen data: how old it is, counting up. */
+/**
+ * Shown on frozen data: how old it is, counting up, in the same m:ss format
+ * as the banner above it. specs.md 5: the age is always on screen.
+ */
 export function DataAge({ seconds }: { seconds: number }) {
   return (
     <span className="data-age">
       <Icon name="warning" size={20} />
-      Last update {seconds}s ago
+      Last update {elapsed(seconds * 1000)} ago
     </span>
   )
 }

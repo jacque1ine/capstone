@@ -1,3 +1,28 @@
+/* Map screen.
+
+   The left side is one column, not two floating slots: the scan panel at the
+   top, the floor rail centred in whatever room is left, and "Robot moved
+   floors" under it. On a shorter iPad the rail loses its centring instead of
+   landing on top of the scan panel. */
+
+.left-column {
+  position: absolute;
+  z-index: 20;
+  top: var(--space-screen-inset);
+  left: var(--space-screen-inset);
+  /* Room for the legend along the bottom. */
+  bottom: calc(var(--space-screen-inset) + 96px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  align-items: flex-start;
+}
+
+.floor-column {
+  margin: auto 0;
+  align-items: stretch;
+}
+
 .scan-panel {
   display: flex;
   align-items: center;
@@ -14,12 +39,26 @@
 }
 
 .map-actions {
-  width: 300px;
+  width: var(--layout-action-column);
   align-items: stretch;
 }
 
-/* The floor rail and the actions must never be covered by the map labels. */
-.slot-left,
 .slot-bottom-right {
   z-index: 20;
+}
+
+/* The legend sits to the right of the floor rail and left of the action
+   column, so it cannot collide with either however tall the left column gets
+   (the signal-lost state adds a banner to it). It wraps rather than dropping
+   items: every symbol on the map needs its key. */
+.slot-bottom-left {
+  left: calc(var(--space-screen-inset) * 2 + var(--layout-rail-width));
+  max-width: calc(
+    100% - var(--layout-rail-width) - var(--layout-action-column) - var(--space-screen-inset) * 4
+  );
+}
+
+.legend {
+  flex-wrap: wrap;
+  row-gap: 8px;
 }

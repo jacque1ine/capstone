@@ -1,7 +1,7 @@
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloatingPanel } from '../components/FloatingPanel'
-import { FloorButton, FloorRail, FloorRailDivider, FollowChip } from '../components/FloorButton'
+import { FloorButton, FloorRail, FloorRailDivider, FollowChip, RailButton } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Sheet } from '../components/Sheet'
@@ -38,9 +38,10 @@ export function MapScreen() {
         state={lost ? 'frozen' : 'live'}
       />
 
-      {/* Top-left: the scan, and END SCAN as a press-and-hold.
-          When the link drops, the red banner takes this slot instead. */}
-      <div className="slot slot-top-left">
+      {/* The left column: scan panel, floor rail, "robot moved floors".
+          One column rather than two free-floating slots, so the rail can
+          never land on top of the scan panel on a shorter screen. */}
+      <div className="left-column">
         {lost ? (
           <FloatingPanel tone="alert">
             <div className="lost-banner">
@@ -63,15 +64,16 @@ export function MapScreen() {
             </div>
           </FloatingPanel>
         )}
-      </div>
 
-      <div className="slot slot-top-right">
-        <RobotStatus robot={robot} />
-      </div>
+        {/* How old the frozen map is, kept with the banner that froze it. */}
+        {lost ? (
+          <FloatingPanel tone="alert">
+            <DataAge seconds={ageSeconds} />
+          </FloatingPanel>
+        ) : null}
 
-      {/* Left: floors. 0 taps to see the robot's floor, 1 tap to look at another. */}
-      <div className="slot slot-left">
-        <div className="stack">
+        {/* Floors. 0 taps to see the robot's floor, 1 tap to look at another. */}
+        <div className="stack floor-column">
           <FloorRail>
             {[...floors].reverse().map((floor) => (
               <FloorButton
@@ -85,28 +87,25 @@ export function MapScreen() {
             ))}
             <FloorRailDivider />
             <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
+            {/* Lives in the rail, with the floors it is about, so it cannot
+                collide with the legend on a shorter screen. */}
+            <RailButton
+              icon="floors"
+              label="Moved floors"
+              id="robot-moved-floors"
+              onPress={() => store.openSheet('floorConfirm')}
+            />
           </FloorRail>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="floors"
-            label="Robot moved floors"
-            id="robot-moved-floors"
-            onPress={() => store.openSheet('floorConfirm')}
-          />
         </div>
       </div>
 
-      {/* Bottom-left: legend, and the data age whenever the map is frozen. */}
+      <div className="slot slot-top-right">
+        <RobotStatus robot={robot} />
+      </div>
+
+      {/* Bottom-left: the legend. */}
       <div className="slot slot-bottom-left">
-        <div className="stack">
-          {lost ? (
-            <FloatingPanel tone="alert">
-              <DataAge seconds={ageSeconds} />
-            </FloatingPanel>
-          ) : null}
-          <Legend />
-        </div>
+        <Legend />
       </div>
 
       {/* Bottom-right: Drive, Return Home, STOP. Same place on every screen.

@@ -32,6 +32,9 @@ export const COMPACT_MAP_INSET = 16
 /** Corner view on the Drive screen. */
 export const CORNER_VIEW = { width: 320, height: 220 } as const
 
+/** Floor rail: one critical-size button wide, plus its padding. */
+export const FLOOR_RAIL_WIDTH = 144
+
 /** Joystick diameter. Well above the 116 pt critical size. */
 export const JOYSTICK_SIZE = 260
 
@@ -76,6 +79,7 @@ export function layoutVariables(): Record<string, string> {
     '--layout-corner-width': `${CORNER_VIEW.width}px`,
     '--layout-corner-height': `${CORNER_VIEW.height}px`,
     '--layout-joystick': `${JOYSTICK_SIZE}px`,
+    '--layout-rail-width': `${FLOOR_RAIL_WIDTH}px`,
     // Room a bottom sheet must leave for the STOP column and the joystick, so
     // a sheet never sits on top of a control the crew may need.
     '--layout-sheet-clear-left': `${DRIVE_STOP_WIDTH + 40}px`,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { log } from '../lib/log'
 import './FloorButton.css'
 
@@ -86,6 +86,33 @@ export function FollowChip({
     >
       <Icon name="following" size={22} />
       {following ? 'Following' : 'Follow'}
+    </button>
+  )
+}
+
+/** A small action at the foot of the floor rail, sized to the rail. */
+export function RailButton({
+  icon,
+  label,
+  id,
+  onPress,
+}: {
+  icon: IconName
+  label: string
+  id?: string
+  onPress?: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="rail-btn"
+      onClick={() => {
+        log('tap', { control: id ?? label })
+        onPress?.()
+      }}
+    >
+      <Icon name={icon} size={24} />
+      {label}
     </button>
   )
 }
