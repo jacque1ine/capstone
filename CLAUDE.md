@@ -41,4 +41,14 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 
 ## Running the app
 
-(Fill in once set up: install command, dev server command, how to open it on the iPad, how to start rosbridge on the robot.)
+- `npm install`, then `npm run dev -- --host`; open the Network URL on the iPad in Safari and Add to Home Screen.
+- `npm test` runs the hard-rule checks in `src/__tests__`. `npm run build` typechecks and builds.
+- The robot link does not exist yet: everything runs on `FakeRobotLink`. To start rosbridge once it does: `ros2 launch rosbridge_server rosbridge_websocket_launch.xml` on the robot, after confirming the topic names listed in `src/robot/RosRobotLink.ts`.
+- A **test** tab at the top of a dev build forces signal loss, low batteries and the floor sheet. `window.scoutDownloadLog()` exports the event log.
+
+## Where to put things
+
+- Every number goes in `src/config/` (spec targets, layout geometry, placeholders), never inline in a component.
+- Colours, type, radii and touch sizes come from `docs/design/tokens.json`, never hard-coded.
+- Read `docs/architecture.md` before adding a screen: dependencies point downwards, components never read the store, and `src/robot/` knows nothing about React.
+- `docs/open-questions.md` lists what the team has not settled and what the app assumes meanwhile.
