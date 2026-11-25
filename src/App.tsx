@@ -1,38 +1,74 @@
 import { useEffect } from 'react'
+import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ReadyScreen } from './screens/ReadyScreen'
 import { MapScreen } from './screens/MapScreen'
 import { DriveScreen } from './screens/DriveScreen'
 import { GalleryScreen } from './screens/GalleryScreen'
+import { StopButton } from './components/StopButton'
 import { DevPanel } from './dev/DevPanel'
 import { store } from './state/store'
+import { ROUTES, setNavigator } from './state/navigation'
 import { useScout } from './state/useScout'
 import { loggingEnabled } from './lib/log'
 
-/** ?gallery opens the component workbench instead of the app. */
-const showGallery =
-  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('gallery')
-
+/**
+ * The app shell.
+ *
+ * Two things are deliberately here rather than in any screen:
+ *
+ * STOP, so that it is in the same place on every screen and no screen can
+ * move it, forget it or let a sheet cover it.
+ *
+ * The router, so the URL says which screen is showing. Hash routes, because
+ * GitHub Pages would 404 on a refresh of /map.
+ */
 export function App() {
-  const { screen } = useScout()
+  return (
+    <HashRouter>
+      <AppShell />
+    </HashRouter>
+  )
+}
+
+function AppShell() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { scan } = useScout()
+
+  // The gallery is a workbench, not a screen a firefighter sees.
+  const onGallery = location.pathname === ROUTES.gallery
 
   useEffect(() => {
     store.start()
     return () => store.stopStore()
   }, [])
 
-  if (showGallery) {
-    return (
-      <div className="scout-root">
-        <GalleryScreen />
-      </div>
-    )
-  }
+  // The store changes screens by changing the URL.
+  useEffect(() => {
+    setNavigator((path) => navigate(path))
+    return () => setNavigator(null)
+  }, [navigate])
 
   return (
     <div className="scout-root">
-      {screen === 'ready' ? <ReadyScreen /> : null}
-      {screen === 'map' ? <MapScreen /> : null}
-      {screen === 'drive' ? <DriveScreen /> : null}
+      <Routes>
+        <Route path={ROUTES.ready} element={<ReadyScreen />} />
+        {/* Deep-linking into a scan that is not running lands on Ready
+            rather than on an empty map. */}
+        <Route
+          path={ROUTES.map}
+          element={scan ? <MapScreen /> : <Navigate to={ROUTES.ready} replace />}
+        />
+        <Route
+          path={ROUTES.drive}
+          element={scan ? <DriveScreen /> : <Navigate to={ROUTES.ready} replace />}
+        />
+        <Route path={ROUTES.gallery} element={<GalleryScreen />} />
+        <Route path="*" element={<Navigate to={ROUTES.ready} replace />} />
+      </Routes>
+
+      {/* One STOP, same corner on every screen, above the sheet scrim. */}
+      {onGallery ? null : <StopButton />}
 
       <div className="rotate-notice">
         <strong>Turn the iPad sideways</strong>

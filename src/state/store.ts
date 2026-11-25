@@ -3,8 +3,8 @@ import type { RobotLink } from '../robot/RobotLink'
 import type { FloorId, HomePoint } from '../robot/types'
 import { SPEED, STALE_AFTER_MS } from '../robot/types'
 import { log, setLogScanId } from '../lib/log'
+import { navigateTo, type RouteName } from './navigation'
 
-export type ScreenName = 'ready' | 'map' | 'drive'
 export type SheetName = 'none' | 'saveHome' | 'floorConfirm'
 
 export type ScanRecord = {
@@ -15,7 +15,6 @@ export type ScanRecord = {
 }
 
 export type ScoutState = {
-  screen: ScreenName
   sheet: SheetName
   scan: ScanRecord | null
   /** A scan that was never ended: app crash, iPad asleep, robot reboot. */
@@ -54,7 +53,6 @@ export class ScoutStore {
     this.link = link
     const resumable = readResumable()
     this.state = {
-      screen: 'ready',
       sheet: 'none',
       scan: null,
       resumable,
@@ -98,7 +96,8 @@ export class ScoutStore {
     localStorage.setItem(RESUME_KEY, JSON.stringify(scan))
     setLogScanId(id)
     log('scan.started', { scanId: id })
-    this.set({ scan, resumable: null, screen: 'map', home: null })
+    this.set({ scan, resumable: null, home: null })
+    navigateTo('map')
   }
 
   resumeScan(): void {
@@ -106,7 +105,8 @@ export class ScoutStore {
     if (!scan) return
     setLogScanId(scan.id)
     log('scan.resumed', { scanId: scan.id, startedAt: scan.startedAt })
-    this.set({ scan, resumable: null, screen: 'map' })
+    this.set({ scan, resumable: null })
+    navigateTo('map')
   }
 
   endScan(): void {
@@ -115,14 +115,17 @@ export class ScoutStore {
     localStorage.removeItem(RESUME_KEY)
     setLogScanId(null)
     // Nothing is kept: map, Home point and the scan record all go.
-    this.set({ scan: null, resumable: null, home: null, screen: 'ready', sheet: 'none' })
+    this.set({ scan: null, resumable: null, home: null, sheet: 'none' })
+    navigateTo('ready')
   }
 
   // --- navigation ---
 
-  go(screen: ScreenName): void {
-    log('screen', { screen })
-    this.set({ screen, sheet: 'none' })
+  /** Changing screen changes the URL; the router renders what the URL says. */
+  go(route: RouteName): void {
+    log('screen', { route })
+    this.set({ sheet: 'none' })
+    navigateTo(route)
   }
 
   openSheet(sheet: SheetName): void {
