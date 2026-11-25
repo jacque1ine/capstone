@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ScoutStore } from '../state/store'
 import { FakeRobotLink } from '../robot/FakeRobotLink'
 import { DRIVE_HZ, MAX_SPEED_MS, SPEED_LIMITS, TAP_BUDGET } from '../config'
+import { ROUTES, setNavigator } from '../state/navigation'
 
 /**
  * The hard rules from CLAUDE.md, as tests.
@@ -136,14 +137,17 @@ describe('tap budget', () => {
     expect(TAP_BUDGET.saveHome).toBe(2)
   })
 
-  test('taking manual control is one tap', () => {
+  test('taking manual control is one tap, and changes the URL', () => {
     const store = freshStore()
+    const seen: string[] = []
+    setNavigator((path) => seen.push(path))
     store.startScan()
 
     store.go('drive')
 
-    expect(store.getState().screen).toBe('drive')
+    expect(seen).toEqual([ROUTES.map, ROUTES.drive])
     expect(TAP_BUDGET.takeManualControl).toBe(1)
+    setNavigator(null)
   })
 })
 
@@ -160,5 +164,19 @@ describe('signal loss', () => {
     expect(store.signalLost()).toBe(true)
     // Decisions log 2026-11-24: it stops; it does not drive Home on its own.
     expect(returnHome).not.toHaveBeenCalled()
+  })
+})
+
+describe('STOP is in one place', () => {
+  test('only the app shell renders STOP, so no screen can move or drop it', async () => {
+    // A screen that drew its own STOP would put a second one on the page, in
+    // a different corner. Checked by reading the sources rather than the DOM:
+    // the point is that the button exists once in the codebase.
+    const files = import.meta.glob('../screens/*.tsx', { query: '?raw', import: 'default' })
+    for (const [path, read] of Object.entries(files)) {
+      if (path.includes('Gallery')) continue // the workbench shows every variant
+      const source = (await read()) as string
+      expect(source, `${path} renders its own STOP`).not.toMatch(/variant="stop"/)
+    }
   })
 })
