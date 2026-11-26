@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
-import './Sheet.css'
 
 /**
  * A sheet over the current screen: Save Home and floor confirmation.
@@ -38,19 +37,28 @@ export function Sheet({
       <Dialog.Portal>
         {/* Our own scrim, not Dialog.Overlay: the overlay would sit over the
             STOP column too, and STOP must stay reachable. */}
-        <div className="sheet-scrim" onPointerDown={onClose} />
+        <div className="fixed inset-0 z-40 bg-[rgb(17_24_39_/_0.42)]" onPointerDown={onClose} />
         <Dialog.Content
-          className={`sheet sheet-${position}`}
+          className={`fixed z-45 flex flex-col gap-[22px] rounded-large-panel bg-surface p-7 shadow-[0_2px_4px_rgb(16_24_40_/_0.1),0_24px_64px_rgb(16_24_40_/_0.28)] ${
+            position === 'centre'
+              ? 'left-1/2 top-1/2 w-[min(760px,62vw)] -translate-x-1/2 -translate-y-1/2'
+              : 'bottom-screen-inset left-[var(--layout-sheet-clear-left)] right-[var(--layout-sheet-clear-right)]'
+          }`}
           onInteractOutside={(event) => event.preventDefault()}
         >
-          <div className="sheet-head">
-            <Dialog.Title className="sheet-title">{title}</Dialog.Title>
+          <div className="flex flex-col gap-1.5">
+            <Dialog.Title className="m-0 text-title font-bold leading-tight">{title}</Dialog.Title>
             {description ? (
-              <Dialog.Description className="sheet-description">{description}</Dialog.Description>
+              <Dialog.Description className="m-0 text-label font-semibold text-text-secondary">
+                {description}
+              </Dialog.Description>
             ) : null}
           </div>
-          <div className="sheet-body">{children}</div>
-          {footer ? <div className="sheet-foot">{footer}</div> : null}
+          {/* A grid, so a set of choices reads as one set rather than loose boxes. */}
+          <div className="grid grid-cols-1 gap-gap min-[900px]:grid-cols-2">{children}</div>
+          {footer ? (
+            <div className="-mt-1 flex justify-end border-t border-divider pt-[18px]">{footer}</div>
+          ) : null}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

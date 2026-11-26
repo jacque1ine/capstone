@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { log } from '../lib/log'
-import './FloorButton.css'
 
 export type FloorCoverage = 'none' | 'partial' | 'mapped'
 
 /**
- * One floor in the floor rail. 116 pt (critical control, specs.md §1).
- * The caption is the non-colour signal: "Robot", "Partial", "None", "Mapped".
+ * One floor in the rail: a critical control, so 116 pt (min-h-critical).
+ * The caption is the non-colour signal: "Robot", "Partial", "Mapped", "None".
  */
 export function FloorButton({
   floor,
@@ -16,7 +15,6 @@ export function FloorButton({
   robotHere,
   onPress,
 }: {
-  /** "2", "1", "B" */
   floor: string
   coverage: FloorCoverage
   selected: boolean
@@ -34,7 +32,9 @@ export function FloorButton({
   return (
     <button
       type="button"
-      className={`floor-btn${selected ? ' floor-selected' : ''}`}
+      className={`relative flex size-critical flex-col items-center justify-center gap-0.5 rounded-chip ${
+        selected ? 'bg-floor-selected-bg' : 'bg-surface-muted'
+      }`}
       aria-pressed={selected}
       aria-label={`Floor ${floor}, ${caption}${selected ? ', showing' : ''}`}
       onClick={() => {
@@ -42,42 +42,50 @@ export function FloorButton({
         onPress?.()
       }}
     >
-      {robotHere ? <span className="floor-robot-dot" aria-hidden /> : null}
-      <span className="floor-number">{floor}</span>
-      <span className="floor-caption">{caption}</span>
+      {robotHere ? (
+        <span className="absolute right-2 top-2 size-5 rounded-full border-2 border-robot-outline bg-robot" aria-hidden />
+      ) : null}
+      <span className={`text-[40px] font-bold leading-none ${selected ? 'text-floor-selected-text' : ''}`}>
+        {floor}
+      </span>
+      <span
+        className={`text-caption font-semibold ${
+          selected ? 'text-floor-selected-caption' : 'text-text-secondary'
+        }`}
+      >
+        {caption}
+      </span>
     </button>
   )
 }
 
-/** The rail itself: title, the floors, then the Following chip. */
+/** The rail: title, the floors, then Following and the rail actions. */
 export function FloorRail({ children }: { children: ReactNode }) {
   return (
-    <div className="floor-rail">
-      <div className="floor-rail-title">Floor</div>
+    <div className="flex flex-col items-stretch gap-gap rounded-large-panel bg-surface p-3.5 shadow-floating">
+      <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-[0.08em] text-text-secondary">
+        Floor
+      </div>
       {children}
     </div>
   )
 }
 
 export function FloorRailDivider() {
-  return <div className="floor-rail-divider" aria-hidden />
+  return <div className="mx-2 my-0.5 h-px bg-divider" aria-hidden />
 }
 
 /**
  * The map follows the robot's floor on its own. Looking at another floor turns
- * Following off; tapping this turns it back on (design brief, Map screen).
+ * Following off; tapping this turns it back on.
  */
-export function FollowChip({
-  following,
-  onPress,
-}: {
-  following: boolean
-  onPress?: () => void
-}) {
+export function FollowChip({ following, onPress }: { following: boolean; onPress?: () => void }) {
   return (
     <button
       type="button"
-      className={`follow-chip${following ? '' : ' follow-off'}`}
+      className={`flex min-h-target flex-col items-center justify-center gap-0.5 rounded-chip p-2 text-caption font-bold ${
+        following ? 'bg-follow-bg text-follow-text' : 'bg-surface-muted text-text-secondary'
+      }`}
       aria-pressed={following}
       onClick={() => {
         log('tap', { control: 'following', following: !following })
@@ -90,7 +98,7 @@ export function FollowChip({
   )
 }
 
-/** A small action at the foot of the floor rail, sized to the rail. */
+/** A small action at the foot of the rail, sized to it. */
 export function RailButton({
   icon,
   label,
@@ -105,7 +113,7 @@ export function RailButton({
   return (
     <button
       type="button"
-      className="rail-btn"
+      className="flex min-h-target w-critical flex-col items-center justify-center gap-1 rounded-chip bg-surface-muted px-1.5 py-2.5 text-center text-caption font-bold leading-tight active:bg-follow-bg"
       onClick={() => {
         log('tap', { control: id ?? label })
         onPress?.()

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { log } from '../lib/log'
 import { END_SCAN_HOLD_MS } from '../config'
-import './HoldToConfirm.css'
 
 /**
  * Press and hold, with a ring that fills. Used for END SCAN, which clears the
@@ -77,7 +76,9 @@ export function HoldToConfirm({
   return (
     <button
       type="button"
-      className={`hold-btn${progress > 0 ? ' hold-active' : ''}`}
+      className={`inline-flex min-h-target touch-none items-center gap-2.5 whitespace-nowrap rounded-button border-2 px-4 text-left ${
+        progress > 0 ? 'border-warn bg-follow-bg' : 'border-divider bg-surface-muted'
+      }`}
       aria-label={`${label}. Press and hold.`}
       onPointerDown={(e) => {
         capturePointer(e.target as Element, e.pointerId)
@@ -87,22 +88,28 @@ export function HoldToConfirm({
       onPointerCancel={cancel}
       onPointerLeave={cancel}
     >
-      <span className="hold-ring" aria-hidden>
+      <span className="flex shrink-0" aria-hidden>
         <svg width="52" height="52" viewBox="0 0 52 52">
-          <circle cx="26" cy="26" r={r} className="hold-ring-track" />
+          <circle cx="26" cy="26" r={r} fill="none" stroke="var(--color-divider)" strokeWidth={5} />
           <circle
             cx="26"
             cy="26"
             r={r}
-            className="hold-ring-fill"
+            fill="none"
+            stroke="var(--color-warn)"
+            strokeWidth={5}
+            strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - progress)}
+            transform="rotate(-90 26 26)"
           />
         </svg>
       </span>
-      <span className="hold-text">
-        <span className="hold-label">{label}</span>
-        <span className="hold-sublabel">{progress > 0 ? 'Keep holding…' : 'Hold 1.5 s'}</span>
+      <span className="flex flex-col gap-px">
+        <span className="text-label font-bold tracking-[0.02em]">{label}</span>
+        <span className={`text-caption font-semibold ${progress > 0 ? 'text-warn' : 'text-text-secondary'}`}>
+          {progress > 0 ? 'Keep holding…' : 'Hold 1.5 s'}
+        </span>
       </span>
     </button>
   )

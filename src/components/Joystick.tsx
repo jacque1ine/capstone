@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DRIVE_HZ, JOYSTICK_KNOB_RATIO, JOYSTICK_SIZE } from '../config'
 import { log } from '../lib/log'
-import './Joystick.css'
 
 /**
  * Hold-to-drive. The hard rule: send drive commands about 10 times a second
@@ -77,7 +76,9 @@ export function Joystick({
   return (
     <div
       ref={padRef}
-      className={`joystick${disabled ? ' joystick-disabled' : ''}${knob ? ' joystick-held' : ''}`}
+      className={`relative flex touch-none items-center justify-center rounded-full border-2 bg-surface shadow-floating ${
+        disabled ? 'border-dashed border-disabled-border' : 'border-divider'
+      }`}
       style={{ width: size, height: size }}
       role="application"
       aria-label="Drive joystick: hold and drag to drive, let go to stop"
@@ -101,17 +102,25 @@ export function Joystick({
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
-      <div className="joystick-ring" />
-      <div className="joystick-cross" aria-hidden />
+      <div className="absolute inset-3.5 rounded-full bg-surface-muted" aria-hidden />
+      <div className="absolute inset-10 rounded-full border-2 border-dashed border-divider" aria-hidden />
       <div
-        className="joystick-knob"
+        className={`relative rounded-full border-[3px] ${
+          disabled ? 'border-disabled-border bg-disabled-bg' : 'border-robot-outline bg-primary'
+        } ${knob ? '' : 'transition-transform duration-[40ms]'}`}
         style={{
           width: knobRadius * 2,
           height: knobRadius * 2,
           transform: `translate(${knob?.x ?? 0}px, ${knob?.y ?? 0}px)`,
         }}
       />
-      <span className="joystick-hint">{knob ? 'Driving' : 'Hold to drive'}</span>
+      <span
+        className={`pointer-events-none absolute bottom-4 text-caption font-bold ${
+          knob ? 'text-warn' : 'text-text-secondary'
+        }`}
+      >
+        {knob ? 'Driving' : 'Hold to drive'}
+      </span>
     </div>
   )
 }

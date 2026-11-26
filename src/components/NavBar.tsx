@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
 import { ROUTES } from '../state/navigation'
 import { log } from '../lib/log'
-import './NavBar.css'
 
 /**
  * Bottom nav bar: the same two destinations in the same place on every screen,
@@ -19,12 +18,21 @@ const TABS: { to: string; label: string; icon: IconName; id: string }[] = [
 
 export function NavBar() {
   return (
-    <nav className="nav-bar" aria-label="Screens">
+    <nav
+      className="fixed bottom-screen-inset left-1/2 z-30 flex -translate-x-1/2 gap-1.5 rounded-large-panel bg-surface p-1.5 shadow-floating"
+      aria-label="Screens"
+    >
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}
           to={tab.to}
-          className={({ isActive }) => `nav-tab${isActive ? ' nav-tab-on' : ''}`}
+          className={({ isActive }) =>
+            `flex min-h-[var(--layout-nav-height)] min-w-[190px] flex-col items-center justify-center gap-1 rounded-chip text-label font-bold no-underline ${
+              isActive
+                ? 'bg-floor-selected-bg text-floor-selected-text'
+                : 'text-text-secondary active:bg-surface-muted'
+            }`
+          }
           onClick={() => log('tap', { control: tab.id })}
         >
           <Icon name={tab.icon} size={30} />

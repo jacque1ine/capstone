@@ -9,7 +9,6 @@ import {
   REFERENCE_SIZE,
   mapInsetsFor,
 } from '../config'
-import './FloorMap.css'
 
 export type MapState = 'live' | 'frozen' | 'empty'
 
@@ -63,12 +62,14 @@ export function FloorMap({
 
   if (!map || !view) {
     return (
-      <div className="floor-map" ref={containerRef}>
-        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+      <div className="absolute inset-0 bg-map-background" ref={containerRef}>
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" className="block size-full">
           <Grid width={width} height={height} />
         </svg>
-        <div className="map-empty-note">
-          <span>No map on this floor yet</span>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="rounded-chip bg-surface px-[22px] py-3.5 text-label font-semibold text-text-secondary shadow-floating">
+            No map on this floor yet
+          </span>
         </div>
       </div>
     )
@@ -77,10 +78,16 @@ export function FloorMap({
   const { scale, toX, toY } = view
 
   return (
-    <div className={`floor-map${state === 'frozen' ? ' floor-map-frozen' : ''}`} ref={containerRef}>
+    <div
+      className={`absolute inset-0 bg-map-background ${
+        state === 'frozen' ? '[&>svg]:opacity-45 [&>svg]:grayscale' : ''
+      }`}
+      ref={containerRef}
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid slice"
+        className="block size-full"
         role="img"
         aria-label={`Floor ${map.floor} map`}
       >
@@ -126,7 +133,7 @@ export function FloorMap({
             />
             {compact ? null : (
               <text
-                className="map-label"
+                className="fill-map-label text-[17px] font-semibold"
                 x={toX(r.x + r.w / 2)}
                 y={toY(r.y + r.h / 2)}
                 textAnchor="middle"
@@ -174,7 +181,7 @@ export function FloorMap({
               />
             ))}
             {compact ? null : (
-              <text className="map-label" x={toX(r.x + r.w / 2)} y={toY(r.y) + 24} textAnchor="middle">
+              <text className="fill-map-label text-[17px] font-semibold" x={toX(r.x + r.w / 2)} y={toY(r.y) + 24} textAnchor="middle">
                 Stairs
               </text>
             )}
@@ -263,7 +270,7 @@ export function FloorMap({
 
       {home && home.floor === map.floor && !compact ? (
         <div
-          className="home-pin-label"
+          className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-chip border-2 border-home bg-surface px-3.5 py-1.5 text-caption font-bold text-home"
           style={{ left: `${(toX(home.x) / width) * 100}%`, top: `${(toY(home.y) / height) * 100}%` }}
         >
           Home · {home.label}

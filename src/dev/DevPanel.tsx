@@ -3,7 +3,6 @@ import { FakeRobotLink } from '../robot/FakeRobotLink'
 import { store } from '../state/store'
 import { useRobot } from '../state/useScout'
 import { downloadLog } from '../lib/log'
-import './DevPanel.css'
 
 /**
  * Test-build only. Drops the link, drains the batteries and says the robot was
@@ -21,21 +20,25 @@ export function DevPanel() {
 
   if (!open) {
     return (
-      <button type="button" className="dev-tab" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="absolute left-1/2 top-0 z-200 -translate-x-1/2 rounded-b-[10px] bg-[rgb(17_24_39_/_0.75)] px-3 py-0.5 font-mono text-[13px] text-white opacity-60"
+        onClick={() => setOpen(true)}
+      >
         test
       </button>
     )
   }
 
   return (
-    <div className="dev-panel">
-      <div className="dev-row">
+    <div className="absolute left-1/2 top-0 z-200 flex min-w-[420px] -translate-x-1/2 flex-col gap-1.5 rounded-b-[14px] bg-[rgb(17_24_39_/_0.92)] px-3.5 py-2.5 font-mono text-[13px] text-white [&_button]:rounded-lg [&_button]:bg-[rgb(255_255_255_/_0.14)] [&_button]:px-2.5 [&_button]:py-[5px] [&_button]:text-[13px] [&_button]:text-white">
+      <div className="flex items-center justify-between gap-1.5">
         <strong>Test controls</strong>
         <button type="button" onClick={() => setOpen(false)}>
           hide
         </button>
       </div>
-      <div className="dev-row">
+      <div className="flex items-center justify-between gap-1.5">
         <button type="button" onClick={() => link.setSignal('strong')}>
           Signal strong
         </button>
@@ -46,7 +49,7 @@ export function DevPanel() {
           Lose signal
         </button>
       </div>
-      <div className="dev-row">
+      <div className="flex items-center justify-between gap-1.5">
         <button type="button" onClick={() => link.setBattery(18, 12)}>
           Batteries at 20%
         </button>
@@ -54,7 +57,7 @@ export function DevPanel() {
           Batteries full
         </button>
       </div>
-      <div className="dev-row">
+      <div className="flex items-center justify-between gap-1.5">
         <button type="button" onClick={() => store.openSheet('floorConfirm')}>
           Robot lifted
         </button>
@@ -62,7 +65,7 @@ export function DevPanel() {
           Download log
         </button>
       </div>
-      <div className="dev-readout">
+      <div className="opacity-70">
         {robot
           ? `floor ${robot.floor} · ${robot.pose.x.toFixed(2)}, ${robot.pose.y.toFixed(2)} m · ${robot.signal}`
           : 'no robot'}
