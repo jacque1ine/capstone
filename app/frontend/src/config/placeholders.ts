@@ -30,14 +30,17 @@ export const CAMERA_IS_PLACEHOLDER = true
 
 /**
  * Where the thermal page finds the Raspberry Pi the FLIR ONE Pro is plugged
- * into. The iPad has to be on the same network as the Pi. Override it for a
- * build with VITE_THERMAL_URL (an IP address works where .local names do not).
+ * into. This is the Pi's public HTTPS address (Tailscale Funnel), so the page
+ * works from the GitHub Pages build and from any network, as long as the Pi
+ * has internet. Override it for a build with VITE_THERMAL_URL: on the same
+ * Wi-Fi as the Pi, http://flirpi.local:8000 works from the dev server with no
+ * internet at all.
  * REPLACE once thermal data comes through rosbridge like everything else: this
- * is a second, plain-HTTP link to the robot, which the contract in
- * robot/README.md does not otherwise allow.
+ * is a second link to the robot, which the contract in robot/README.md does
+ * not otherwise allow.
  */
 export const THERMAL_FEED_URL: string =
-  import.meta.env.VITE_THERMAL_URL ?? 'http://flirpi.local:8000'
+  import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
 
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {

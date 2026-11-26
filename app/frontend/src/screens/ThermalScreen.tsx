@@ -74,7 +74,7 @@ function noFeedReason(status: string, source: string): string {
   if (window.location.protocol === 'https:' && source.startsWith('http:')) {
     return 'This copy of the app is on a secure address and cannot reach the camera computer. Open the test build over Wi-Fi instead.'
   }
-  return `Cannot reach the camera computer at ${source}. The iPad must be on the same Wi-Fi as it.`
+  return `Cannot reach the camera computer at ${source}. Check it is switched on and has a network connection.`
 }
 
 /** Drawn as an obviously disconnected instrument, like the Drive camera view. */

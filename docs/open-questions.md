@@ -65,13 +65,16 @@ HTTP. That works, but it sits beside the contract in `robot/README.md`, where
 the app talks to the robot only through rosbridge. Three things follow, none
 settled:
 
-> - **Same network only.** The iPad has to be on the same Wi-Fi as the Pi, as
->   it already has to be for rosbridge. The address is one value,
->   `THERMAL_FEED_URL` in `src/config/placeholders.ts`.
-> - **Not from the GitHub Pages build.** That build is served over HTTPS and a
->   browser will not let it load a plain-HTTP address. The page works from
->   `npm run dev -- --host` and says why when it cannot connect. Fixing this
->   means HTTPS in front of the Pi, or thermal data arriving through rosbridge.
+> - **It goes over the internet by default.** The Pi has a public HTTPS
+>   address (Tailscale Funnel), which is what lets the GitHub Pages build load
+>   it: a secure page cannot load a plain-HTTP address. The cost is that the
+>   Pi needs internet, and a fire scene may not have any. On the same Wi-Fi,
+>   `VITE_THERMAL_URL=http://flirpi.local:8000` with the dev server needs no
+>   internet. The address is one value, `THERMAL_FEED_URL` in
+>   `src/config/placeholders.ts`.
+> - **The address is public.** Anyone who has it can see the thermal and
+>   normal camera pictures; there is no login. Fine for a lab, not for the
+>   inside of someone's home (MFIPPA). Decide before any real use.
 > - **Nothing links to it yet.** It is reached at `#/thermal` or from the test
 >   panel. The heat layer, the Drive readout and the Drive camera view are
 >   still placeholders; `src/robot/ThermalFeed.ts` is the interface they would
