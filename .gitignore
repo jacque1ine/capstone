@@ -4,3 +4,4 @@ dev-dist/
 .DS_Store
 *.local
 screenshots/*.png
+src/styles/tokens.generated.css
