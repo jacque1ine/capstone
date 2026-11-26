@@ -40,7 +40,12 @@ export function ThermalCameraView({
       <Picture src={`${visibleUrl}?t=${tick}`} label="Normal camera" frozen={frozen} />
 
       <div className="flex min-w-0 flex-col gap-4">
-        <Presence people={people} fromModel={camera.peopleFromModel} warmBodies={camera.warmBodies} />
+        <Presence
+          title={presenceWords(camera)}
+          people={people}
+          fromModel={camera.peopleFromModel}
+          warmBodies={camera.warmBodies}
+        />
 
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-label">
           <Reading label="Hottest" value={`${Math.round(camera.maxTemp)}°C`} />
@@ -95,22 +100,25 @@ function Picture({ src, label, frozen }: { src: string; label: string; frozen: b
   )
 }
 
+/** Whether somebody is there, in words: the same words wherever it is shown. */
+export function presenceWords(camera: Pick<ThermalCamera, 'people' | 'warmBodies'>): string {
+  const people = camera.people.length
+  if (people > 0) return `${people} ${people === 1 ? 'person' : 'people'} seen`
+  return camera.warmBodies > 0 ? 'Warm body in view' : 'Nobody seen'
+}
+
 /** The one thing a crew wants first: is somebody there. Always in words. */
 function Presence({
+  title,
   people,
   fromModel,
   warmBodies,
 }: {
+  title: string
   people: number
   fromModel: boolean
   warmBodies: number
 }) {
-  const title =
-    people > 0
-      ? `${people} ${people === 1 ? 'person' : 'people'} seen`
-      : warmBodies > 0
-        ? 'Warm body in view'
-        : 'Nobody seen'
   const detail =
     people > 0
       ? 'Found by the person detector'

@@ -1,6 +1,7 @@
-import { AppShell } from '../components/AppShell'
+import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { RobotStatus } from './parts'
+import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
 import { clockTime, useRobot, useScout } from '../state/useScout'
 
@@ -31,16 +32,26 @@ export function ReadyScreen() {
         </div>
       }
       action={
-        resumable ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            label="Start new scan"
-            sublabel="Clears the map from the scan before"
-            id="start-new-scan"
-            onPress={() => store.startScan()}
+        <>
+          {resumable ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              label="Start new scan"
+              sublabel="Clears the map from the scan before"
+              id="start-new-scan"
+              onPress={() => store.startScan()}
+            />
+          ) : null}
+          {/* The thermal cameras can be checked before a scan starts. */}
+          <BarAction
+            icon="thermal"
+            label="THERMAL"
+            sublabel="Check the cameras"
+            id="ready-thermal"
+            onPress={() => navigateTo('thermal')}
           />
-        ) : null
+        </>
       }
     >
       <div className="bg-grid flex flex-1 flex-col items-center justify-center gap-2.5 px-20">

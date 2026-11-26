@@ -7,8 +7,11 @@ import { FloorButton, RailLabel } from '../components/FloorButton'
 import { Icon } from '../components/Icon'
 import { Joystick } from '../components/Joystick'
 import { Sheet } from '../components/Sheet'
+import { presenceWords } from '../components/ThermalCameraView'
 import { RobotStatus, TempReadout } from './parts'
+import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
+import { thermalFeed, useThermal } from '../state/thermal'
 import { useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
 import { HOME_LABELS } from '../config'
@@ -28,6 +31,17 @@ export function DriveScreen() {
 
   const lost = robot?.signal === 'lost'
   const map = store.link.getMap(selectedFloor)
+
+  // The first thermal camera is the one on the robot. Until its feed is up,
+  // the camera view stays the disconnected instrument and the readout falls
+  // back to the robot's own figure.
+  const thermal = useThermal()
+  const camera = thermal.cameras[0] ?? null
+  const picture = camera
+    ? `${thermalFeed.pictureUrl(camera.serial, 'thermal')}?t=${thermal.receivedAt ?? 0}`
+    : null
+  const hottest = camera?.maxTemp ?? robot?.hottestTemp ?? 20
+  const cameraFrozen = lost || thermal.status === 'lost'
   const floors = store.link.getFloors()
 
   const mapView = (compact: boolean) => (
@@ -44,7 +58,7 @@ export function DriveScreen() {
     <>
       <AppShell
         status={<RobotStatus robot={robot} />}
-        context={<TempReadout temp={robot?.hottestTemp ?? 20} />}
+        context={<TempReadout temp={hottest} />}
         rail={
           <>
             <RailLabel>Floor</RailLabel>
@@ -115,7 +129,25 @@ export function DriveScreen() {
         }
       >
         <div className="relative min-h-0 flex-1">
-          {swapped ? mapView(false) : <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} />}
+          {swapped ? mapView(false) : <CameraView temp={hottest} picture={picture} frozen={cameraFrozen} />}
+
+          {/* The way to the thermal page, on the picture it belongs to. It is
+              not a third nav tab: the bottom bar on this screen has no room
+              for one without squeezing Home and the joystick. */}
+          {camera && !swapped ? (
+            <button
+              type="button"
+              className="absolute bottom-4 left-4 z-10 flex min-h-target items-center gap-3.5 rounded-button border-2 border-divider bg-surface px-4 text-left text-label font-bold text-text"
+              data-control="drive-thermal"
+              onClick={() => navigateTo('thermal')}
+            >
+              <Icon name="thermal" size={24} />
+              <span className="flex flex-col">
+                {presenceWords(camera)}
+                <span className="text-caption font-semibold opacity-80">Thermal details</span>
+              </span>
+            </button>
+          ) : null}
 
           {/* Corner view: tap to swap the big and small views. */}
           <button
@@ -125,7 +157,7 @@ export function DriveScreen() {
             onClick={() => setSwapped((s) => !s)}
           >
             <div className="absolute inset-0">
-              {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView(true)}
+              {swapped ? <CameraView temp={hottest} picture={picture} frozen={cameraFrozen} small /> : mapView(true)}
             </div>
             <span className="absolute bottom-2 left-2 z-10 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
               {swapped ? 'Camera' : `Floor ${selectedFloor} · tap to swap`}
@@ -165,13 +197,35 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
 /**
  * The camera view.
  *
- * There is no feed yet: how FLIR ONE Pro frames reach ROS 2 is the biggest
- * open technical question (dev-plan Phase 0). So it is drawn as an obviously
- * disconnected instrument rather than as a plausible-looking picture, which
- * on a screen whose job is telling the crew what is there would be the worst
- * option of all.
+ * With a thermal feed, this is the live thermal picture. Without one it is
+ * drawn as an obviously disconnected instrument rather than as a
+ * plausible-looking picture, which on a screen whose job is telling the crew
+ * what is there would be the worst option of all.
  */
-function CameraView({ temp, frozen, small = false }: { temp: number; frozen?: boolean; small?: boolean }) {
+function CameraView({
+  temp,
+  picture = null,
+  frozen,
+  small = false,
+}: {
+  temp: number
+  /** Address of the latest thermal picture, or null when there is no feed. */
+  picture?: string | null
+  frozen?: boolean
+  small?: boolean
+}) {
+  if (picture) {
+    return (
+      <div
+        className={`absolute inset-0 overflow-hidden bg-camera-background ${
+          frozen ? 'opacity-50 grayscale' : ''
+        }`}
+      >
+        <img src={picture} alt="Thermal camera" className="absolute inset-0 size-full object-contain" />
+      </div>
+    )
+  }
+
   return (
     <div
       className={`bg-grid-dark absolute inset-0 overflow-hidden bg-camera-background ${

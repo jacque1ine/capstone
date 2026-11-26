@@ -154,7 +154,7 @@ coverage.
 - `RosRobotLink`: waiting on confirmed topic names (dev-plan Phase 3).
 - The thermal feed through ROS 2. The FLIR ONE Pro streams from a Raspberry
   Pi, and `#/thermal` shows it over plain HTTP (`robot/PiThermalFeed.ts`,
-  behind the `ThermalFeed` interface). The Drive camera view, the heat layer
-  and the temperature readout are not fed from it yet and are still drawn as
-  placeholders. See `docs/open-questions.md`.
+  behind the `ThermalFeed` interface). The Drive camera view and its
+  temperature readout read from it too. The heat layer on the map does not
+  yet and is still a placeholder. See `docs/open-questions.md`.
 - A component gallery page showing every component in every state.
