@@ -8,20 +8,13 @@
  */
 
 /**
- * Room the floating panels take along each edge of the map, in CSS px at the
- * reference size. They scale with the viewport (see mapInsetsFor), because the
- * panels themselves do not shrink: touch targets are a physical size.
+ * Breathing room around the floor plan inside the stage.
+ *
+ * It used to be large and lopsided, to keep the map clear of panels floating
+ * over it. The shell gives the stage its own area now, so this is just margin:
+ * the same on every side.
  */
-export const MAP_INSETS = {
-  /** floor rail + its "Robot moved floors" button */
-  left: 300,
-  /** Drive, Return Home, STOP */
-  right: 320,
-  /** scan panel and status cluster */
-  top: 140,
-  /** legend */
-  bottom: 120,
-} as const
+export const MAP_INSETS = { left: 32, right: 32, top: 32, bottom: 32 } as const
 
 /** The size the designs were drawn at: iPad 11-inch landscape. */
 export const REFERENCE_SIZE = { width: 1194, height: 834 } as const
@@ -61,8 +54,22 @@ export const JOYSTICK_KNOB_RATIO = 0.26
  * STOP_ZONE is the exclusive area. Everything else on every screen starts
  * after it: see --layout-stop-zone-width / --layout-stop-zone-height.
  */
-export const STOP_WIDTH = 260
-export const STOP_ZONE = { width: 300, height: 164 } as const
+export const STOP_WIDTH = 240
+
+/**
+ * The shell: one top bar, one docked rail, one bottom bar, and the stage
+ * between them. Every screen is laid out by these and nothing floats.
+ *
+ * STOP is the first cell of the top bar, flush into the corner, so it is both
+ * part of the frame and impossible to mistake for a button someone placed.
+ */
+export const SHELL = {
+  topBar: 116,
+  bottomBar: 132,
+  rail: 132,
+  /** STOP's cell, the full height of the top bar. */
+  stopCell: STOP_WIDTH,
+} as const
 
 /** The bottom nav bar: Map and Drive, pinned, same place on every screen. */
 export const NAV_BAR_HEIGHT = 96
@@ -70,21 +77,10 @@ export const NAV_BAR_HEIGHT = 96
 /** The Drive / Return Home stack on the Map screen, directly above STOP. */
 export const ACTION_COLUMN_WIDTH = 300
 
-/**
- * The floating panels are a fixed physical size on every iPad: a 116 pt button
- * must stay 116 pt whatever the screen. So the insets are the same number of
- * pixels everywhere, and a smaller screen simply leaves the map less room.
- *
- * The clamp is the floor: on a screen too small for the panels and a usable
- * map, the map keeps this share rather than collapsing to nothing. Panels
- * overlapping the map's edge is the lesser problem, since the map is a
- * background and the panels are the controls.
- */
-export const MIN_MAP_SHARE = 0.4
-
+/** The margin, shrunk if the stage is ever too small to afford it. */
 export function mapInsetsFor(width: number, height: number) {
-  const scaleX = Math.min(1, (width * (1 - MIN_MAP_SHARE)) / (MAP_INSETS.left + MAP_INSETS.right))
-  const scaleY = Math.min(1, (height * (1 - MIN_MAP_SHARE)) / (MAP_INSETS.top + MAP_INSETS.bottom))
+  const scaleX = Math.min(1, (width * 0.25) / (MAP_INSETS.left + MAP_INSETS.right))
+  const scaleY = Math.min(1, (height * 0.25) / (MAP_INSETS.top + MAP_INSETS.bottom))
   return {
     left: MAP_INSETS.left * scaleX,
     right: MAP_INSETS.right * scaleX,
@@ -101,8 +97,9 @@ export function layoutVariables(): Record<string, string> {
   return {
     '--layout-action-column': `${ACTION_COLUMN_WIDTH}px`,
     '--layout-stop-width': `${STOP_WIDTH}px`,
-    '--layout-stop-zone-width': `${STOP_ZONE.width}px`,
-    '--layout-stop-zone-height': `${STOP_ZONE.height}px`,
+    '--layout-top-bar': `${SHELL.topBar}px`,
+    '--layout-bottom-bar': `${SHELL.bottomBar}px`,
+    '--layout-rail': `${SHELL.rail}px`,
     '--layout-nav-height': `${NAV_BAR_HEIGHT}px`,
     '--layout-corner-width': `${CORNER_VIEW.width}px`,
     '--layout-corner-height': `${CORNER_VIEW.height}px`,

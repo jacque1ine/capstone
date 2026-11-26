@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
-import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { ReadyScreen } from './screens/ReadyScreen'
 import { MapScreen } from './screens/MapScreen'
 import { DriveScreen } from './screens/DriveScreen'
 import { GalleryScreen } from './screens/GalleryScreen'
-import { StopButton } from './components/StopButton'
-import { NavBar } from './components/NavBar'
 import { DevPanel } from './dev/DevPanel'
 import { store } from './state/store'
 import { ROUTES, setNavigator } from './state/navigation'
@@ -15,13 +13,12 @@ import { loggingEnabled } from './lib/log'
 /**
  * The app shell.
  *
- * Two things are deliberately here rather than in any screen:
+ * The router lives here, so the URL says which screen is showing. Hash
+ * routes, because GitHub Pages would 404 on a refresh of /map.
  *
- * STOP, so that it is in the same place on every screen and no screen can
- * move it, forget it or let a sheet cover it.
- *
- * The router, so the URL says which screen is showing. Hash routes, because
- * GitHub Pages would 404 on a refresh of /map.
+ * Every screen lays itself out in AppShell, which is where STOP, the status
+ * cluster, the rail and the nav bar are drawn: one frame, one place for each
+ * of them, and no screen able to move them.
  */
 export function App() {
   return (
@@ -33,11 +30,7 @@ export function App() {
 
 function AppShell() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { scan } = useScout()
-
-  // The gallery is a workbench, not a screen a firefighter sees.
-  const onGallery = location.pathname === ROUTES.gallery
 
   useEffect(() => {
     store.start()
@@ -72,12 +65,6 @@ function AppShell() {
         <Route path={ROUTES.gallery} element={<GalleryScreen />} />
         <Route path="*" element={<Navigate to={ROUTES.ready} replace />} />
       </Routes>
-
-      {/* One STOP, same place on every screen, above the sheet scrim. */}
-      {onGallery ? null : <StopButton />}
-
-      {/* Nav bar only during a scan: before one there is nowhere to go. */}
-      {onGallery || !scan ? null : <NavBar />}
 
       {/* Landscape only (hard rule). */}
       <div className="portrait-only absolute inset-0 z-1000 flex-col items-center justify-center gap-gap bg-surface p-10 text-center">
