@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const tokens = JSON.parse(readFileSync(join(root, 'docs/design/tokens.json'), 'utf8'))
+const layout = JSON.parse(readFileSync(join(root, 'src/config/layout.json'), 'utf8'))
 
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
@@ -48,7 +49,20 @@ lines.push('')
 lines.push(`  --spacing-target: ${tokens.touch.minTarget}px;`)
 lines.push(`  --spacing-critical: ${tokens.touch.criticalTarget}px;`)
 lines.push(`  --spacing-gap: ${tokens.touch.minGap}px;`)
-lines.push(`  --shadow-floating: ${tokens.shadow.floating};`)
+for (const [key, value] of Object.entries(tokens.shadow)) {
+  lines.push(`  --shadow-${kebab(key)}: ${value};`)
+}
+
+lines.push('')
+lines.push('  /* Layout geometry, from src/config/layout.json: h-top-bar, w-rail, … */')
+for (const [key, value] of Object.entries(layout.shell)) {
+  lines.push(`  --spacing-${kebab(key)}: ${value}px;`)
+}
+lines.push(`  --spacing-corner-width: ${layout.cornerView.width}px;`)
+lines.push(`  --spacing-corner-height: ${layout.cornerView.height}px;`)
+lines.push(`  --spacing-joystick: ${layout.joystick.size}px;`)
+lines.push(`  --spacing-joystick-pad: ${layout.joystick.width}px;`)
+lines.push(`  --spacing-nav-tab: ${layout.navTab.width}px;`)
 lines.push('}')
 lines.push('')
 
