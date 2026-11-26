@@ -1,0 +1,11 @@
+{
+  "name": "scout-synthetic-feed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "ws": "^8.18.1"
+  }
+}
