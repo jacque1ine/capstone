@@ -1,0 +1,12 @@
+{
+  "name": "scout-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Test-build log collector for the SCOUT iPad app. Not part of the firefighter build.",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}
