@@ -31,7 +31,7 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
           <StatusPill
             icon="mapping"
             label="Mapping"
-            value={robot.mapping ? 'Mapping' : 'Paused'}
+            value={robot.mapping ? 'Live' : 'Paused'}
             tone={robot.mapping ? 'ok' : 'warn'}
           />
           <StatusPill
@@ -44,13 +44,13 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
       )}
       <StatusPill
         icon="battery"
-        label="Robot battery"
+        label="Robot"
         value={`${Math.round(robot.robotBattery)}%`}
         tone={robot.robotBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
       />
       <StatusPill
         icon="thermal"
-        label="Thermal camera battery"
+        label="Thermal"
         value={`${Math.round(robot.thermalBattery)}%`}
         tone={robot.thermalBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
       />
@@ -71,14 +71,14 @@ export function Legend({ showHeat = true }: { showHeat?: boolean }) {
     <div className="flex h-11 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-t border-divider bg-surface px-5 text-caption font-semibold text-text">
       <span className="flex items-center gap-2">
         <span
-          className="size-[18px] shrink-0 rounded-full border-2"
+          className="size-4.5 shrink-0 rounded-full border-2"
           style={{ background: color.robot, borderColor: color.robotOutline }}
         />
         Robot
       </span>
       <span className="flex items-center gap-2">
         <span
-          className="size-[18px] shrink-0 rounded-full border-2"
+          className="size-4.5 shrink-0 rounded-full border-2"
           style={{ background: color.home, borderColor: color.home }}
         />
         Home
@@ -127,12 +127,12 @@ export function TempReadout({ temp }: { temp: number }) {
   return (
     <div className="inline-flex min-w-0 items-center gap-3.5">
       <span
-        className="size-[22px] rounded-md border-2 border-robot-outline"
+        className="size-5.5 rounded-md border-2 border-robot-outline"
         style={{ background: heatColour(temp) }}
         aria-hidden
       />
       <span className="flex min-w-0 flex-col">
-        <span className="text-[25px] font-bold leading-tight">{Math.round(temp)}°C</span>
+        <span className="text-bar-title font-bold leading-tight">{Math.round(temp)}°C</span>
         <span className="text-caption font-semibold text-text-secondary">
           Hottest in view · thermal camera
         </span>
