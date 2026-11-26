@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
-import { Icon } from '../components/Icon'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FloatingPanel } from '../components/FloatingPanel'
-import { FloorMap } from '../components/FloorMap'
+import { FloorMap, heatColour } from '../components/FloorMap'
+import { FloorButton, RailLabel } from '../components/FloorButton'
+import { Icon } from '../components/Icon'
 import { Joystick } from '../components/Joystick'
 import { Sheet } from '../components/Sheet'
 import { RobotStatus, TempReadout } from './parts'
@@ -11,17 +12,14 @@ import { store } from '../state/store'
 import { useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
 import { HOME_LABELS } from '../config'
-import { heatColour } from '../components/FloorMap'
-
 
 /**
- * Manual control. The camera view fills the screen with the map in the corner;
- * tapping the corner swaps them.
+ * Manual control. Same frame as the Map screen, with the camera on the stage
+ * and the map in the corner; tapping the corner swaps them.
  *
  * The joystick is bottom-right, under the right thumb, because most people
- * are right-handed. STOP is not down here at all: the app shell pins it
- * top-centre, away from both thumbs, so it is in the same place on every
- * screen and cannot be hit while driving.
+ * are right-handed. STOP is not down here at all: it is the top bar's first
+ * cell, away from both thumbs, so it cannot be hit while driving.
  */
 export function DriveScreen() {
   const { home, selectedFloor, speed, sheet } = useScout()
@@ -30,6 +28,7 @@ export function DriveScreen() {
 
   const lost = robot?.signal === 'lost'
   const map = store.link.getMap(selectedFloor)
+  const floors = store.link.getFloors()
 
   const mapView = (compact: boolean) => (
     <FloorMap
@@ -43,108 +42,98 @@ export function DriveScreen() {
 
   return (
     <>
-      {swapped ? mapView(false) : <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} />}
-
-      {/* Corner view: tap to swap the big and small views. */}
-      <button
-        type="button"
-        className="absolute right-screen-inset z-15 overflow-hidden rounded-panel border-[3px] border-surface bg-map-background p-0"
-        style={{
-          top: 'calc(var(--spacing-screen-inset) + var(--spacing-target) + var(--spacing-gap) + 8px)',
-          width: 'var(--layout-corner-width)',
-          height: 'var(--layout-corner-height)',
-        }}
-        aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
-        onClick={() => setSwapped((s) => !s)}
-      >
-        <div className="absolute inset-0">
-          {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView(true)}
-        </div>
-        <span className="absolute bottom-2.5 left-2.5 z-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
-          {swapped ? 'Camera' : `Floor ${selectedFloor}`}
-        </span>
-      </button>
-
-      {/* The top band, right of STOP's corner. No back button: the nav bar
-          at the bottom is how you get back to the map. */}
-      <div
-        className="pointer-events-none absolute right-screen-inset top-screen-inset z-15 flex items-start justify-between gap-gap [&>*]:pointer-events-auto"
-        style={{ left: 'calc(var(--layout-stop-zone-width) + var(--spacing-gap))' }}
-      >
-        <TempReadout temp={robot?.hottestTemp ?? 20} />
-        <RobotStatus robot={robot} />
-      </div>
-
-      {/* Home controls: bottom-left, clear of the joystick and the nav bar.
-          Hidden while the Save Home sheet is open: the question replaces the
-          button that asked it. */}
-      <div className="absolute bottom-screen-inset left-screen-inset z-20 [&[hidden]]:hidden" hidden={sheet === 'saveHome'}>
-        <FloatingPanel padded={false}>
-          <div className="flex w-[300px] flex-col gap-gap p-3">
-            <Button
-              variant="home"
-              size="md"
+      <AppShell
+        status={<RobotStatus robot={robot} />}
+        context={<TempReadout temp={robot?.hottestTemp ?? 20} />}
+        rail={
+          <>
+            <RailLabel>Floor</RailLabel>
+            {[...floors].reverse().map((floor) => (
+              <FloorButton
+                key={floor}
+                floor={floor}
+                coverage={store.link.getMap(floor)?.coverage ?? 'none'}
+                selected={floor === selectedFloor}
+                robotHere={robot?.floor === floor}
+                onPress={() => store.selectFloor(floor)}
+              />
+            ))}
+          </>
+        }
+        action={
+          <>
+            <BarAction
               icon="home"
-              label="SET HOME HERE"
+              label="SET HOME"
+              sublabel={lost ? 'No signal' : 'Saves this spot'}
+              tone="home"
               disabled={lost}
-              disabledReason={lost ? 'No signal' : undefined}
               id="set-home"
               onPress={() => store.openSheet('saveHome')}
             />
-            <Button
-              variant="home"
-              size="md"
+            <BarAction
               icon="home"
               label="RETURN HOME"
+              sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'}
+              tone="home"
               disabled={!home || lost}
-              disabledReason={!home ? 'Save Home first' : lost ? 'No signal' : undefined}
               id="return-home-drive"
               onPress={() => store.returnHome()}
             />
-          </div>
-        </FloatingPanel>
-      </div>
+          </>
+        }
+        control={
+          <>
+            <div className="flex gap-1 rounded-button bg-surface-muted p-1.5" role="group" aria-label="Speed">
+              {(['slow', 'fast'] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`flex min-h-target min-w-[104px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                    speed === s
+                      ? 'bg-floor-selected-bg text-floor-selected-text'
+                      : 'bg-surface text-text-secondary'
+                  }`}
+                  aria-pressed={speed === s}
+                  onClick={() => store.setSpeed(s)}
+                >
+                  {s === 'slow' ? 'Slow' : 'Fast'}
+                  <span className="text-caption font-semibold">{SPEED[s].toFixed(2)} m/s</span>
+                </button>
+              ))}
+            </div>
+            <Joystick
+              size={116}
+              width={168}
+              disabled={lost}
+              onCommand={(forward, turn) => store.drive(forward, turn)}
+              onRelease={() => {
+                /* Nothing is sent on release. The robot's watchdog stops it. */
+              }}
+            />
+          </>
+        }
+      >
+        <div className="relative min-h-0 flex-1">
+          {swapped ? mapView(false) : <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} />}
 
-      {/* Bottom-right, right thumb: speed, then the joystick. */}
-      <div className="absolute bottom-screen-inset right-screen-inset z-10">
-        <div className="flex flex-col items-end gap-gap">
-          <div className="flex gap-1 rounded-button bg-surface p-1.5 shadow-floating" role="group" aria-label="Speed">
-            <button
-              type="button"
-              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
-                speed === 'slow'
-                  ? 'bg-floor-selected-bg text-floor-selected-text'
-                  : 'bg-surface text-text-secondary'
-              }`}
-              aria-pressed={speed === 'slow'}
-              onClick={() => store.setSpeed('slow')}
-            >
-              Slow
-              <span className="text-caption font-semibold">{SPEED.slow.toFixed(2)} m/s</span>
-            </button>
-            <button
-              type="button"
-              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
-                speed === 'fast'
-                  ? 'bg-floor-selected-bg text-floor-selected-text'
-                  : 'bg-surface text-text-secondary'
-              }`}
-              aria-pressed={speed === 'fast'}
-              onClick={() => store.setSpeed('fast')}
-            >
-              Fast
-              <span className="text-caption font-semibold">{SPEED.fast.toFixed(2)} m/s</span>
-            </button>
-          </div>
-          <Joystick
-            disabled={lost}
-            onCommand={(forward, turn) => store.drive(forward, turn)}
-            onRelease={() => {
-              /* Nothing is sent on release. The robot's watchdog stops it. */
-            }}
-          />
+          {/* Corner view: tap to swap the big and small views. */}
+          <button
+            type="button"
+            className="absolute right-4 top-4 z-10 overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
+            style={{ width: 'var(--layout-corner-width)', height: 'var(--layout-corner-height)' }}
+            aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
+            onClick={() => setSwapped((s) => !s)}
+          >
+            <div className="absolute inset-0">
+              {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView(true)}
+            </div>
+            <span className="absolute bottom-2 left-2 z-10 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
+              {swapped ? 'Camera' : `Floor ${selectedFloor} · tap to swap`}
+            </span>
+          </button>
         </div>
-      </div>
+      </AppShell>
 
       <SaveHomeSheet open={sheet === 'saveHome'} />
     </>
@@ -161,7 +150,7 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
       open={open}
       onClose={() => store.closeSheet()}
       title="Save this spot as Home?"
-      description="The robot comes back here when you tap Return Home. Tap the way in you are standing at. Kept only for this scan."
+      description="The robot comes back here when you tap Return Home. Tap the way in you are standing at — kept only for this scan."
       position="bottom"
       footer={
         <Button variant="secondary" size="sm" label="Cancel" id="home-cancel" onPress={() => store.closeSheet()} />
@@ -178,29 +167,26 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
  * The camera view.
  *
  * There is no feed yet: how FLIR ONE Pro frames reach ROS 2 is the biggest
- * open technical question (dev-plan Phase 0). So this is drawn as an obviously
- * disconnected view rather than as a plausible-looking picture. A placeholder
- * that looks like a real thermal image is the worst option on a screen whose
- * whole job is telling the crew what is actually there.
+ * open technical question (dev-plan Phase 0). So it is drawn as an obviously
+ * disconnected instrument rather than as a plausible-looking picture, which
+ * on a screen whose job is telling the crew what is there would be the worst
+ * option of all.
  */
 function CameraView({ temp, frozen, small = false }: { temp: number; frozen?: boolean; small?: boolean }) {
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-[#1b2029] bg-grid-dark ${
+      className={`bg-grid-dark absolute inset-0 overflow-hidden bg-[#1b2029] ${
         frozen ? 'opacity-50 grayscale' : ''
-      } ${small ? '[background-size:28px_28px]' : ''}`}
+      }`}
     >
       <div className="absolute inset-0 flex items-center justify-center" aria-hidden>
         <span
-          className={`rounded-3xl border-[3px] border-dashed opacity-50 ${small ? 'size-[72px] rounded-xl border-2' : 'size-[180px]'}`}
+          className={`border-dashed opacity-50 ${small ? 'size-[72px] rounded-xl border-2' : 'size-[180px] rounded-3xl border-[3px]'}`}
           style={{ borderColor: heatColour(temp) }}
         />
       </div>
       {small ? null : (
-        <div
-          className="absolute left-1/2 flex max-w-[440px] -translate-x-1/2 items-center gap-3.5 rounded-panel border border-[rgb(255_255_255_/_0.16)] bg-[rgb(255_255_255_/_0.1)] px-[22px] py-3.5 text-white"
-          style={{ top: 'calc(50% + 110px)' }}
-        >
+        <div className="absolute bottom-6 left-1/2 flex max-w-[460px] -translate-x-1/2 items-center gap-3.5 rounded-panel border border-[rgb(255_255_255_/_0.16)] bg-[rgb(255_255_255_/_0.1)] px-[22px] py-3.5 text-white">
           <Icon name="thermal" size={24} />
           <span className="flex flex-col text-caption font-semibold opacity-85">
             <strong className="text-label font-bold opacity-100">No camera feed</strong>

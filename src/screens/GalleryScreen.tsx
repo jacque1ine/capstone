@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloatingPanel, PanelSubtitle, PanelTitle } from '../components/FloatingPanel'
-import { FloorButton, FloorRail, FloorRailDivider, FollowChip, RailButton } from '../components/FloorButton'
+import { FloorButton, FollowChip, RailButton, RailLabel } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Icon, type IconName } from '../components/Icon'
@@ -65,7 +65,8 @@ export function GalleryScreen() {
       </Section>
 
       <Section title="Floor rail" note="Selected, robot here, partial, none. Tap to change.">
-        <FloorRail>
+        <div className="flex w-[var(--layout-rail)] flex-col items-center gap-gap border border-divider bg-surface px-2 py-3">
+          <RailLabel>Floor</RailLabel>
           {['2', '1', 'B'].map((f) => (
             <FloorButton
               key={f}
@@ -76,10 +77,9 @@ export function GalleryScreen() {
               onPress={() => setFloor(f)}
             />
           ))}
-          <FloorRailDivider />
           <FollowChip following={following} onPress={() => setFollowing((v) => !v)} />
           <RailButton icon="floors" label="Moved floors" />
-        </FloorRail>
+        </div>
       </Section>
 
       <Section title="Choice tiles" note="Label and confirm are the same tap.">

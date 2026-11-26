@@ -1,22 +1,22 @@
+import { AppShell, BarAction, BarTitle } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FloatingPanel } from '../components/FloatingPanel'
-import { FloorButton, FloorRail, FloorRailDivider, FollowChip, RailButton } from '../components/FloorButton'
+import { FloorButton, FollowChip, RailButton, RailLabel } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Sheet } from '../components/Sheet'
-import { DataAge, Legend, RobotStatus } from './parts'
+import { Legend, RobotStatus } from './parts'
 import { store } from '../state/store'
-import { elapsed, clockTime, useNow, useRobot, useScout } from '../state/useScout'
+import { clockTime, elapsed, useNow, useRobot, useScout } from '../state/useScout'
 import type { FloorId } from '../robot/types'
 
 /**
- * Home base during a scan. Direction A: the map fills the screen and
- * everything floats above it, in the same place on every screen.
+ * Home base during a scan: the map on the stage, floors in the rail, actions
+ * in the bottom bar. Nothing is positioned by hand — the shell lays it out.
  *
- * The signal-lost state is this screen, not a separate page: the banner
- * replaces the scan panel, the map greys out and keeps counting its age, and
- * Drive and Return Home go dashed-disabled. STOP stays live.
+ * Signal lost is this screen, not a page of its own: the top bar's context
+ * cell turns red, the map greys out and keeps counting its age, and the
+ * actions go dashed. STOP, in its own cell, is untouched.
  */
 export function MapScreen() {
   const { scan, home, selectedFloor, following, sheet } = useScout()
@@ -30,67 +30,35 @@ export function MapScreen() {
 
   return (
     <>
-      <FloorMap
-        map={map}
-        pose={robot && robot.floor === selectedFloor ? robot.pose : null}
-        home={home}
-        state={lost ? 'frozen' : 'live'}
-      />
-
-      {/* The top band, right of STOP's corner: the scan and END SCAN on the
-          left, the status cluster on the right, in one row so neither can
-          ever land on the other. */}
-      <div className="pointer-events-none absolute right-screen-inset top-screen-inset z-15 flex items-start justify-between gap-gap [&>*]:pointer-events-auto"
-        style={{ left: 'calc(var(--layout-stop-zone-width) + var(--spacing-gap))' }}
-      >
-        <div className="flex min-w-0 shrink flex-col items-start gap-gap">
-        {lost ? (
-          <FloatingPanel tone="alert">
-            <div>
-              <div className="text-[25px] font-bold leading-tight">ROBOT SIGNAL LOST · {elapsed(ageSeconds * 1000)}</div>
-              <div className="mt-1 text-label font-semibold text-on-stop opacity-95">
-                Robot stopped. Map frozen at last update.
+      <AppShell
+        contextTone={lost ? 'alert' : 'surface'}
+        context={
+          lost ? (
+            <>
+              {/* The age is in the title and counting, so there is no second
+                  chip repeating it and squeezing the banner. */}
+              <BarTitle
+                tone="alert"
+                title={`ROBOT SIGNAL LOST · ${elapsed(ageSeconds * 1000)}`}
+                subtitle={`Robot stopped. Map frozen ${elapsed(ageSeconds * 1000)} ago.`}
+              />
+            </>
+          ) : (
+            <>
+              <BarTitle
+                title={`Scan · ${elapsed(now - (scan?.startedAt ?? now))}`}
+                subtitle={`Started ${clockTime(scan?.startedAt ?? Date.now())}`}
+              />
+              <div className="ml-auto shrink-0">
+                <HoldToConfirm label="END SCAN" id="end-scan" onConfirm={() => store.endScan()} />
               </div>
-            </div>
-          </FloatingPanel>
-        ) : (
-          <FloatingPanel>
-            <div className="flex items-center gap-4 whitespace-nowrap">
-              <div className="flex-1">
-                <div className="text-[25px] font-bold leading-tight">
-                  Scan · {elapsed(now - (scan?.startedAt ?? now))}
-                </div>
-                <div className="mt-1 text-label font-semibold text-text-secondary">
-                  Started {clockTime(scan?.startedAt ?? Date.now())}
-                </div>
-              </div>
-              <HoldToConfirm label="END SCAN" id="end-scan" onConfirm={() => store.endScan()} />
-            </div>
-          </FloatingPanel>
-        )}
-
-        {/* How old the frozen map is, kept with the banner that froze it. */}
-        {lost ? (
-            <FloatingPanel tone="alert">
-              <DataAge seconds={ageSeconds} />
-            </FloatingPanel>
-          ) : null}
-        </div>
-
-        <RobotStatus robot={robot} />
-      </div>
-
-      {/* Floors, down the left edge, starting below STOP's zone. */}
-      {/* Floors, down the left edge, starting below STOP's zone. */}
-      <div
-        className="absolute left-screen-inset z-20 flex flex-col items-start gap-gap"
-        style={{
-          top: 'var(--layout-stop-zone-height)',
-          bottom: 'calc(var(--spacing-screen-inset) + var(--layout-nav-height) + 40px)',
-        }}
-      >
-        <div className="my-auto flex flex-col items-stretch gap-gap">
-          <FloorRail>
+            </>
+          )
+        }
+        status={<RobotStatus robot={robot} />}
+        rail={
+          <>
+            <RailLabel>Floor</RailLabel>
             {[...floors].reverse().map((floor) => (
               <FloorButton
                 key={floor}
@@ -101,47 +69,40 @@ export function MapScreen() {
                 onPress={() => store.selectFloor(floor)}
               />
             ))}
-            <FloorRailDivider />
-            <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
-            {/* Lives in the rail, with the floors it is about, so it cannot
-                collide with the legend on a shorter screen. */}
-            <RailButton
-              icon="floors"
-              label="Moved floors"
-              id="robot-moved-floors"
-              onPress={() => store.openSheet('floorConfirm')}
-            />
-          </FloorRail>
-        </div>
-      </div>
-
-      {/* Bottom-left: the legend. */}
-      <div
-        className="absolute z-10 max-w-[calc(100%-var(--layout-rail-width)-300px-var(--spacing-screen-inset)*4)]"
-        style={{
-          left: 'calc(var(--spacing-screen-inset) * 2 + var(--layout-rail-width))',
-          bottom: 'calc(var(--spacing-screen-inset) + var(--layout-nav-height) + var(--spacing-gap) * 2)',
-        }}
-      >
-        <Legend />
-      </div>
-
-      {/* Bottom-right: Return Home. Drive is one of the nav bar's two
-          destinations, so it is not duplicated here. */}
-      <div className="absolute bottom-screen-inset right-screen-inset z-20">
-        <div className="flex w-[300px] flex-col items-stretch gap-gap">
-          <Button
-            variant="home"
-            size="lg"
+            <div className="mt-auto flex flex-col gap-gap">
+              <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
+              <RailButton
+                icon="floors"
+                label="Moved floors"
+                id="robot-moved-floors"
+                onPress={() => store.openSheet('floorConfirm')}
+              />
+            </div>
+          </>
+        }
+        action={
+          <BarAction
             icon="home"
-            label="Return Home"
+            label="RETURN HOME"
+            sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'}
+            tone="home"
             disabled={!home || lost}
-            disabledReason={!home ? 'Save Home first' : lost ? 'No signal' : undefined}
             id="return-home"
             onPress={() => store.returnHome()}
           />
+        }
+      >
+        <div className="relative min-h-0 flex-1">
+          <FloorMap
+            map={map}
+            pose={robot && robot.floor === selectedFloor ? robot.pose : null}
+            home={home}
+            state={lost ? 'frozen' : 'live'}
+          />
         </div>
-      </div>
+        {/* Docked to the foot of the stage: part of the frame, not a card. */}
+        <Legend />
+      </AppShell>
 
       <FloorConfirmSheet floors={floors} open={sheet === 'floorConfirm'} />
     </>

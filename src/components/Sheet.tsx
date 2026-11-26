@@ -35,15 +35,24 @@ export function Sheet({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (next ? null : onClose())} modal={false}>
       <Dialog.Portal>
-        {/* Our own scrim, not Dialog.Overlay: the overlay would sit over the
-            STOP column too, and STOP must stay reachable. */}
-        <div className="fixed inset-0 z-40 bg-[rgb(17_24_39_/_0.42)]" onPointerDown={onClose} />
+        {/* The scrim covers the stage only, never the bars: STOP is a cell of
+            the top bar and must stay lit and tappable while a sheet is open. */}
+        <div
+          className="fixed inset-x-0 z-40 bg-[rgb(17_24_39_/_0.42)]"
+          style={{ top: 'var(--layout-top-bar)', bottom: 'var(--layout-bottom-bar)' }}
+          onPointerDown={onClose}
+        />
         <Dialog.Content
           className={`fixed z-45 flex flex-col gap-[22px] rounded-large-panel bg-surface p-7 shadow-[0_2px_4px_rgb(16_24_40_/_0.1),0_24px_64px_rgb(16_24_40_/_0.28)] ${
             position === 'centre'
               ? 'left-1/2 top-1/2 w-[min(760px,62vw)] -translate-x-1/2 -translate-y-1/2'
-              : 'bottom-screen-inset left-[var(--layout-sheet-clear-left)] right-[var(--layout-sheet-clear-right)]'
+              : 'left-1/2 w-[min(900px,72vw)] -translate-x-1/2'
           }`}
+          style={
+            position === 'bottom'
+              ? { bottom: 'calc(var(--layout-bottom-bar) + 20px)' }
+              : undefined
+          }
           onInteractOutside={(event) => event.preventDefault()}
         >
           <div className="flex flex-col gap-1.5">
