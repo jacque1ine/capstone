@@ -1,0 +1,53 @@
+# Working in this repo
+
+Two people, two halves, one repo. The halves meet at the topic names and
+nowhere else.
+
+| Folder | What it is | Who |
+|---|---|---|
+| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | Jackie |
+| `app/backend` | Log collector for test runs (not the robot) | Jackie |
+| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | Annie |
+| `docs/` | Design brief, specs, decisions log, dev plan | Both |
+
+`.github/CODEOWNERS` reflects this, so a pull request touching the other
+person's folder asks them for a review automatically — once Annie's GitHub
+handle is filled in there (it is left blank on purpose: a guessed username
+would request a review from a stranger).
+
+## Day to day
+
+```bash
+# the app
+cd app/frontend && npm install && npm run dev -- --host
+
+# the log collector, on the test laptop
+cd app/backend && npm start
+
+# the robot
+cd robot        # see robot/README.md
+```
+
+## Branches and commits
+
+- Branch off `main`: `annie/rosbridge-bringup`, `jackie/drive-screen`.
+- Small commits with a real message. The subject says what changed; the body
+  says why, if why is not obvious.
+- Open a pull request. CI runs the app's typecheck, tests and build on every
+  push; a red build does not get merged.
+- Anything touching STOP, the speed caps or the watchdog gets a second pair of
+  eyes, whichever folder it lands in.
+
+## The one rule that crosses the line between the halves
+
+The app sends drive commands at about 10 Hz while the joystick is held and
+**nothing at all** when it is released. The robot stops when commands stop
+arriving. Neither side may "fix" this by making the browser send a stop
+command: a tab that dies, a link that drops or an iPad that sleeps would then
+leave the robot driving. See `robot/README.md`.
+
+## Changing a design value
+
+Colours, type sizes, touch targets and radii live in
+`docs/design/tokens.json`, and the app's Tailwind theme is generated from it.
+Change the token, not the component.

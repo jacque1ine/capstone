@@ -39,16 +39,25 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 - After building or changing a screen, run the app, screenshot it at 1194 × 834 and compare it with the matching image in `docs/design/screens/`.
 - When a decision changes, say so; the team records it in the Decisions log.
 
+## Where things live
+
+- `app/frontend` — the iPad app (this is where almost all app work happens).
+- `app/backend` — the test-run log collector. Not the robot.
+- `robot/` — Annie's: ROS 2, SLAM, rosbridge, FLIR. The app talks to it only
+  through rosbridge, with the topic names in
+  `app/frontend/src/robot/RosRobotLink.ts`.
+- `docs/` — the specs, decisions log and design brief.
+
 ## Running the app
 
-- `npm install`, then `npm run dev -- --host`; open the Network URL on the iPad in Safari and Add to Home Screen.
+- From `app/frontend`: `npm install`, then `npm run dev -- --host`; open the Network URL on the iPad in Safari and Add to Home Screen.
 - `npm test` runs the hard-rule checks in `src/__tests__`. `npm run build` typechecks and builds.
 - The robot link does not exist yet: everything runs on `FakeRobotLink`. To start rosbridge once it does: `ros2 launch rosbridge_server rosbridge_websocket_launch.xml` on the robot, after confirming the topic names listed in `src/robot/RosRobotLink.ts`.
 - A **test** tab at the top of a dev build forces signal loss, low batteries and the floor sheet. `window.scoutDownloadLog()` exports the event log.
 
 ## Where to put things
 
-- Every number goes in `src/config/` (spec targets, layout geometry, placeholders), never inline in a component.
+- Every number goes in `app/frontend/src/config/` (spec targets, layout geometry, placeholders), never inline in a component.
 - Colours, type, radii and touch sizes come from `docs/design/tokens.json`, never hard-coded.
 - Read `docs/architecture.md` before adding a screen: dependencies point downwards, components never read the store, and `src/robot/` knows nothing about React.
 - `docs/open-questions.md` lists what the team has not settled and what the app assumes meanwhile.

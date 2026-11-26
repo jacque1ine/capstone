@@ -16,9 +16,24 @@ on fake data, so there is nothing real on it.
 
 Add `?gallery` to that URL for every component in every state.
 
+## Layout
+
+Two halves, one repo. They meet at the robot's topic names and nowhere else,
+so they can be worked on at the same time.
+
+| Folder | What it is | Who |
+|---|---|---|
+| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | Jackie |
+| `app/backend` | Log collector for test runs (not the robot) | Jackie |
+| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | Annie |
+| `docs/` | Design brief, specs, decisions log, dev plan | Both |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
+
 ## Run it
 
 ```bash
+cd app/frontend
 npm install
 npm run dev -- --host     # then open the Network URL on the iPad
 ```
@@ -26,7 +41,7 @@ npm run dev -- --host     # then open the Network URL on the iPad
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server. `--host` exposes it on the Wi-Fi for the iPad. |
-| `npm test` | The hard-rule tests (`src/__tests__`). |
+| `npm test` | The hard-rule tests (`app/frontend/src/__tests__`). |
 | `npm run typecheck` | TypeScript, no emit. |
 | `npm run build` | Typecheck, then production build into `dist/`. |
 
@@ -53,12 +68,13 @@ timestamps and the scan ID.
 | Path | What's in it |
 |---|---|
 | `docs/` | The design brief, specs, decisions log and dev plan, exported from the team's Google Doc. The Doc is the master copy. |
+| `robot/` | The TurtleBot4 side: ROS 2 bringup, SLAM, rosbridge, FLIR. Annie's. |
 | `docs/architecture.md` | How the code is laid out and the boundaries it rests on. **Read this before adding a screen.** |
 | `docs/open-questions.md` | What the team has not settled, and what the app assumes meanwhile. |
-| `src/config/` | Every number: spec targets, layout geometry, and the placeholders that must be replaced. |
-| `src/robot/` | The `RobotLink` interface, the fake robot, and the unimplemented rosbridge link. |
-| `src/components/` | Buttons, floor map, joystick, sheets. |
-| `src/screens/` | Ready, Map, Drive, and the sheets. |
+| `app/frontend/src/config/` | Every number: spec targets, layout geometry, and the placeholders that must be replaced. |
+| `app/frontend/src/robot/` | The `RobotLink` interface, the fake robot, and the unimplemented rosbridge link. |
+| `app/frontend/src/components/` | Buttons, floor map, joystick, sheets. |
+| `app/frontend/src/screens/` | Ready, Map, Drive, and the sheets. |
 
 ## Hard rules
 
@@ -75,7 +91,7 @@ These are in `CLAUDE.md` and in the tests, and they are not style preferences:
 ## Not built yet
 
 - The rosbridge link. Topic names must be confirmed on the robot first; see
-  `src/robot/RosRobotLink.ts`.
+  `app/frontend/src/robot/RosRobotLink.ts`.
 - The thermal feed. How FLIR ONE Pro frames reach ROS 2 is the biggest open
   technical question, so the camera view is drawn as an obviously disconnected
   instrument rather than a plausible-looking picture.

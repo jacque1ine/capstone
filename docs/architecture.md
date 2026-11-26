@@ -1,6 +1,7 @@
 # Architecture
 
-How the app is put together, and why. Read this before adding a screen or a
+How the app is put together, and why. This is `app/frontend`; the robot side
+is `robot/` and has its own README. Read this before adding a screen or a
 feature; it is shorter than finding the rules out the hard way.
 
 ## The one rule
@@ -8,6 +9,7 @@ feature; it is shorter than finding the rules out the hard way.
 **Dependencies point downwards. Nothing lower ever imports from higher.**
 
 ```
+  app/frontend/src/
   screens/      what a firefighter sees: Ready, Map, Drive, and the sheets
       │
   components/   the reusable parts: Button, FloorMap, Joystick, Sheet, …
