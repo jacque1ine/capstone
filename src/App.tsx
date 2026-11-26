@@ -51,7 +51,7 @@ function AppShell() {
   }, [navigate])
 
   return (
-    <div className="scout-root">
+    <div className="relative size-full overflow-hidden bg-map-background">
       <Routes>
         {/* A scan is ended by holding END SCAN, never by navigating. With one
             running, Ready would claim the robot is idle, so it redirects. */}
@@ -79,8 +79,9 @@ function AppShell() {
       {/* Nav bar only during a scan: before one there is nowhere to go. */}
       {onGallery || !scan ? null : <NavBar />}
 
-      <div className="rotate-notice">
-        <strong>Turn the iPad sideways</strong>
+      {/* Landscape only (hard rule). */}
+      <div className="portrait-only absolute inset-0 z-1000 flex-col items-center justify-center gap-gap bg-surface p-10 text-center">
+        <strong className="text-title font-bold">Turn the iPad sideways</strong>
         <span>SCOUT works in landscape only.</span>
       </div>
 
