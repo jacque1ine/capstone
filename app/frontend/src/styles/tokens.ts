@@ -7,7 +7,7 @@
  * scripts/build-tokens.mjs generates out of this same file. One source of
  * truth: docs/design/tokens.json.
  */
-import tokensJson from '../../docs/design/tokens.json'
+import tokensJson from '../../../../docs/design/tokens.json'
 
 export const tokens = tokensJson
 

@@ -43,7 +43,12 @@ export default defineConfig({
       },
     }),
   ],
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // tokens.json lives in docs/, outside this package: let Vite read it.
+    fs: { allow: ['..', '../..'] },
+  },
   test: {
     environment: 'jsdom',
     globals: false,

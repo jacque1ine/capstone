@@ -3,5 +3,10 @@ dist/
 dev-dist/
 .DS_Store
 *.local
+
+# Generated from docs/design/tokens.json by app/frontend/scripts/build-tokens.mjs
+app/frontend/src/styles/tokens.generated.css
+
+# Screenshots taken while checking screens, and logs from test runs
 screenshots/*.png
-src/styles/tokens.generated.css
+app/backend/logs/

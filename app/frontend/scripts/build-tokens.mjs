@@ -12,9 +12,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+// scripts/ -> app/frontend/ -> app/ -> repo root
+const frontend = join(dirname(fileURLToPath(import.meta.url)), '..')
+const root = join(frontend, '..', '..')
 const tokens = JSON.parse(readFileSync(join(root, 'docs/design/tokens.json'), 'utf8'))
-const layout = JSON.parse(readFileSync(join(root, 'src/config/layout.json'), 'utf8'))
+const layout = JSON.parse(readFileSync(join(frontend, 'src/config/layout.json'), 'utf8'))
 
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
@@ -66,6 +68,6 @@ lines.push(`  --spacing-nav-tab: ${layout.navTab.width}px;`)
 lines.push('}')
 lines.push('')
 
-const out = join(root, 'src/styles/tokens.generated.css')
+const out = join(frontend, 'src/styles/tokens.generated.css')
 writeFileSync(out, lines.join('\n'))
 console.log(`tokens → ${out.replace(root + '/', '')}`)
