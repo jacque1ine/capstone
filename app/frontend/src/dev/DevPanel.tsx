@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FakeRobotLink } from '../robot/FakeRobotLink'
+import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
 import { useRobot } from '../state/useScout'
 import { downloadLog } from '../lib/log'
@@ -63,6 +64,9 @@ export function DevPanel() {
         </button>
         <button type="button" onClick={() => downloadLog()}>
           Download log
+        </button>
+        <button type="button" onClick={() => navigateTo('thermal')}>
+          Thermal page
         </button>
       </div>
       <div className="opacity-70">

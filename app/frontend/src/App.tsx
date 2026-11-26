@@ -4,6 +4,7 @@ import { ReadyScreen } from './screens/ReadyScreen'
 import { MapScreen } from './screens/MapScreen'
 import { DriveScreen } from './screens/DriveScreen'
 import { GalleryScreen } from './screens/GalleryScreen'
+import { ThermalScreen } from './screens/ThermalScreen'
 import { DevPanel } from './dev/DevPanel'
 import { store } from './state/store'
 import { ROUTES, setNavigator } from './state/navigation'
@@ -63,6 +64,8 @@ function AppShell() {
           element={scan ? <DriveScreen /> : <Navigate to={ROUTES.ready} replace />}
         />
         <Route path={ROUTES.gallery} element={<GalleryScreen />} />
+        {/* Not tied to a scan: the thermal feed can be checked before one starts. */}
+        <Route path={ROUTES.thermal} element={<ThermalScreen />} />
         <Route path="*" element={<Navigate to={ROUTES.ready} replace />} />
       </Routes>
 

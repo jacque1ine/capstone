@@ -129,7 +129,7 @@ The joystick is bottom-right, under the right thumb, since most people are
 right-handed; the Home buttons sit bottom-left, clear of it.
 
 **The URL says which screen is showing.** Hash routes (`#/ready`, `#/map`,
-`#/drive`, `#/gallery`), because GitHub Pages would 404 on a refresh of
+`#/drive`, `#/gallery`, `#/thermal`), because GitHub Pages would 404 on a refresh of
 `/map`. The store changes screens by calling `navigateTo`, which the router
 registers on mount, so the store stays free of React. Deep-linking into
 `#/map` without a scan running lands on Ready rather than on an empty map.
@@ -152,7 +152,9 @@ coverage.
 ## What is not built yet
 
 - `RosRobotLink`: waiting on confirmed topic names (dev-plan Phase 3).
-- The thermal feed: how FLIR ONE Pro frames reach ROS 2 is the biggest open
-  question (Phase 0). The camera view is drawn as an obviously disconnected
-  instrument rather than a plausible picture.
+- The thermal feed through ROS 2. The FLIR ONE Pro streams from a Raspberry
+  Pi, and `#/thermal` shows it over plain HTTP (`robot/PiThermalFeed.ts`,
+  behind the `ThermalFeed` interface). The Drive camera view, the heat layer
+  and the temperature readout are not fed from it yet and are still drawn as
+  placeholders. See `docs/open-questions.md`.
 - A component gallery page showing every component in every state.

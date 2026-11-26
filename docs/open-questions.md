@@ -58,6 +58,29 @@ a warm spot cannot paint a room-sized blob. The real radius comes from the
 camera's field of view and its distance to the surface, once the thermal
 projection exists.
 
+**The thermal page reaches the camera by a second route.** The FLIR ONE Pro
+now streams from a Raspberry Pi (github.com/tairamehta/flir-pi), and
+`#/thermal` shows its pictures and readings by asking the Pi directly over
+HTTP. That works, but it sits beside the contract in `robot/README.md`, where
+the app talks to the robot only through rosbridge. Three things follow, none
+settled:
+
+> - **Same network only.** The iPad has to be on the same Wi-Fi as the Pi, as
+>   it already has to be for rosbridge. The address is one value,
+>   `THERMAL_FEED_URL` in `src/config/placeholders.ts`.
+> - **Not from the GitHub Pages build.** That build is served over HTTPS and a
+>   browser will not let it load a plain-HTTP address. The page works from
+>   `npm run dev -- --host` and says why when it cannot connect. Fixing this
+>   means HTTPS in front of the Pi, or thermal data arriving through rosbridge.
+> - **Nothing links to it yet.** It is reached at `#/thermal` or from the test
+>   panel. The heat layer, the Drive readout and the Drive camera view are
+>   still placeholders; `src/robot/ThermalFeed.ts` is the interface they would
+>   read from.
+
+**The thermal picture uses the Pi's colour scale,** not `color.heatScale` from
+the tokens. It runs black, purple, magenta, orange, yellow, white, so check it
+against the rule that heat never reuses STOP red (specs.md 3).
+
 **The hold length for END SCAN is 1.5 s** because the brief says so. It has
 not been tried with structural gloves on.
 

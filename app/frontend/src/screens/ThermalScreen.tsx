@@ -1,0 +1,93 @@
+import { AppShell, BarTitle } from '../components/AppShell'
+import { Icon } from '../components/Icon'
+import { ThermalCameraView } from '../components/ThermalCameraView'
+import { RobotStatus } from './parts'
+import { thermalFeed, useThermal } from '../state/thermal'
+import { elapsed, useNow, useRobot } from '../state/useScout'
+
+/**
+ * The thermal cameras, live from the Raspberry Pi they are plugged into.
+ *
+ * A page of its own for now, reached at #/thermal, so the feed can be checked
+ * without a scan running. It is the same frame as every other screen: STOP in
+ * its corner, the status cluster, the nav bar.
+ *
+ * When the feed drops, the last pictures stay, greyed out, with their age
+ * (hard rule: old data always says how old it is).
+ */
+export function ThermalScreen() {
+  const robot = useRobot()
+  const thermal = useThermal()
+  const now = useNow()
+
+  const lost = thermal.status === 'lost'
+  const ageSeconds = thermal.receivedAt === null ? 0 : (now - thermal.receivedAt) / 1000
+  const count = thermal.cameras.length
+
+  return (
+    <AppShell
+      status={<RobotStatus robot={robot} />}
+      contextTone={lost && count > 0 ? 'alert' : 'surface'}
+      context={
+        lost && count > 0 ? (
+          <BarTitle
+            tone="alert"
+            title={`THERMAL FEED LOST · ${elapsed(ageSeconds * 1000)}`}
+            subtitle={`Pictures frozen ${elapsed(ageSeconds * 1000)} ago.`}
+          />
+        ) : (
+          <BarTitle
+            title="Thermal cameras"
+            subtitle={count === 0 ? 'None connected' : `${count} connected · live`}
+          />
+        )
+      }
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-gap overflow-y-auto p-4">
+        {count === 0 ? (
+          <NoFeed reason={noFeedReason(thermal.status, thermalFeed.source)} />
+        ) : (
+          thermal.cameras.map((camera) => (
+            <ThermalCameraView
+              key={camera.serial}
+              camera={camera}
+              thermalUrl={thermalFeed.pictureUrl(camera.serial, 'thermal')}
+              visibleUrl={thermalFeed.pictureUrl(camera.serial, 'visible')}
+              tick={thermal.receivedAt ?? 0}
+              frozen={lost}
+            />
+          ))
+        )}
+      </div>
+    </AppShell>
+  )
+}
+
+/**
+ * Why there is nothing to show, in words the crew can act on. A secure page
+ * cannot load anything from a plain-HTTP address, which is the case for the
+ * build on GitHub Pages: say so rather than look broken.
+ */
+function noFeedReason(status: string, source: string): string {
+  if (status === 'connecting') return `Looking for the camera computer at ${source}`
+  if (status === 'live') return 'The camera computer is running but no camera is plugged in or switched on'
+  if (window.location.protocol === 'https:' && source.startsWith('http:')) {
+    return 'This copy of the app is on a secure address and cannot reach the camera computer. Open the test build over Wi-Fi instead.'
+  }
+  return `Cannot reach the camera computer at ${source}. The iPad must be on the same Wi-Fi as it.`
+}
+
+/** Drawn as an obviously disconnected instrument, like the Drive camera view. */
+function NoFeed({ reason }: { reason: string }) {
+  return (
+    <div className="bg-grid-dark flex flex-1 items-center justify-center rounded-panel bg-camera-background p-6">
+      <div className="flex max-w-xl items-center gap-3.5 rounded-panel border border-white/15 bg-white/10 px-5 py-3.5 text-white">
+        <Icon name="thermal" size={24} />
+        <span className="flex flex-col text-caption font-semibold opacity-85">
+          <strong className="text-label font-bold opacity-100">No thermal feed</strong>
+          {reason}
+        </span>
+      </div>
+    </div>
+  )
+}
