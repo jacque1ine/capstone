@@ -17,6 +17,15 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Without these, a new deploy keeps serving the old build until every
+      // tab is closed: the first visit after a push showed the previous UI.
+      // The iPad is added to the home screen and rarely "closed", so an
+      // update that waits for that is an update that never lands.
+      workbox: {
+        clientsClaim: true,
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
+      },
       manifest: {
         name: 'SCOUT',
         short_name: 'SCOUT',
