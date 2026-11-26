@@ -22,14 +22,14 @@ export function ChoiceTile({
   return (
     <button
       type="button"
-      className="flex min-h-critical items-center gap-4 rounded-button border-2 border-transparent bg-surface-muted px-[22px] py-[18px] text-left transition-colors duration-75 hover:border-divider active:border-primary active:bg-follow-bg"
+      className="flex min-h-critical items-center gap-4 rounded-button border-2 border-transparent bg-surface-muted px-5 py-4 text-left transition-colors duration-75 hover:border-divider active:border-primary active:bg-follow-bg"
       onClick={() => {
         log('tap', { control: `choice-${label}` })
         onPress?.()
       }}
     >
       {badge ? (
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-chip border-2 border-divider bg-surface text-[26px] font-bold" aria-hidden>
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-chip border-2 border-divider bg-surface text-button font-bold" aria-hidden>
           {badge}
         </span>
       ) : icon ? (

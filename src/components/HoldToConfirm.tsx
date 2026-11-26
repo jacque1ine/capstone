@@ -106,7 +106,7 @@ export function HoldToConfirm({
         </svg>
       </span>
       <span className="flex flex-col gap-px">
-        <span className="text-label font-bold tracking-[0.02em]">{label}</span>
+        <span className="text-label font-bold tracking-wide">{label}</span>
         <span className={`text-caption font-semibold ${progress > 0 ? 'text-warn' : 'text-text-secondary'}`}>
           {progress > 0 ? 'Keep holding…' : 'Hold 1.5 s'}
         </span>

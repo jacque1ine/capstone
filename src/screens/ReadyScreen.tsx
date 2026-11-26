@@ -22,7 +22,7 @@ export function ReadyScreen() {
       status={<RobotStatus robot={robot} />}
       context={
         <div className="min-w-0">
-          <div className="truncate text-[25px] font-bold leading-tight">
+          <div className="truncate text-bar-title font-bold leading-tight">
             {resumable ? 'Scan not ended' : 'Robot ready'}
           </div>
           <div className="mt-0.5 truncate text-caption font-semibold text-text-secondary">
@@ -44,7 +44,7 @@ export function ReadyScreen() {
       }
     >
       <div className="bg-grid flex flex-1 flex-col items-center justify-center gap-2.5 px-20">
-        <div className="text-[44px] font-bold tracking-tight">
+        <div className="text-5xl font-bold tracking-tight">
           {resumable ? 'Scan not ended' : 'Ready to scan'}
         </div>
         <div className="text-body font-semibold text-text-secondary">
@@ -54,7 +54,7 @@ export function ReadyScreen() {
               )}% · signal ${robot.signal}`
             : 'Connecting to the robot…'}
         </div>
-        <div className="mt-6 w-[620px]">
+        <div className="mt-6 w-[38rem]">
           {resumable ? (
             <Button
               variant="primary"

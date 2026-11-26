@@ -45,7 +45,7 @@ export function FloorButton({
       {robotHere ? (
         <span className="absolute right-2 top-2 size-5 rounded-full border-2 border-robot-outline bg-robot" aria-hidden />
       ) : null}
-      <span className={`text-[40px] font-bold leading-none ${selected ? 'text-floor-selected-text' : ''}`}>
+      <span className={`text-4xl font-bold leading-none ${selected ? 'text-floor-selected-text' : ''}`}>
         {floor}
       </span>
       <span
@@ -65,7 +65,7 @@ export function FloorButton({
  */
 export function RailLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-[0.08em] text-text-secondary">
+    <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-wider text-text-secondary">
       {children}
     </div>
   )

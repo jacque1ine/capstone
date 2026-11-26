@@ -89,7 +89,7 @@ export function DriveScreen() {
                 <button
                   key={s}
                   type="button"
-                  className={`flex min-h-target min-w-[104px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                  className={`flex min-h-target min-w-28 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
                     speed === s
                       ? 'bg-floor-selected-bg text-floor-selected-text'
                       : 'bg-surface text-text-secondary'
@@ -120,8 +120,7 @@ export function DriveScreen() {
           {/* Corner view: tap to swap the big and small views. */}
           <button
             type="button"
-            className="absolute right-4 top-4 z-10 overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
-            style={{ width: 'var(--layout-corner-width)', height: 'var(--layout-corner-height)' }}
+            className="absolute right-4 top-4 z-10 h-corner-height w-corner-width overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
             aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
             onClick={() => setSwapped((s) => !s)}
           >
@@ -175,18 +174,18 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
 function CameraView({ temp, frozen, small = false }: { temp: number; frozen?: boolean; small?: boolean }) {
   return (
     <div
-      className={`bg-grid-dark absolute inset-0 overflow-hidden bg-[#1b2029] ${
+      className={`bg-grid-dark absolute inset-0 overflow-hidden bg-camera-background ${
         frozen ? 'opacity-50 grayscale' : ''
       }`}
     >
       <div className="absolute inset-0 flex items-center justify-center" aria-hidden>
         <span
-          className={`border-dashed opacity-50 ${small ? 'size-[72px] rounded-xl border-2' : 'size-[180px] rounded-3xl border-[3px]'}`}
+          className={`border-dashed opacity-50 ${small ? 'size-18 rounded-xl border-2' : 'size-44 rounded-3xl border-[3px]'}`}
           style={{ borderColor: heatColour(temp) }}
         />
       </div>
       {small ? null : (
-        <div className="absolute bottom-6 left-1/2 flex max-w-[460px] -translate-x-1/2 items-center gap-3.5 rounded-panel border border-[rgb(255_255_255_/_0.16)] bg-[rgb(255_255_255_/_0.1)] px-[22px] py-3.5 text-white">
+        <div className="absolute bottom-6 left-1/2 flex max-w-md -translate-x-1/2 items-center gap-3.5 rounded-panel border border-white/15 bg-white/10 px-5 py-3.5 text-white">
           <Icon name="thermal" size={24} />
           <span className="flex flex-col text-caption font-semibold opacity-85">
             <strong className="text-label font-bold opacity-100">No camera feed</strong>

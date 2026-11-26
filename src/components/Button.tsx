@@ -10,13 +10,13 @@ import { log } from '../lib/log'
  * is the 116 pt critical target. Nothing here is a literal value.
  */
 const button = cva(
-  'inline-flex items-center gap-[14px] rounded-button border-2 border-transparent px-6 text-left font-bold transition-transform duration-75 active:scale-[0.985]',
+  'inline-flex items-center gap-3.5 rounded-button border-2 border-transparent px-6 text-left font-bold transition-transform duration-75 active:scale-[0.985]',
   {
     variants: {
       variant: {
         // One job per colour (design brief).
         primary: 'bg-primary text-on-primary border-robot-outline',
-        stop: 'bg-stop text-on-stop justify-center font-stop tracking-[0.02em]',
+        stop: 'bg-stop text-on-stop justify-center font-stop tracking-wide',
         home: 'bg-surface text-text border-divider [&_svg]:text-home',
         secondary: 'bg-surface text-text border-divider',
       },
@@ -25,7 +25,7 @@ const button = cva(
         sm: 'min-h-target min-w-target text-label',
         md: 'min-h-20 min-w-target text-button',
         lg: 'min-h-24 text-button',
-        xl: 'min-h-critical gap-[18px] px-8 text-button-large',
+        xl: 'min-h-critical gap-4 px-8 text-button-large',
       },
       disabled: {
         // Dashed and greyed, never colour alone: the reason is shown too.

@@ -22,7 +22,7 @@ export function DevPanel() {
     return (
       <button
         type="button"
-        className="absolute left-1/2 top-0 z-200 -translate-x-1/2 rounded-b-[10px] bg-[rgb(17_24_39_/_0.75)] px-3 py-0.5 font-mono text-[13px] text-white opacity-60"
+        className="absolute left-1/2 top-0 z-200 -translate-x-1/2 rounded-b-[10px] bg-text/75 px-3 py-0.5 font-mono text-[13px] text-white opacity-60"
         onClick={() => setOpen(true)}
       >
         test
@@ -31,7 +31,7 @@ export function DevPanel() {
   }
 
   return (
-    <div className="absolute left-1/2 top-0 z-200 flex min-w-[420px] -translate-x-1/2 flex-col gap-1.5 rounded-b-[14px] bg-[rgb(17_24_39_/_0.92)] px-3.5 py-2.5 font-mono text-[13px] text-white [&_button]:rounded-lg [&_button]:bg-[rgb(255_255_255_/_0.14)] [&_button]:px-2.5 [&_button]:py-[5px] [&_button]:text-[13px] [&_button]:text-white">
+    <div className="absolute left-1/2 top-0 z-200 flex min-w-[420px] -translate-x-1/2 flex-col gap-1.5 rounded-b-[14px] bg-text/90 px-3.5 py-2.5 font-mono text-[13px] text-white [&_button]:rounded-lg [&_button]:bg-white/15 [&_button]:px-2.5 [&_button]:py-[5px] [&_button]:text-[13px] [&_button]:text-white">
       <div className="flex items-center justify-between gap-1.5">
         <strong>Test controls</strong>
         <button type="button" onClick={() => setOpen(false)}>

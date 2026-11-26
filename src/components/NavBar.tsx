@@ -27,7 +27,7 @@ export function NavBar() {
           key={tab.to}
           to={tab.to}
           className={({ isActive }) =>
-            `flex h-critical min-w-[170px] flex-col items-center justify-center gap-1.5 rounded-button text-label font-bold no-underline ${
+            `flex h-critical min-w-nav-tab flex-col items-center justify-center gap-1.5 rounded-button text-label font-bold no-underline ${
               isActive
                 ? 'bg-floor-selected-bg text-floor-selected-text'
                 : 'bg-surface-muted text-text-secondary'

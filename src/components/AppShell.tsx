@@ -46,7 +46,7 @@ export function AppShell({
   return (
     <div className="flex size-full flex-col bg-map-background">
       {/* --- Top bar --------------------------------------------------- */}
-      <header className="flex h-[var(--layout-top-bar)] shrink-0 items-stretch border-b border-divider bg-surface">
+      <header className="flex h-top-bar shrink-0 items-stretch border-b border-divider bg-surface">
         <StopCell />
         <div
           className={`flex min-w-0 flex-1 items-center gap-4 border-r border-divider px-7 ${
@@ -61,7 +61,7 @@ export function AppShell({
       {/* --- Rail + stage ----------------------------------------------- */}
       <div className="flex min-h-0 flex-1">
         {rail ? (
-          <aside className="flex w-[var(--layout-rail)] shrink-0 flex-col items-center gap-gap border-r border-divider bg-surface px-2 py-3">
+          <aside className="flex w-rail shrink-0 flex-col items-center gap-gap border-r border-divider bg-surface px-2 py-3">
             {rail}
           </aside>
         ) : null}
@@ -73,7 +73,7 @@ export function AppShell({
           empty white strip: before a scan there is nowhere to go and nothing
           to do with the robot. */}
       {nav || action || control ? (
-        <footer className="flex h-[var(--layout-bottom-bar)] shrink-0 items-center justify-between gap-4 border-t border-divider bg-surface px-4 py-2">
+        <footer className="flex h-bottom-bar shrink-0 items-center justify-between gap-4 border-t border-divider bg-surface px-4 py-2">
           <div className="flex min-w-0 flex-1 items-center gap-gap">{action}</div>
           {nav ? <NavBar /> : null}
           <div className="flex min-w-0 flex-1 items-center justify-end gap-gap">{control}</div>
@@ -93,7 +93,7 @@ export function AppShell({
  */
 function StopCell() {
   return (
-    <div className="w-[var(--layout-stop-width)] shrink-0 [&_button]:size-full [&_button]:rounded-none [&_button]:border-0">
+    <div className="w-stop-cell shrink-0 [&_button]:size-full [&_button]:rounded-none [&_button]:border-0">
       <Button variant="stop" size="xl" icon="stop" label="STOP" id="stop" onPress={() => store.stopRobot()} />
     </div>
   )
@@ -111,7 +111,7 @@ export function BarTitle({
 }) {
   return (
     <div className="min-w-0">
-      <div className="truncate text-[25px] font-bold leading-tight">{title}</div>
+      <div className="truncate text-bar-title font-bold leading-tight">{title}</div>
       {subtitle ? (
         <div
           className={`mt-0.5 truncate text-caption font-semibold ${

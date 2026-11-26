@@ -67,7 +67,7 @@ export function FloorMap({
           <Grid width={width} height={height} />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="rounded-chip bg-surface px-[22px] py-3.5 text-label font-semibold text-text-secondary shadow-floating">
+          <span className="rounded-chip bg-surface px-5 py-3.5 text-label font-semibold text-text-secondary shadow-floating">
             No map on this floor yet
           </span>
         </div>

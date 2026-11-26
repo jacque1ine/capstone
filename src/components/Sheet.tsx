@@ -37,22 +37,13 @@ export function Sheet({
       <Dialog.Portal>
         {/* The scrim covers the stage only, never the bars: STOP is a cell of
             the top bar and must stay lit and tappable while a sheet is open. */}
-        <div
-          className="fixed inset-x-0 z-40 bg-[rgb(17_24_39_/_0.42)]"
-          style={{ top: 'var(--layout-top-bar)', bottom: 'var(--layout-bottom-bar)' }}
-          onPointerDown={onClose}
-        />
+        <div className="fixed inset-x-0 top-top-bar bottom-bottom-bar z-40 bg-scrim" onPointerDown={onClose} />
         <Dialog.Content
-          className={`fixed z-45 flex flex-col gap-[22px] rounded-large-panel bg-surface p-7 shadow-[0_2px_4px_rgb(16_24_40_/_0.1),0_24px_64px_rgb(16_24_40_/_0.28)] ${
+          className={`fixed z-45 flex flex-col gap-5 rounded-large-panel bg-surface p-7 shadow-sheet ${
             position === 'centre'
               ? 'left-1/2 top-1/2 w-[min(760px,62vw)] -translate-x-1/2 -translate-y-1/2'
-              : 'left-1/2 w-[min(900px,72vw)] -translate-x-1/2'
+              : 'bottom-[calc(var(--spacing-bottom-bar)+1.25rem)] left-1/2 w-[min(900px,72vw)] -translate-x-1/2'
           }`}
-          style={
-            position === 'bottom'
-              ? { bottom: 'calc(var(--layout-bottom-bar) + 20px)' }
-              : undefined
-          }
           onInteractOutside={(event) => event.preventDefault()}
         >
           <div className="flex flex-col gap-1.5">
@@ -66,7 +57,7 @@ export function Sheet({
           {/* A grid, so a set of choices reads as one set rather than loose boxes. */}
           <div className="grid grid-cols-1 gap-gap min-[900px]:grid-cols-2">{children}</div>
           {footer ? (
-            <div className="-mt-1 flex justify-end border-t border-divider pt-[18px]">{footer}</div>
+            <div className="-mt-1 flex justify-end border-t border-divider pt-4">{footer}</div>
           ) : null}
         </Dialog.Content>
       </Dialog.Portal>

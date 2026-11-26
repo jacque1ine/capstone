@@ -30,7 +30,7 @@ export function GalleryScreen() {
   return (
     <div className="absolute inset-0 overflow-y-auto bg-map-background px-10 pb-20 pt-8">
       <header>
-        <h1 className="m-0 mb-1.5 text-[34px] font-bold">SCOUT components</h1>
+        <h1 className="m-0 mb-1.5 text-3xl font-bold">SCOUT components</h1>
         <p className="m-0 mb-2 text-label font-semibold text-text-secondary">
           Every component in every state. Minimum target {touch.minTarget} pt, critical{' '}
           {touch.criticalTarget} pt. Check against docs/design/screens/03-visual-language.png.
@@ -65,7 +65,7 @@ export function GalleryScreen() {
       </Section>
 
       <Section title="Floor rail" note="Selected, robot here, partial, none. Tap to change.">
-        <div className="flex w-[var(--layout-rail)] flex-col items-center gap-gap border border-divider bg-surface px-2 py-3">
+        <div className="flex w-rail flex-col items-center gap-gap border border-divider bg-surface px-2 py-3">
           <RailLabel>Floor</RailLabel>
           {['2', '1', 'B'].map((f) => (
             <FloorButton
@@ -108,7 +108,7 @@ export function GalleryScreen() {
             <button
               key={s}
               type="button"
-              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+              className={`flex min-h-target min-w-28 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
                 speed === s ? 'bg-floor-selected-bg text-floor-selected-text' : 'bg-surface text-text-secondary'
               }`}
               aria-pressed={speed === s}
