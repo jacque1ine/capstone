@@ -9,7 +9,6 @@ import { DataAge, Legend, RobotStatus } from './parts'
 import { store } from '../state/store'
 import { elapsed, clockTime, useNow, useRobot, useScout } from '../state/useScout'
 import type { FloorId } from '../robot/types'
-import './MapScreen.css'
 
 /**
  * Home base during a scan. Direction A: the map fills the screen and
@@ -41,23 +40,27 @@ export function MapScreen() {
       {/* The top band, right of STOP's corner: the scan and END SCAN on the
           left, the status cluster on the right, in one row so neither can
           ever land on the other. */}
-      <div className="top-bar">
-        <div className="top-bar-main">
+      <div className="pointer-events-none absolute right-screen-inset top-screen-inset z-15 flex items-start justify-between gap-gap [&>*]:pointer-events-auto"
+        style={{ left: 'calc(var(--layout-stop-zone-width) + var(--spacing-gap))' }}
+      >
+        <div className="flex min-w-0 shrink flex-col items-start gap-gap">
         {lost ? (
           <FloatingPanel tone="alert">
-            <div className="lost-banner">
-              <div className="panel-title">ROBOT SIGNAL LOST · {elapsed(ageSeconds * 1000)}</div>
-              <div className="panel-subtitle">Robot stopped. Map frozen at last update.</div>
+            <div>
+              <div className="text-[25px] font-bold leading-tight">ROBOT SIGNAL LOST · {elapsed(ageSeconds * 1000)}</div>
+              <div className="mt-1 text-label font-semibold text-on-stop opacity-95">
+                Robot stopped. Map frozen at last update.
+              </div>
             </div>
           </FloatingPanel>
         ) : (
           <FloatingPanel>
-            <div className="scan-panel">
-              <div>
-                <div className="panel-title">
+            <div className="flex items-center gap-4 whitespace-nowrap">
+              <div className="flex-1">
+                <div className="text-[25px] font-bold leading-tight">
                   Scan · {elapsed(now - (scan?.startedAt ?? now))}
                 </div>
-                <div className="panel-subtitle">
+                <div className="mt-1 text-label font-semibold text-text-secondary">
                   Started {clockTime(scan?.startedAt ?? Date.now())}
                 </div>
               </div>
@@ -78,8 +81,15 @@ export function MapScreen() {
       </div>
 
       {/* Floors, down the left edge, starting below STOP's zone. */}
-      <div className="left-column">
-        <div className="stack floor-column">
+      {/* Floors, down the left edge, starting below STOP's zone. */}
+      <div
+        className="absolute left-screen-inset z-20 flex flex-col items-start gap-gap"
+        style={{
+          top: 'var(--layout-stop-zone-height)',
+          bottom: 'calc(var(--spacing-screen-inset) + var(--layout-nav-height) + 40px)',
+        }}
+      >
+        <div className="my-auto flex flex-col items-stretch gap-gap">
           <FloorRail>
             {[...floors].reverse().map((floor) => (
               <FloorButton
@@ -106,14 +116,20 @@ export function MapScreen() {
       </div>
 
       {/* Bottom-left: the legend. */}
-      <div className="slot slot-bottom-left legend-slot">
+      <div
+        className="absolute z-10 max-w-[calc(100%-var(--layout-rail-width)-300px-var(--spacing-screen-inset)*4)]"
+        style={{
+          left: 'calc(var(--spacing-screen-inset) * 2 + var(--layout-rail-width))',
+          bottom: 'calc(var(--spacing-screen-inset) + var(--layout-nav-height) + var(--spacing-gap) * 2)',
+        }}
+      >
         <Legend />
       </div>
 
       {/* Bottom-right: Return Home. Drive is one of the nav bar's two
           destinations, so it is not duplicated here. */}
-      <div className="slot slot-bottom-right map-action-slot">
-        <div className="stack map-actions">
+      <div className="absolute bottom-screen-inset right-screen-inset z-20">
+        <div className="flex w-[300px] flex-col items-stretch gap-gap">
           <Button
             variant="home"
             size="lg"

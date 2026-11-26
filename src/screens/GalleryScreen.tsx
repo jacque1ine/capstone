@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FloatingPanel } from '../components/FloatingPanel'
+import { FloatingPanel, PanelSubtitle, PanelTitle } from '../components/FloatingPanel'
 import { FloorButton, FloorRail, FloorRailDivider, FollowChip, RailButton } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
@@ -11,7 +11,6 @@ import { StatusCluster, StatusPill } from '../components/StatusPill'
 import { Legend, TempReadout } from './parts'
 import { fakeMapFor } from '../robot/fakeMap'
 import { touch } from '../styles/tokens'
-import './GalleryScreen.css'
 
 /**
  * Every component in every state, on one page.
@@ -29,10 +28,10 @@ export function GalleryScreen() {
   const [lastCommand, setLastCommand] = useState('released')
 
   return (
-    <div className="gallery">
-      <header className="gallery-head">
-        <h1>SCOUT components</h1>
-        <p>
+    <div className="absolute inset-0 overflow-y-auto bg-map-background px-10 pb-20 pt-8">
+      <header>
+        <h1 className="m-0 mb-1.5 text-[34px] font-bold">SCOUT components</h1>
+        <p className="m-0 mb-2 text-label font-semibold text-text-secondary">
           Every component in every state. Minimum target {touch.minTarget} pt, critical{' '}
           {touch.criticalTarget} pt. Check against docs/design/screens/03-visual-language.png.
         </p>
@@ -84,7 +83,7 @@ export function GalleryScreen() {
       </Section>
 
       <Section title="Choice tiles" note="Label and confirm are the same tap.">
-        <div className="gallery-grid">
+        <div className="grid w-[min(760px,100%)] grid-cols-2 gap-gap">
           <ChoiceTile icon="home" label="Front door" />
           <ChoiceTile icon="home" label="Garage" />
           <ChoiceTile badge="2" label="Floor 2" sublabel="Already mapped" />
@@ -109,12 +108,14 @@ export function GalleryScreen() {
             <button
               key={s}
               type="button"
-              className={`speed-btn${speed === s ? ' speed-on' : ''}`}
+              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                speed === s ? 'bg-floor-selected-bg text-floor-selected-text' : 'bg-surface text-text-secondary'
+              }`}
               aria-pressed={speed === s}
               onClick={() => setSpeed(s)}
             >
               {s === 'slow' ? 'Slow' : 'Fast'}
-              <span>{s === 'slow' ? '0.20 m/s' : '0.31 m/s'}</span>
+              <span className="text-caption font-semibold">{s === 'slow' ? '0.20 m/s' : '0.31 m/s'}</span>
             </button>
           ))}
         </div>
@@ -122,12 +123,12 @@ export function GalleryScreen() {
 
       <Section title="Panels and legend">
         <FloatingPanel>
-          <div className="panel-title">Scan · 2:14</div>
-          <div className="panel-subtitle">Started 2:14 PM</div>
+          <PanelTitle>Scan · 2:14</PanelTitle>
+          <PanelSubtitle>Started 2:14 PM</PanelSubtitle>
         </FloatingPanel>
         <FloatingPanel tone="alert">
-          <div className="panel-title">ROBOT SIGNAL LOST · 0:12</div>
-          <div className="panel-subtitle">Robot stopped. Map frozen at last update.</div>
+          <PanelTitle>ROBOT SIGNAL LOST · 0:12</PanelTitle>
+          <PanelSubtitle tone="alert">Robot stopped. Map frozen at last update.</PanelSubtitle>
         </FloatingPanel>
         <Legend />
       </Section>
@@ -150,7 +151,7 @@ export function GalleryScreen() {
             'floors',
           ] as IconName[]
         ).map((name) => (
-          <span className="gallery-icon" key={name}>
+          <span className="flex w-24 flex-col items-center gap-1.5 text-caption font-semibold text-text-secondary" key={name}>
             <Icon name={name} size={32} />
             {name}
           </span>
@@ -158,13 +159,13 @@ export function GalleryScreen() {
       </Section>
 
       <Section title="Floor map" note="Live, frozen and empty.">
-        <div className="gallery-map">
+        <div className="relative h-60 w-[340px] overflow-hidden rounded-panel shadow-floating">
           <FloorMap map={fakeMapFor('1')} pose={{ x: 7.1, y: 5.2, theta: 0.1 }} home={{ floor: '1', x: 3.4, y: 0.4, label: 'Front door' }} compact />
         </div>
-        <div className="gallery-map">
+        <div className="relative h-60 w-[340px] overflow-hidden rounded-panel shadow-floating">
           <FloorMap map={fakeMapFor('1')} pose={{ x: 7.1, y: 5.2, theta: 0.1 }} home={null} state="frozen" compact />
         </div>
-        <div className="gallery-map">
+        <div className="relative h-60 w-[340px] overflow-hidden rounded-panel shadow-floating">
           <FloorMap map={null} pose={null} home={null} compact />
         </div>
       </Section>
@@ -174,10 +175,10 @@ export function GalleryScreen() {
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="gallery-section">
-      <h2>{title}</h2>
-      {note ? <p className="gallery-note">{note}</p> : null}
-      <div className="gallery-row">{children}</div>
+    <section className="mt-7 border-t border-divider pt-5">
+      <h2 className="m-0 text-title font-bold">{title}</h2>
+      {note ? <p className="m-0 mt-1 text-caption font-semibold text-text-secondary">{note}</p> : null}
+      <div className="mt-[18px] flex flex-wrap items-start gap-5">{children}</div>
     </section>
   )
 }

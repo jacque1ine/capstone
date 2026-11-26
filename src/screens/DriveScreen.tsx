@@ -12,7 +12,6 @@ import { useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
 import { HOME_LABELS } from '../config'
 import { heatColour } from '../components/FloorMap'
-import './DriveScreen.css'
 
 
 /**
@@ -49,19 +48,29 @@ export function DriveScreen() {
       {/* Corner view: tap to swap the big and small views. */}
       <button
         type="button"
-        className="corner-view"
+        className="absolute right-screen-inset z-15 overflow-hidden rounded-panel border-[3px] border-surface bg-map-background p-0"
+        style={{
+          top: 'calc(var(--spacing-screen-inset) + var(--spacing-target) + var(--spacing-gap) + 8px)',
+          width: 'var(--layout-corner-width)',
+          height: 'var(--layout-corner-height)',
+        }}
         aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
         onClick={() => setSwapped((s) => !s)}
       >
-        <div className="corner-inner">
+        <div className="absolute inset-0">
           {swapped ? <CameraView temp={robot?.hottestTemp ?? 20} frozen={lost} small /> : mapView(true)}
         </div>
-        <span className="corner-label">{swapped ? 'Camera' : `Floor ${selectedFloor}`}</span>
+        <span className="absolute bottom-2.5 left-2.5 z-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
+          {swapped ? 'Camera' : `Floor ${selectedFloor}`}
+        </span>
       </button>
 
       {/* The top band, right of STOP's corner. No back button: the nav bar
           at the bottom is how you get back to the map. */}
-      <div className="top-bar">
+      <div
+        className="pointer-events-none absolute right-screen-inset top-screen-inset z-15 flex items-start justify-between gap-gap [&>*]:pointer-events-auto"
+        style={{ left: 'calc(var(--layout-stop-zone-width) + var(--spacing-gap))' }}
+      >
         <TempReadout temp={robot?.hottestTemp ?? 20} />
         <RobotStatus robot={robot} />
       </div>
@@ -69,9 +78,9 @@ export function DriveScreen() {
       {/* Home controls: bottom-left, clear of the joystick and the nav bar.
           Hidden while the Save Home sheet is open: the question replaces the
           button that asked it. */}
-      <div className="drive-home-controls" hidden={sheet === 'saveHome'}>
+      <div className="absolute bottom-screen-inset left-screen-inset z-20 [&[hidden]]:hidden" hidden={sheet === 'saveHome'}>
         <FloatingPanel padded={false}>
-          <div className="drive-home-inner">
+          <div className="flex w-[300px] flex-col gap-gap p-3">
             <Button
               variant="home"
               size="md"
@@ -97,26 +106,34 @@ export function DriveScreen() {
       </div>
 
       {/* Bottom-right, right thumb: speed, then the joystick. */}
-      <div className="slot slot-bottom-right">
-        <div className="drive-right">
-          <div className="speed-toggle" role="group" aria-label="Speed">
+      <div className="absolute bottom-screen-inset right-screen-inset z-10">
+        <div className="flex flex-col items-end gap-gap">
+          <div className="flex gap-1 rounded-button bg-surface p-1.5 shadow-floating" role="group" aria-label="Speed">
             <button
               type="button"
-              className={`speed-btn${speed === 'slow' ? ' speed-on' : ''}`}
+              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                speed === 'slow'
+                  ? 'bg-floor-selected-bg text-floor-selected-text'
+                  : 'bg-surface text-text-secondary'
+              }`}
               aria-pressed={speed === 'slow'}
               onClick={() => store.setSpeed('slow')}
             >
               Slow
-              <span>{SPEED.slow.toFixed(2)} m/s</span>
+              <span className="text-caption font-semibold">{SPEED.slow.toFixed(2)} m/s</span>
             </button>
             <button
               type="button"
-              className={`speed-btn${speed === 'fast' ? ' speed-on' : ''}`}
+              className={`flex min-h-target min-w-[118px] flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                speed === 'fast'
+                  ? 'bg-floor-selected-bg text-floor-selected-text'
+                  : 'bg-surface text-text-secondary'
+              }`}
               aria-pressed={speed === 'fast'}
               onClick={() => store.setSpeed('fast')}
             >
               Fast
-              <span>{SPEED.fast.toFixed(2)} m/s</span>
+              <span className="text-caption font-semibold">{SPEED.fast.toFixed(2)} m/s</span>
             </button>
           </div>
           <Joystick
@@ -168,16 +185,25 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
  */
 function CameraView({ temp, frozen, small = false }: { temp: number; frozen?: boolean; small?: boolean }) {
   return (
-    <div className={`camera-view${frozen ? ' camera-frozen' : ''}${small ? ' camera-small' : ''}`}>
-      <div className="camera-grid" aria-hidden />
-      <div className="camera-reticle" aria-hidden>
-        <span style={{ borderColor: heatColour(temp) }} />
+    <div
+      className={`absolute inset-0 overflow-hidden bg-[#1b2029] bg-grid-dark ${
+        frozen ? 'opacity-50 grayscale' : ''
+      } ${small ? '[background-size:28px_28px]' : ''}`}
+    >
+      <div className="absolute inset-0 flex items-center justify-center" aria-hidden>
+        <span
+          className={`rounded-3xl border-[3px] border-dashed opacity-50 ${small ? 'size-[72px] rounded-xl border-2' : 'size-[180px]'}`}
+          style={{ borderColor: heatColour(temp) }}
+        />
       </div>
       {small ? null : (
-        <div className="camera-note">
+        <div
+          className="absolute left-1/2 flex max-w-[440px] -translate-x-1/2 items-center gap-3.5 rounded-panel border border-[rgb(255_255_255_/_0.16)] bg-[rgb(255_255_255_/_0.1)] px-[22px] py-3.5 text-white"
+          style={{ top: 'calc(50% + 110px)' }}
+        >
           <Icon name="thermal" size={24} />
-          <span>
-            <strong>No camera feed</strong>
+          <span className="flex flex-col text-caption font-semibold opacity-85">
+            <strong className="text-label font-bold opacity-100">No camera feed</strong>
             Thermal view appears here once the FLIR camera is connected
           </span>
         </div>

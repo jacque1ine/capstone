@@ -5,7 +5,6 @@ import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
 import { elapsed } from '../state/useScout'
 import type { RobotState } from '../robot/types'
-import './parts.css'
 
 /**
  * The status cluster, identical in the same place on every screen.
@@ -69,43 +68,49 @@ function signalWord(signal: RobotState['signal']): string {
 /** Legend, bottom-left on every screen that shows the map. */
 export function Legend({ showHeat = true }: { showHeat?: boolean }) {
   return (
-    <div className="legend">
-      <span className="legend-item">
-        <span className="legend-dot" style={{ background: color.robot, borderColor: color.robotOutline }} />
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-panel bg-surface px-5 py-3.5 text-caption font-semibold text-text shadow-floating">
+      <span className="flex items-center gap-2">
+        <span
+          className="size-[18px] shrink-0 rounded-full border-2"
+          style={{ background: color.robot, borderColor: color.robotOutline }}
+        />
         Robot
       </span>
-      <span className="legend-item">
-        <span className="legend-dot" style={{ background: color.home, borderColor: color.home }} />
+      <span className="flex items-center gap-2">
+        <span
+          className="size-[18px] shrink-0 rounded-full border-2"
+          style={{ background: color.home, borderColor: color.home }}
+        />
         Home
       </span>
-      <span className="legend-item">
-        <svg className="legend-swatch" viewBox="0 0 26 14" aria-hidden>
+      <span className="flex items-center gap-2">
+        <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
           <line x1="1" y1="7" x2="25" y2="7" stroke={color.breadcrumbs} strokeWidth="4" strokeDasharray="2 6" strokeLinecap="round" />
         </svg>
         Breadcrumbs
       </span>
-      <span className="legend-item">
-        <svg className="legend-swatch" viewBox="0 0 26 14" aria-hidden>
+      <span className="flex items-center gap-2">
+        <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
           <line x1="1" y1="7" x2="25" y2="7" stroke={color.mapWall} strokeWidth="5" />
         </svg>
         Wall
       </span>
-      <span className="legend-item">
-        <svg className="legend-swatch" viewBox="0 0 26 14" aria-hidden>
+      <span className="flex items-center gap-2">
+        <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
           <line x1="1" y1="7" x2="25" y2="7" stroke={color.mapWallGuessed} strokeWidth="5" strokeDasharray="6 5" />
         </svg>
         Guessed
       </span>
-      <span className="legend-item">
-        <svg className="legend-swatch" viewBox="0 0 26 14" aria-hidden>
+      <span className="flex items-center gap-2">
+        <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
           <rect width="26" height="14" fill={color.mapUnexploredBase} />
           <path d="M-4 14 L14 -4 M4 14 L22 -4 M12 14 L30 -4" stroke={color.mapUnexploredHatch} strokeWidth="4" />
         </svg>
         Not explored
       </span>
       {showHeat ? (
-        <span className="legend-item">
-          <svg className="legend-swatch" viewBox="0 0 26 14" aria-hidden>
+        <span className="flex items-center gap-2">
+          <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
             {color.heatScale.map((c, i) => (
               <rect key={c} x={(i * 26) / color.heatScale.length} width={26 / color.heatScale.length} height="14" fill={c} />
             ))}
@@ -120,10 +125,14 @@ export function Legend({ showHeat = true }: { showHeat?: boolean }) {
 /** Temperature readout on the Drive screen: the hottest spot in view. */
 export function TempReadout({ temp }: { temp: number }) {
   return (
-    <div className="temp-readout">
-      <span className="temp-swatch" style={{ background: heatColour(temp) }} aria-hidden />
-      <span className="temp-value">{Math.round(temp)}°C</span>
-      <span className="temp-caption">Hottest in view</span>
+    <div className="inline-flex min-h-target items-center gap-2.5 rounded-panel bg-surface px-5 py-3 shadow-floating">
+      <span
+        className="size-[22px] rounded-md border-2 border-robot-outline"
+        style={{ background: heatColour(temp) }}
+        aria-hidden
+      />
+      <span className="text-title font-bold">{Math.round(temp)}°C</span>
+      <span className="text-caption font-semibold text-text-secondary">Hottest in view</span>
     </div>
   )
 }
@@ -134,7 +143,7 @@ export function TempReadout({ temp }: { temp: number }) {
  */
 export function DataAge({ seconds }: { seconds: number }) {
   return (
-    <span className="data-age">
+    <span className="inline-flex items-center gap-2 text-label font-bold">
       <Icon name="warning" size={20} />
       Last update {elapsed(seconds * 1000)} ago
     </span>

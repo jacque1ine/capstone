@@ -4,7 +4,6 @@ import { FloorMap } from '../components/FloorMap'
 import { RobotStatus } from './parts'
 import { store } from '../state/store'
 import { clockTime, useRobot, useScout } from '../state/useScout'
-import './ReadyScreen.css'
 
 /**
  * Where the app opens. Grid background, no map yet.
@@ -23,16 +22,16 @@ export function ReadyScreen() {
     <>
       <FloorMap map={null} pose={null} home={null} />
 
-      <div className="slot slot-top-right">
+      <div className="absolute right-screen-inset top-screen-inset z-10">
         <RobotStatus robot={robot} />
       </div>
 
-      <div className="ready-centre">
+      <div className="absolute inset-0 z-10 flex items-center justify-center">
         <FloatingPanel>
-          <div className="ready-panel">
-            <div className="ready-head">
-              <div className="panel-title">{resumable ? 'Scan not ended' : 'Robot ready'}</div>
-              <div className="panel-subtitle">
+          <div className="flex w-[560px] flex-col gap-[18px] p-2">
+            <div className="text-left">
+              <div className="text-title font-bold leading-tight">{resumable ? 'Scan not ended' : 'Robot ready'}</div>
+              <div className="mt-1 text-label font-semibold text-text-secondary">
                 {robot
                   ? `Battery ${Math.round(robot.robotBattery)}% · Thermal ${Math.round(robot.thermalBattery)}% · Signal ${robot.signal === 'strong' ? 'strong' : robot.signal} · ${selfCheck}`
                   : 'Connecting to the robot…'}
