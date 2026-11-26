@@ -16,11 +16,14 @@ import { log } from '../lib/log'
  */
 export function Joystick({
   size = JOYSTICK_SIZE,
+  width,
   onCommand,
   onRelease,
   disabled = false,
 }: {
   size?: number
+  /** Wider than it is tall, to fit the label inside the bottom bar's height. */
+  width?: number
   /** forward and turn, each -1..1. Called at about DRIVE_HZ while held. */
   onCommand: (forward: number, turn: number) => void
   onRelease: () => void
@@ -31,6 +34,7 @@ export function Joystick({
   const held = useRef(false)
   const padRef = useRef<HTMLDivElement>(null)
 
+  const padWidth = width ?? size
   const radius = size / 2
   const knobRadius = size * JOYSTICK_KNOB_RATIO
 
@@ -76,10 +80,10 @@ export function Joystick({
   return (
     <div
       ref={padRef}
-      className={`relative flex touch-none items-center justify-center rounded-full border-2 bg-surface shadow-floating ${
-        disabled ? 'border-dashed border-disabled-border' : 'border-divider'
-      }`}
-      style={{ width: size, height: size }}
+      className={`relative flex touch-none items-center justify-center border-2 bg-surface-muted ${
+        width ? 'rounded-button' : 'rounded-full'
+      } ${disabled ? 'border-dashed border-disabled-border' : 'border-divider'}`}
+      style={{ width: padWidth, height: size }}
       role="application"
       aria-label="Drive joystick: hold and drag to drive, let go to stop"
       onPointerDown={(e) => {
@@ -102,8 +106,10 @@ export function Joystick({
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
-      <div className="absolute inset-3.5 rounded-full bg-surface-muted" aria-hidden />
-      <div className="absolute inset-10 rounded-full border-2 border-dashed border-divider" aria-hidden />
+      <div
+        className={`absolute inset-2 ${width ? 'rounded-chip' : 'rounded-full'} bg-surface`}
+        aria-hidden
+      />
       <div
         className={`relative rounded-full border-[3px] ${
           disabled ? 'border-disabled-border bg-disabled-bg' : 'border-robot-outline bg-primary'
@@ -111,11 +117,12 @@ export function Joystick({
         style={{
           width: knobRadius * 2,
           height: knobRadius * 2,
+          marginBottom: 14,
           transform: `translate(${knob?.x ?? 0}px, ${knob?.y ?? 0}px)`,
         }}
       />
       <span
-        className={`pointer-events-none absolute bottom-4 text-caption font-bold ${
+        className={`pointer-events-none absolute bottom-2 text-caption font-bold ${
           knob ? 'text-warn' : 'text-text-secondary'
         }`}
       >

@@ -68,7 +68,7 @@ function signalWord(signal: RobotState['signal']): string {
 /** Legend, bottom-left on every screen that shows the map. */
 export function Legend({ showHeat = true }: { showHeat?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-panel bg-surface px-5 py-3.5 text-caption font-semibold text-text shadow-floating">
+    <div className="flex h-11 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-t border-divider bg-surface px-5 text-caption font-semibold text-text">
       <span className="flex items-center gap-2">
         <span
           className="size-[18px] shrink-0 rounded-full border-2"
@@ -125,14 +125,18 @@ export function Legend({ showHeat = true }: { showHeat?: boolean }) {
 /** Temperature readout on the Drive screen: the hottest spot in view. */
 export function TempReadout({ temp }: { temp: number }) {
   return (
-    <div className="inline-flex min-h-target items-center gap-2.5 rounded-panel bg-surface px-5 py-3 shadow-floating">
+    <div className="inline-flex min-w-0 items-center gap-3.5">
       <span
         className="size-[22px] rounded-md border-2 border-robot-outline"
         style={{ background: heatColour(temp) }}
         aria-hidden
       />
-      <span className="text-title font-bold">{Math.round(temp)}°C</span>
-      <span className="text-caption font-semibold text-text-secondary">Hottest in view</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[25px] font-bold leading-tight">{Math.round(temp)}°C</span>
+        <span className="text-caption font-semibold text-text-secondary">
+          Hottest in view · thermal camera
+        </span>
+      </span>
     </div>
   )
 }

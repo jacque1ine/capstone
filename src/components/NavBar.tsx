@@ -19,7 +19,7 @@ const TABS: { to: string; label: string; icon: IconName; id: string }[] = [
 export function NavBar() {
   return (
     <nav
-      className="fixed bottom-screen-inset left-1/2 z-30 flex -translate-x-1/2 gap-1.5 rounded-large-panel bg-surface p-1.5 shadow-floating"
+      className="flex shrink-0 gap-gap"
       aria-label="Screens"
     >
       {TABS.map((tab) => (
@@ -27,10 +27,10 @@ export function NavBar() {
           key={tab.to}
           to={tab.to}
           className={({ isActive }) =>
-            `flex min-h-[var(--layout-nav-height)] min-w-[190px] flex-col items-center justify-center gap-1 rounded-chip text-label font-bold no-underline ${
+            `flex h-critical min-w-[170px] flex-col items-center justify-center gap-1.5 rounded-button text-label font-bold no-underline ${
               isActive
                 ? 'bg-floor-selected-bg text-floor-selected-text'
-                : 'text-text-secondary active:bg-surface-muted'
+                : 'bg-surface-muted text-text-secondary'
             }`
           }
           onClick={() => log('tap', { control: tab.id })}

@@ -5,7 +5,7 @@ import { Icon, type IconName } from './Icon'
 export type StatusTone = 'neutral' | 'ok' | 'warn' | 'bad'
 
 const pill = cva(
-  'flex min-h-target items-center gap-[9px] whitespace-nowrap px-[15px] text-label font-bold not-first:border-l not-first:border-divider',
+  'flex h-full min-h-target items-center gap-[9px] whitespace-nowrap px-[18px] text-label font-bold not-first:border-l not-first:border-divider',
   {
     variants: {
       tone: {
@@ -45,11 +45,10 @@ export function StatusPill({
   )
 }
 
-/** The cluster itself: one surface, items divided by hairlines. */
+/**
+ * The cluster: cells of the top bar, divided by hairlines. It is part of the
+ * bar, not a card sitting on it, so it has no radius and no shadow.
+ */
 export function StatusCluster({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex shrink-0 items-stretch overflow-hidden rounded-panel bg-surface shadow-floating">
-      {children}
-    </div>
-  )
+  return <div className="flex shrink-0 items-stretch">{children}</div>
 }

@@ -59,20 +59,16 @@ export function FloorButton({
   )
 }
 
-/** The rail: title, the floors, then Following and the rail actions. */
-export function FloorRail({ children }: { children: ReactNode }) {
+/**
+ * The rail's heading. The rail itself is the shell's docked aside, not a
+ * panel of its own, so there is no card here to draw.
+ */
+export function RailLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-stretch gap-gap rounded-large-panel bg-surface p-3.5 shadow-floating">
-      <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-[0.08em] text-text-secondary">
-        Floor
-      </div>
+    <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-[0.08em] text-text-secondary">
       {children}
     </div>
   )
-}
-
-export function FloorRailDivider() {
-  return <div className="mx-2 my-0.5 h-px bg-divider" aria-hidden />
 }
 
 /**
