@@ -14,6 +14,7 @@ export const ROUTES = {
   map: '/map',
   drive: '/drive',
   gallery: '/gallery',
+  thermal: '/thermal',
 } as const
 
 export type RouteName = keyof typeof ROUTES

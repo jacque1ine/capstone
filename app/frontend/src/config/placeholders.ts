@@ -28,6 +28,20 @@ export const HEAT_SCALE_RANGE_C = { low: 30, high: 150 } as const
  */
 export const CAMERA_IS_PLACEHOLDER = true
 
+/**
+ * Where the thermal page finds the Raspberry Pi the FLIR ONE Pro is plugged
+ * into. This is the Pi's public HTTPS address (Tailscale Funnel), so the page
+ * works from the GitHub Pages build and from any network, as long as the Pi
+ * has internet. Override it for a build with VITE_THERMAL_URL: on the same
+ * Wi-Fi as the Pi, http://flirpi.local:8000 works from the dev server with no
+ * internet at all.
+ * REPLACE once thermal data comes through rosbridge like everything else: this
+ * is a second link to the robot, which the contract in robot/README.md does
+ * not otherwise allow.
+ */
+export const THERMAL_FEED_URL: string =
+  import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
+
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {
   pose: { x: 7.1, y: 5.2, theta: 0.1 },

@@ -58,6 +58,32 @@ a warm spot cannot paint a room-sized blob. The real radius comes from the
 camera's field of view and its distance to the surface, once the thermal
 projection exists.
 
+**The thermal page reaches the camera by a second route.** The FLIR ONE Pro
+now streams from a Raspberry Pi (github.com/tairamehta/flir-pi), and
+`#/thermal` shows its pictures and readings by asking the Pi directly over
+HTTP. That works, but it sits beside the contract in `robot/README.md`, where
+the app talks to the robot only through rosbridge. Three things follow, none
+settled:
+
+> - **It goes over the internet by default.** The Pi has a public HTTPS
+>   address (Tailscale Funnel), which is what lets the GitHub Pages build load
+>   it: a secure page cannot load a plain-HTTP address. The cost is that the
+>   Pi needs internet, and a fire scene may not have any. On the same Wi-Fi,
+>   `VITE_THERMAL_URL=http://flirpi.local:8000` with the dev server needs no
+>   internet. The address is one value, `THERMAL_FEED_URL` in
+>   `src/config/placeholders.ts`.
+> - **The address is public.** Anyone who has it can see the thermal and
+>   normal camera pictures; there is no login. Fine for a lab, not for the
+>   inside of someone's home (MFIPPA). Decide before any real use.
+> - **Nothing links to it yet.** It is reached at `#/thermal` or from the test
+>   panel. The heat layer, the Drive readout and the Drive camera view are
+>   still placeholders; `src/robot/ThermalFeed.ts` is the interface they would
+>   read from.
+
+**The thermal picture uses the Pi's colour scale,** not `color.heatScale` from
+the tokens. It runs black, purple, magenta, orange, yellow, white, so check it
+against the rule that heat never reuses STOP red (specs.md 3).
+
 **The hold length for END SCAN is 1.5 s** because the brief says so. It has
 not been tried with structural gloves on.
 
