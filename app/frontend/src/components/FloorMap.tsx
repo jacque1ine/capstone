@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { gridBounds, rasterise } from '../robot/occupancy'
 import type { FloorMapData, HomePoint, Pose } from '../robot/types'
 import { color } from '../styles/tokens'
 import { useElementSize } from '../lib/useElementSize'
@@ -42,6 +43,14 @@ export function FloorMap({
   const [containerRef, size] = useElementSize<HTMLDivElement>()
   const width = size.width || REFERENCE_SIZE.width
   const height = size.height || REFERENCE_SIZE.height
+
+  // Painted once per grid, not once per frame: the robot moving must not
+  // repaint 160,000 cells.
+  const raster = useMemo(() => {
+    if (!map?.occupancy) return null
+    const url = rasterise(map.occupancy)
+    return url ? { url, bounds: gridBounds(map.occupancy) } : null
+  }, [map?.occupancy])
 
   const view = useMemo(() => {
     if (!map) return null
@@ -106,20 +115,34 @@ export function FloorMap({
 
         <Grid width={width} height={height} />
 
-        {/* Explored floor: white, the only thing that is known */}
-        {map.explored.map((r, i) => (
-          <rect
-            key={`e${i}`}
-            x={toX(r.x)}
-            y={toY(r.y + r.h)}
-            width={r.w * scale}
-            height={r.h * scale}
-            fill={color.mapFloor}
+        {/* The occupancy grid as one image. Cells stay cells: a smoothed map
+            would look more certain than the data behind it is. */}
+        {raster ? (
+          <image
+            href={raster.url}
+            x={toX(raster.bounds.x)}
+            y={toY(raster.bounds.y + raster.bounds.h)}
+            width={raster.bounds.w * scale}
+            height={raster.bounds.h * scale}
+            style={{ imageRendering: 'pixelated' }}
           />
-        ))}
+        ) : null}
+
+        {/* Vector floor and walls: only when there is no grid to draw. */}
+        {!raster &&
+          map.explored.map((r, i) => (
+            <rect
+              key={`e${i}`}
+              x={toX(r.x)}
+              y={toY(r.y + r.h)}
+              width={r.w * scale}
+              height={r.h * scale}
+              fill={color.mapFloor}
+            />
+          ))}
 
         {/* Not explored: hatched, and labelled, so it never reads as empty floor */}
-        {map.unexplored.map((r, i) => (
+        {(raster ? map.unexplored.slice(0, 1) : map.unexplored).map((r, i) => (
           <g key={`u${i}`}>
             <rect
               x={toX(r.x)}
@@ -157,7 +180,7 @@ export function FloorMap({
             />
           ))}
 
-        {/* Stairs */}
+        {/* Stairs: a grid has no idea what a staircase is, so this stays. */}
         {map.stairs.map((r, i) => (
           <g key={`s${i}`}>
             <rect
@@ -165,7 +188,7 @@ export function FloorMap({
               y={toY(r.y + r.h)}
               width={r.w * scale}
               height={r.h * scale}
-              fill={color.mapFloor}
+              fill={raster ? 'none' : color.mapFloor}
               stroke={color.mapWall}
               strokeWidth={2}
             />
@@ -213,8 +236,9 @@ export function FloorMap({
           />
         ))}
 
-        {/* Walls the LiDAR has seen: the darkest thing on the map */}
-        {map.walls.map((w, i) => (
+        {/* Walls the LiDAR has seen: the darkest thing on the map. With a
+            grid they are already painted into the image. */}
+        {!raster && map.walls.map((w, i) => (
           <line
             key={`w${i}`}
             x1={toX(w.x1)}

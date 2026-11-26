@@ -1,4 +1,5 @@
 import type { FloorId, FloorMapData, Segment } from './types'
+import { gridFromShapes } from './occupancy'
 
 /**
  * Made-up map data so the whole interface can be built and judged without a robot
@@ -84,12 +85,43 @@ const floor2: FloorMapData = {
   coverage: 'partial',
 }
 
+/**
+ * The fake floors carry a real occupancy grid, built from their shapes at the
+ * 0.05 m/cell in specs.md 2. The app then draws the same thing it will draw
+ * with a robot attached, rather than a tidy vector picture that would hide
+ * every problem the real grid has.
+ */
+function withGrid(map: FloorMapData): FloorMapData {
+  return {
+    ...map,
+    occupancy: gridFromShapes({
+      bounds: map.bounds,
+      explored: map.explored,
+      walls: [...map.walls, ...map.stairs.flatMap(stairsOutline)],
+    }),
+  }
+}
+
+function stairsOutline(r: { x: number; y: number; w: number; h: number }): Segment[] {
+  return [
+    { x1: r.x, y1: r.y, x2: r.x + r.w, y2: r.y },
+    { x1: r.x + r.w, y1: r.y, x2: r.x + r.w, y2: r.y + r.h },
+    { x1: r.x + r.w, y1: r.y + r.h, x2: r.x, y2: r.y + r.h },
+    { x1: r.x, y1: r.y + r.h, x2: r.x, y2: r.y },
+  ]
+}
+
 export const fakeFloors: FloorId[] = ['B', '1', '2']
 
+const grids = new Map<FloorId, FloorMapData>()
+
 export function fakeMapFor(floor: FloorId): FloorMapData | null {
-  if (floor === '1') return floor1
-  if (floor === '2') return floor2
-  return null // basement not visited
+  if (floor !== '1' && floor !== '2') return null // basement not visited
+  const cached = grids.get(floor)
+  if (cached) return cached
+  const map = withGrid(floor === '1' ? floor1 : floor2)
+  grids.set(floor, map)
+  return map
 }
 
 /** An empty floor the robot has just been carried to. */

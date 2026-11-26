@@ -22,11 +22,48 @@ export type HeatPoint = {
 }
 
 /**
- * One floor's map. The real link turns a ROS OccupancyGrid (0.05 m/cell,
- * specs.md §2) into this shape; the fake link makes it up.
+ * A ROS 2 nav_msgs/msg/OccupancyGrid, as the app needs it.
+ *
+ * This is what SLAM actually publishes: not walls and rooms, but a flat grid
+ * of cells, one byte each.
+ *
+ *   -1       unknown — never seen by the LiDAR
+ *   0..100   probability the cell is occupied, as a percentage
+ *
+ * The array is row-major starting at the **bottom-left** corner, which is the
+ * opposite of a canvas, so drawing it means flipping rows.
+ *
+ * `origin` is where cell (0,0) sits in the map frame, in metres. A cell's
+ * centre in world coordinates is
+ *   x = origin.x + (col + 0.5) * resolution
+ *   y = origin.y + (row + 0.5) * resolution
+ */
+export type OccupancyGrid = {
+  /** cells across */
+  width: number
+  /** cells up */
+  height: number
+  /** metres per cell. specs.md 2 asks for 0.05. */
+  resolution: number
+  /** World position of the grid's bottom-left corner, metres. */
+  origin: { x: number; y: number }
+  /** width * height bytes, row-major from the bottom-left. */
+  data: Int8Array
+}
+
+/**
+ * One floor's map.
+ *
+ * `occupancy` is the real thing from SLAM, and what the app draws when it is
+ * there. The vector fields beside it describe the same floor in shapes, which
+ * is how the fake map was built before there was a grid, and how the legend's
+ * symbols (stairs, breadcrumbs, heat) are still carried: a grid has no idea
+ * what a staircase is.
  */
 export type FloorMapData = {
   floor: FloorId
+  /** What SLAM published, if the link has given us one. */
+  occupancy?: OccupancyGrid
   /** Bounds of the mapped area, metres. */
   bounds: Rect
   /** Floor area the robot has seen (white). */
