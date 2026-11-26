@@ -75,10 +75,14 @@ settled:
 > - **The address is public.** Anyone who has it can see the thermal and
 >   normal camera pictures; there is no login. Fine for a lab, not for the
 >   inside of someone's home (MFIPPA). Decide before any real use.
-> - **Nothing links to it yet.** It is reached at `#/thermal` or from the test
->   panel. The heat layer, the Drive readout and the Drive camera view are
->   still placeholders; `src/robot/ThermalFeed.ts` is the interface they would
->   read from.
+> - **How it is reached.** From the Ready screen (THERMAL), and from the
+>   camera view on Drive (the button that says whether anybody is seen). It is
+>   not a third nav tab: on Drive the bottom bar has no room for one without
+>   squeezing Home and the joystick.
+> - **Drive shows the live picture.** With a feed, the Drive camera view is
+>   the thermal picture and the readout is the hottest reading in it; without
+>   one they fall back to the disconnected instrument and the robot's figure.
+>   The heat layer on the map is still a placeholder.
 
 **The thermal picture uses the Pi's colour scale,** not `color.heatScale` from
 the tokens. It runs black, purple, magenta, orange, yellow, white, so check it

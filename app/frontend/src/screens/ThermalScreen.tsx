@@ -1,21 +1,24 @@
-import { AppShell, BarTitle } from '../components/AppShell'
+import { AppShell, BarAction, BarTitle } from '../components/AppShell'
 import { Icon } from '../components/Icon'
 import { ThermalCameraView } from '../components/ThermalCameraView'
 import { RobotStatus } from './parts'
+import { navigateTo } from '../state/navigation'
 import { thermalFeed, useThermal } from '../state/thermal'
-import { elapsed, useNow, useRobot } from '../state/useScout'
+import { elapsed, useNow, useRobot, useScout } from '../state/useScout'
 
 /**
  * The thermal cameras, live from the Raspberry Pi they are plugged into.
  *
- * A page of its own for now, reached at #/thermal, so the feed can be checked
- * without a scan running. It is the same frame as every other screen: STOP in
- * its corner, the status cluster, the nav bar.
+ * Reached from the camera view on Drive during a scan and from the Ready
+ * screen before one, so the feed can be checked without a scan running. It is the same
+ * frame as every other screen: STOP in its corner, the status cluster, the
+ * nav bar.
  *
  * When the feed drops, the last pictures stay, greyed out, with their age
  * (hard rule: old data always says how old it is).
  */
 export function ThermalScreen() {
+  const { scan } = useScout()
   const robot = useRobot()
   const thermal = useThermal()
   const now = useNow()
@@ -27,6 +30,14 @@ export function ThermalScreen() {
   return (
     <AppShell
       status={<RobotStatus robot={robot} />}
+      // Map and Drive only exist during a scan: before one, the way out is
+      // back to Ready rather than two tabs that bounce there.
+      nav={scan !== null}
+      action={
+        scan ? null : (
+          <BarAction icon="back" label="BACK" sublabel="To the start" id="thermal-back" onPress={() => navigateTo('ready')} />
+        )
+      }
       contextTone={lost && count > 0 ? 'alert' : 'surface'}
       context={
         lost && count > 0 ? (
