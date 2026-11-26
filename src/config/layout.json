@@ -1,0 +1,14 @@
+{
+  "_note": "Layout geometry, not design tokens. Read by scripts/build-tokens.mjs into the Tailwind theme (h-top-bar, w-rail, …) and by src/config/layout.ts for the few places that need the numbers in TypeScript.",
+  "shell": {
+    "topBar": 116,
+    "bottomBar": 132,
+    "rail": 132,
+    "stopCell": 240
+  },
+  "cornerView": { "width": 280, "height": 190 },
+  "joystick": { "size": 116, "width": 168, "knobRatio": 0.3 },
+  "navTab": { "width": 170 },
+  "mapInset": 32,
+  "compactMapInset": 16
+}
