@@ -40,6 +40,9 @@ export function DriveScreen() {
   const picture = camera
     ? `${thermalFeed.pictureUrl(camera.serial, 'thermal')}?t=${thermal.receivedAt ?? 0}`
     : null
+  const visiblePicture = camera
+    ? `${thermalFeed.pictureUrl(camera.serial, 'visible')}?t=${thermal.receivedAt ?? 0}`
+    : null
   const hottest = camera?.maxTemp ?? robot?.hottestTemp ?? 20
   const cameraFrozen = lost || thermal.status === 'lost'
   const floors = store.link.getFloors()
@@ -129,7 +132,11 @@ export function DriveScreen() {
         }
       >
         <div className="relative min-h-0 flex-1">
-          {swapped ? mapView(false) : <CameraView temp={hottest} picture={picture} frozen={cameraFrozen} />}
+          {swapped ? (
+            mapView(false)
+          ) : (
+            <CameraView temp={hottest} picture={picture} visiblePicture={visiblePicture} frozen={cameraFrozen} />
+          )}
 
           {/* The way to the thermal page, on the picture it belongs to. It is
               not a third nav tab: the bottom bar on this screen has no room
@@ -197,31 +204,52 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
 /**
  * The camera view.
  *
- * With a thermal feed, this is the live thermal picture. Without one it is
- * drawn as an obviously disconnected instrument rather than as a
- * plausible-looking picture, which on a screen whose job is telling the crew
- * what is there would be the worst option of all.
+ * With a thermal feed, this is the live thermal picture with the normal
+ * camera's picture beside it, each labelled, so the crew can tell what a warm
+ * shape actually is. In the corner there is only room for the thermal one.
+ * Without a feed it is drawn as an obviously disconnected instrument rather
+ * than as a plausible-looking picture, which on a screen whose job is telling
+ * the crew what is there would be the worst option of all.
  */
 function CameraView({
   temp,
   picture = null,
+  visiblePicture = null,
   frozen,
   small = false,
 }: {
   temp: number
   /** Address of the latest thermal picture, or null when there is no feed. */
   picture?: string | null
+  /** Address of the normal camera's latest picture, shown beside it. */
+  visiblePicture?: string | null
   frozen?: boolean
   small?: boolean
 }) {
   if (picture) {
+    const views =
+      visiblePicture && !small
+        ? [
+            { src: picture, label: 'Thermal' },
+            { src: visiblePicture, label: 'Normal camera' },
+          ]
+        : [{ src: picture, label: 'Thermal' }]
     return (
       <div
-        className={`absolute inset-0 overflow-hidden bg-camera-background ${
+        className={`absolute inset-0 flex gap-0.5 overflow-hidden bg-camera-background ${
           frozen ? 'opacity-50 grayscale' : ''
         }`}
       >
-        <img src={picture} alt="Thermal camera" className="absolute inset-0 size-full object-contain" />
+        {views.map((view) => (
+          <div key={view.label} className="relative min-w-0 flex-1">
+            <img src={view.src} alt={`${view.label} picture`} className="absolute inset-0 size-full object-contain" />
+            {views.length > 1 ? (
+              <span className="absolute left-4 top-4 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
+                {view.label}
+              </span>
+            ) : null}
+          </div>
+        ))}
       </div>
     )
   }
