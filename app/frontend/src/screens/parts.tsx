@@ -42,20 +42,22 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
           />
         </>
       )}
-      <StatusPill
-        icon="battery"
-        label="Robot"
-        value={`${Math.round(robot.robotBattery)}%`}
-        tone={robot.robotBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
-      />
-      <StatusPill
-        icon="thermal"
-        label="Thermal"
-        value={`${Math.round(robot.thermalBattery)}%`}
-        tone={robot.thermalBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
-      />
+      <StatusPill icon="battery" label="Robot" {...battery(robot.robotBattery)} />
+      <StatusPill icon="thermal" label="Thermal" {...battery(robot.thermalBattery)} />
     </StatusCluster>
   )
+}
+
+/**
+ * A battery the link does not report shows a dash, not 0%: a missing reading
+ * and a flat battery must never look the same.
+ */
+function battery(percent: number | null): { value: string; tone: 'neutral' | 'warn' } {
+  if (percent === null) return { value: '—', tone: 'neutral' }
+  return {
+    value: `${Math.round(percent)}%`,
+    tone: percent <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral',
+  }
 }
 
 function signalWord(signal: RobotState['signal']): string {
