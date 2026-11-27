@@ -7,7 +7,7 @@ import { heatColour } from '../components/FloorMap'
  * The integration check for the robot side's websocket feed.
  *
  * Opened at `?synthetic`, documented in robot/README.md. It connects to
- * Annie's replay server, subscribes to `/map` and `/pose`, and draws what
+ * the robot side's replay server, subscribes to `/map` and `/pose`, and draws what
  * comes back with the app's own FloorMap — so this proves the real path, not
  * a drawing of it.
  *

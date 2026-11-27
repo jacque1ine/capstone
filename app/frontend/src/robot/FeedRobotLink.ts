@@ -14,7 +14,7 @@ import { log } from '../lib/log'
 /**
  * A read-only link to a websocket feed of ROS messages.
  *
- * Built for Annie's replay server (robot/mock/server.py), which publishes
+ * Built for the replay server in robot/mock/server.py, which publishes
  * `/map` at 1 Hz and `/pose` at 5 Hz in rosbridge's publish frames. The same
  * client works against real rosbridge for these two topics, since the wire
  * shape is the same — what rosbridge adds on top is CBOR, throttling and the

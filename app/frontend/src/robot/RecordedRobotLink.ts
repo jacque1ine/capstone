@@ -28,7 +28,7 @@ export class RecordedRobotLink implements RobotLink {
   readonly capabilities = {
     canDrive: false,
     label: 'Recorded feed',
-    detail: 'Annie’s replay, playing inside the app',
+    detail: 'The robot side’s replay, playing inside the app',
   }
 
   private listeners = new Set<() => void>()
