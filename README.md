@@ -23,9 +23,9 @@ so they can be worked on at the same time.
 
 | Folder | What it is | Who |
 |---|---|---|
-| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | Jackie |
-| `app/backend` | Log collector for test runs (not the robot) | Jackie |
-| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | Annie |
+| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | app side |
+| `app/backend` | Log collector for test runs (not the robot) | app side |
+| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | robot side |
 | `docs/` | Design brief, specs, decisions log, dev plan | Both |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
@@ -68,7 +68,7 @@ timestamps and the scan ID.
 | Path | What's in it |
 |---|---|
 | `docs/` | The design brief, specs, decisions log and dev plan, exported from the team's Google Doc. The Doc is the master copy. |
-| `robot/` | The TurtleBot4 side: ROS 2 bringup, SLAM, rosbridge, FLIR. Annie's. |
+| `robot/` | The TurtleBot4 side: ROS 2 bringup, SLAM, rosbridge, FLIR. |
 | `docs/architecture.md` | How the code is laid out and the boundaries it rests on. **Read this before adding a screen.** |
 | `docs/open-questions.md` | What the team has not settled, and what the app assumes meanwhile. |
 | `app/frontend/src/config/` | Every number: spec targets, layout geometry, and the placeholders that must be replaced. |
