@@ -26,6 +26,12 @@ import { log } from '../lib/log'
  * it cannot.
  */
 export class FeedRobotLink implements RobotLink {
+  readonly capabilities = {
+    canDrive: false,
+    label: 'Live feed',
+    detail: 'Read-only: driving needs the robot-side watchdog',
+  }
+
   private socket: WebSocket | null = null
   private listeners = new Set<() => void>()
   private state: RobotState | null = null
@@ -197,14 +203,14 @@ export class FeedRobotLink implements RobotLink {
   // --- not available on a read-only feed ---------------------------------
 
   drive(_command: DriveCommand): void {
-    throw new Error('This feed is read-only: driving arrives in Phase 4, with the robot-side watchdog.')
+    log('feed.drive-refused')
   }
   stop(): void {
-    throw new Error('This feed is read-only: STOP needs a robot that can receive it.')
+    log('feed.stop-refused')
   }
   setFloor(_floor: FloorId): void {}
   returnHome(): void {
-    throw new Error('This feed is read-only.')
+    log('feed.returnHome-refused')
   }
   startScan(): string {
     return `feed-${Date.now()}`

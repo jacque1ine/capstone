@@ -1,5 +1,6 @@
 import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
+import { SourcePicker } from '../components/SourcePicker'
 import { RobotStatus } from './parts'
 import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
@@ -70,7 +71,13 @@ export function ReadyScreen() {
               )} · signal ${robot.signal}`
             : 'Connecting to the robot…'}
         </div>
-        <div className="mt-6 w-[38rem]">
+        {/* Chosen before a scan, never during one: changing where the data
+            comes from mid-incident would be its own hazard. */}
+        <div className="mt-8">
+          <SourcePicker />
+        </div>
+
+        <div className="mt-8 w-[38rem]">
           {resumable ? (
             <Button
               variant="primary"
