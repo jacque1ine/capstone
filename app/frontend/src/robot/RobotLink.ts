@@ -8,6 +8,13 @@ import type { DriveCommand, FloorId, FloorMapData, RobotState } from './types'
  * so the whole interface can be built and tested before the robot exists.
  */
 export interface RobotLink {
+  /**
+   * What this link can actually do. A recording and a read-only feed have no
+   * robot on the other end: screens disable driving and say why rather than
+   * offering a control that does nothing.
+   */
+  readonly capabilities?: { canDrive: boolean; label: string; detail?: string }
+
   /** Latest robot state, or null before the first message. */
   getState(): RobotState | null
   /** The map of one floor, or null if that floor has not been mapped. */
