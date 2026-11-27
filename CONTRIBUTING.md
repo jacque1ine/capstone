@@ -1,19 +1,19 @@
 # Working in this repo
 
-Two people, two halves, one repo. The halves meet at the topic names and
+Two halves, one repo. The halves meet at the topic names and
 nowhere else.
 
 | Folder | What it is | Who |
 |---|---|---|
-| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | Jackie |
-| `app/backend` | Log collector for test runs (not the robot) | Jackie |
-| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | Annie |
+| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | app side |
+| `app/backend` | Log collector for test runs (not the robot) | app side |
+| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | robot side |
 | `docs/` | Design brief, specs, decisions log, dev plan | Both |
 
 `.github/CODEOWNERS` reflects this, so a pull request touching the other
-person's folder asks them for a review automatically — once Annie's GitHub
-handle is filled in there (it is left blank on purpose: a guessed username
-would request a review from a stranger).
+side's folder asks them for a review automatically — once the handles are
+filled in there (they are left blank on purpose: a guessed username would
+request a review from a stranger).
 
 ## Day to day
 
@@ -30,7 +30,7 @@ cd robot        # see robot/README.md
 
 ## Branches and commits
 
-- Branch off `main`: `annie/rosbridge-bringup`, `jackie/drive-screen`.
+- Branch off `main`, named `<you>/<what>`: `robot/rosbridge-bringup`, `app/drive-screen`.
 - Small commits with a real message. The subject says what changed; the body
   says why, if why is not obvious.
 - Open a pull request. CI runs the app's typecheck, tests and build on every

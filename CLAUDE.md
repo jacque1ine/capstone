@@ -43,7 +43,7 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 
 - `app/frontend` — the iPad app (this is where almost all app work happens).
 - `app/backend` — the test-run log collector. Not the robot.
-- `robot/` — Annie's: ROS 2, SLAM, rosbridge, FLIR. The app talks to it only
+- `robot/` — the robot side: ROS 2, SLAM, rosbridge, FLIR. The app talks to it only
   through rosbridge, with the topic names in
   `app/frontend/src/robot/RosRobotLink.ts`.
 - `docs/` — the specs, decisions log and design brief.
