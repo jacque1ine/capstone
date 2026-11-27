@@ -3,6 +3,7 @@ import { heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
 import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
+import { store } from '../state/store'
 import { elapsed } from '../state/useScout'
 import type { RobotState } from '../robot/types'
 
@@ -28,12 +29,17 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
         <StatusPill icon="warning" label="Signal" value="No signal" tone="bad" />
       ) : (
         <>
-          <StatusPill
-            icon="mapping"
-            label="Mapping"
-            value={robot.mapping ? 'Live' : 'Paused'}
-            tone={robot.mapping ? 'ok' : 'warn'}
-          />
+          {/* A demo always says "Live", which means nothing: its slot goes to
+              the Source reading instead, and the bar keeps to four readings
+              so the scan title still has room. */}
+          {store.capabilities().canDrive ? (
+            <StatusPill
+              icon="mapping"
+              label="Mapping"
+              value={robot.mapping ? 'Live' : 'Paused'}
+              tone={robot.mapping ? 'ok' : 'warn'}
+            />
+          ) : null}
           <StatusPill
             icon="signal"
             label="Signal"
@@ -41,6 +47,11 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
             tone={robot.signal === 'strong' || robot.signal === 'ok' ? 'ok' : 'warn'}
           />
         </>
+      )}
+      {/* Named only when it is not a robot: a demo must never pass for one,
+          and on the real thing the reading would be noise in a crowded bar. */}
+      {store.capabilities().canDrive ? null : (
+        <StatusPill icon="warning" label="Source" value={store.capabilities().label} tone="warn" />
       )}
       <StatusPill icon="battery" label="Robot" {...battery(robot.robotBattery)} />
       <StatusPill icon="thermal" label="Thermal" {...battery(robot.thermalBattery)} />

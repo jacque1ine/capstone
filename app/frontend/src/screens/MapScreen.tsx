@@ -24,6 +24,7 @@ export function MapScreen() {
   const now = useNow()
 
   const lost = robot?.signal === 'lost'
+  const { canDrive, label: sourceLabel } = store.capabilities()
   const ageSeconds = robot ? Math.max(0, Math.round((now - robot.lastUpdate) / 1000)) : 0
   const map = store.link.getMap(selectedFloor)
   const floors = store.link.getFloors()
@@ -84,9 +85,11 @@ export function MapScreen() {
           <BarAction
             icon="home"
             label="RETURN HOME"
-            sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'}
+            sublabel={
+              !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'
+            }
             tone="home"
-            disabled={!home || lost}
+            disabled={!canDrive || !home || lost}
             id="return-home"
             onPress={() => store.returnHome()}
           />

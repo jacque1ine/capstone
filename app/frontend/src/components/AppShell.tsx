@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from './Button'
 import { Icon, type IconName } from './Icon'
 import { NavBar } from './NavBar'
@@ -92,9 +92,33 @@ export function AppShell({
  * by accident. See STOP_ZONE's note in src/config/layout.ts.
  */
 function StopCell() {
+  const [inert, setInert] = useState(false)
+
   return (
-    <div className="w-stop-cell shrink-0 [&_button]:size-full [&_button]:rounded-none [&_button]:border-0">
-      <Button variant="stop" size="xl" icon="stop" label="STOP" id="stop" onPress={() => store.stopRobot()} />
+    <div className="relative w-stop-cell shrink-0 [&_button]:size-full [&_button]:rounded-none [&_button]:border-0">
+      <Button
+        variant="stop"
+        size="xl"
+        icon="stop"
+        label="STOP"
+        id="stop"
+        onPress={() => {
+          store.stopRobot()
+          // STOP keeps its place and its colour whatever the source — the
+          // hand must find it without thinking. But on a recording there is
+          // nothing on the other end, and the press must not look like it
+          // stopped something.
+          if (!store.capabilities().canDrive) {
+            setInert(true)
+            window.setTimeout(() => setInert(false), 2600)
+          }
+        }}
+      />
+      {inert ? (
+        <div className="absolute left-0 top-full z-100 mt-2 w-80 rounded-panel bg-stop px-4 py-3 text-caption font-bold text-on-stop shadow-floating">
+          Nothing to stop: {store.capabilities().label} has no robot on the other end.
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -109,12 +133,14 @@ export function BarTitle({
   subtitle?: ReactNode
   tone?: 'surface' | 'alert'
 }) {
+  // The title keeps its width: a scan's elapsed time cut to "Scan · …" tells
+  // the crew nothing, so anything else in the bar shrinks before it does.
   return (
-    <div className="min-w-0">
-      <div className="truncate text-bar-title font-bold leading-tight">{title}</div>
+    <div className="shrink-0">
+      <div className="whitespace-nowrap text-bar-title font-bold leading-tight">{title}</div>
       {subtitle ? (
         <div
-          className={`mt-0.5 truncate text-caption font-semibold ${
+          className={`mt-0.5 whitespace-nowrap text-caption font-semibold ${
             tone === 'alert' ? 'text-on-stop opacity-95' : 'text-text-secondary'
           }`}
         >

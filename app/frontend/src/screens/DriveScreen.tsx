@@ -30,6 +30,7 @@ export function DriveScreen() {
   const [swapped, setSwapped] = useState(false)
 
   const lost = robot?.signal === 'lost'
+  const { canDrive, label: sourceLabel } = store.capabilities()
   const map = store.link.getMap(selectedFloor)
 
   // The first thermal camera is the one on the robot. Until its feed is up,
@@ -82,18 +83,20 @@ export function DriveScreen() {
             <BarAction
               icon="home"
               label="SET HOME"
-              sublabel={lost ? 'No signal' : 'Saves this spot'}
+              sublabel={!canDrive ? `${sourceLabel}: no robot` : lost ? 'No signal' : 'Saves this spot'}
               tone="home"
-              disabled={lost}
+              disabled={!canDrive || lost}
               id="set-home"
               onPress={() => store.openSheet('saveHome')}
             />
             <BarAction
               icon="home"
               label="RETURN HOME"
-              sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'}
+              sublabel={
+                !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'
+              }
               tone="home"
-              disabled={!home || lost}
+              disabled={!canDrive || !home || lost}
               id="return-home-drive"
               onPress={() => store.returnHome()}
             />
@@ -122,7 +125,7 @@ export function DriveScreen() {
             <Joystick
               size={116}
               width={168}
-              disabled={lost}
+              disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
               onRelease={() => {
                 /* Nothing is sent on release. The robot's watchdog stops it. */
