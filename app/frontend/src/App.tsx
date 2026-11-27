@@ -5,6 +5,7 @@ import { MapScreen } from './screens/MapScreen'
 import { DriveScreen } from './screens/DriveScreen'
 import { GalleryScreen } from './screens/GalleryScreen'
 import { ThermalScreen } from './screens/ThermalScreen'
+import { SyntheticPreview } from './dev/SyntheticPreview'
 import { DevPanel } from './dev/DevPanel'
 import { store } from './state/store'
 import { ROUTES, setNavigator } from './state/navigation'
@@ -21,7 +22,19 @@ import { loggingEnabled } from './lib/log'
  * cluster, the rail and the nav bar are drawn: one frame, one place for each
  * of them, and no screen able to move them.
  */
+/**
+ * ?synthetic opens the robot feed's integration check instead of the app
+ * (robot/README.md). Test builds only: it is not something a firefighter can
+ * reach, and it cannot stop a robot.
+ */
+const showSynthetic =
+  loggingEnabled &&
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).has('synthetic')
+
 export function App() {
+  if (showSynthetic) return <SyntheticPreview />
+
   return (
     <HashRouter>
       <AppShell />
