@@ -193,3 +193,21 @@ describe('a running scan cannot be left by navigating', () => {
     expect(store.getState().scan).toBeNull()
   })
 })
+
+describe('the default data source', () => {
+  test('the app opens on the robot side’s recorded data, not a made-up house', async () => {
+    // What someone sees without touching anything — a demo, a panel, a first
+    // look — should be the data the robot actually produces.
+    const { DEFAULT_SOURCE, SOURCES } = await import('../robot/sources')
+    expect(DEFAULT_SOURCE).toBe('recorded')
+    expect(SOURCES[0].id).toBe('recorded')
+  })
+
+  test('exactly one source can drive, and it is the simulated robot', async () => {
+    // Driving needs a robot that can receive a command and a watchdog that
+    // stops it. A recording and a read-only feed have neither.
+    const { SOURCES } = await import('../robot/sources')
+    const driving = SOURCES.filter((source) => source.canDrive)
+    expect(driving.map((source) => source.id)).toEqual(['simulated'])
+  })
+})

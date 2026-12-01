@@ -20,18 +20,24 @@ export type SourceInfo = {
   canDrive: boolean
 }
 
+/**
+ * Recorded is first and is the default: it is the robot side's real data, so
+ * the app opens showing what the robot actually produces rather than a house
+ * the app made up. The simulated robot is still here, because it is the only
+ * source that drives and stops, which usability tests need.
+ */
 export const SOURCES: SourceInfo[] = [
-  {
-    id: 'simulated',
-    label: 'Simulated robot',
-    detail: 'Made-up house, drives and stops. For usability tests.',
-    canDrive: true,
-  },
   {
     id: 'recorded',
     label: 'Recorded feed',
-    detail: 'The robot team’s replay, playing in the app. Nothing to run.',
+    detail: 'The robot side’s real map data, playing in the app. Nothing to run.',
     canDrive: false,
+  },
+  {
+    id: 'simulated',
+    label: 'Simulated robot',
+    detail: 'Made-up house. The only source that drives and stops.',
+    canDrive: true,
   },
   {
     id: 'live',
@@ -64,10 +70,13 @@ export function liveFeedUrl(): string {
 
 const KEY = 'scout.source'
 
+/** The source the app opens on when nobody has chosen one. */
+export const DEFAULT_SOURCE: SourceId = 'recorded'
+
 /**
- * The chosen source survives a reload, so a demo that was set up before the
- * room filled up is still set up when it matters. `?source=recorded` wins, so
- * a link can be handed to someone with the demo already selected.
+ * The chosen source survives a reload, so a demo set up before the room
+ * filled up is still set up when it matters. `?source=simulated` wins, so a
+ * link can be handed over with a particular source already selected.
  */
 export function startingSource(): SourceId {
   if (typeof window !== 'undefined') {
@@ -79,7 +88,7 @@ export function startingSource(): SourceId {
     const saved = window.localStorage.getItem(KEY)
     if (isSource(saved)) return saved
   }
-  return 'simulated'
+  return DEFAULT_SOURCE
 }
 
 export function rememberSource(id: SourceId): void {
