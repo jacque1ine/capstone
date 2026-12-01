@@ -203,11 +203,14 @@ describe('the default data source', () => {
     expect(SOURCES[0].id).toBe('recorded')
   })
 
-  test('exactly one source can drive, and it is the simulated robot', async () => {
-    // Driving needs a robot that can receive a command and a watchdog that
-    // stops it. A recording and a read-only feed have neither.
+  test('no recording or read-only feed claims it can drive', async () => {
+    // Driving needs something on the other end that can receive a command and
+    // a watchdog that stops it. A real robot has both and a simulated one
+    // pretends to; a recording and a read-only websocket have neither, and
+    // must never offer a control that does nothing.
     const { SOURCES } = await import('../robot/sources')
-    const driving = SOURCES.filter((source) => source.canDrive)
-    expect(driving.map((source) => source.id)).toEqual(['simulated'])
+    const driving = SOURCES.filter((source) => source.canDrive).map((source) => source.id)
+    expect(driving).not.toContain('recorded')
+    expect(driving).not.toContain('live')
   })
 })

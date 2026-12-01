@@ -119,11 +119,11 @@ export type DriveCommand = {
   forward: number
   /** -1..1, left positive */
   turn: number
-  /** m/s cap: Slow 0.20, Fast 0.31 (specs.md §6) */
+  /** m/s cap: Slow 0.20, Fast 1.00 (specs.md §6, raised 2026-11-30) */
   speedLimit: number
 }
 
-export const SPEED = { slow: 0.2, fast: 0.31 } as const
+export const SPEED = { slow: 0.2, fast: 1.0 } as const
 
 /** Data older than this is labelled stale (specs.md §5). */
 export const STALE_AFTER_MS = 2000
