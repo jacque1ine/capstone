@@ -20,7 +20,7 @@ Topics this bridge listens to (publish to them):
 Safety:
     - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (1 s), the robot is stopped.
       The app sends nothing when the joystick is released; this is what stops the robot.
-    - Speeds are capped at MAX_SPEED (0.31 m/s, the spec's fast limit).
+    - Speeds are capped at MAX_SPEED (1.0 m/s, the UGV01's listed top speed).
     - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
       drive message already in flight can't restart the robot straight after STOP.
     - Every client disconnecting, and the bridge exiting, both stop the robot.
@@ -52,9 +52,16 @@ from aiohttp import WSMsgType, web
 LOOP_HZ = 10          # how often the bridge reads the robot and sends a speed
 WATCHDOG_S = 1.0      # stop if no /cmd_vel for this long (team rule: within 1 s)
 STOP_HOLD_S = 0.5     # ignore drive commands for this long after STOP
-MAX_SPEED = 0.31      # m/s cap per track (specs: fast limit)
-TRACK_WIDTH = 0.17    # m between track centres. MEASURE THIS on the UGV01.
+MAX_SPEED = 1.0       # m/s cap per track. Raised from the 0.31 spec limit for the UGV01 (2026-11-30)
+TRACK_WIDTH = 0.15    # m between track centres, measured on the UGV01 (2026-11-30)
 YAW_SIGN = 1          # set to -1 if the app's robot turns the opposite way to the real one
+# Where the robot's heading comes from:
+#   "tracks" - add up turning from the difference between the two track speeds (default).
+#              The IMU's yaw was seen snapping back to the starting direction after turns.
+#   "imu"    - the yaw angle the driver board reports.
+HEADING_SOURCE = "tracks"
+TURN_SCALE = 1.0      # tracks slip when turning. Spin the robot one full turn and compare: if the
+                      # app shows only 300 deg for a real 360, set this to 360 / 300 = 1.2
 BATTERY_EMPTY_V = 9.0   # 3S Li-ion: robot may shut down near 9 V (Waveshare wiki)
 BATTERY_FULL_V = 12.6
 
@@ -153,6 +160,8 @@ class Bridge:
         self.stopped_until = 0.0     # driving blocked until this time after STOP
         self.x = self.y = self.theta = 0.0
         self.yaw0 = None
+        self.track_heading = 0.0
+        self.last_heading_log = 0.0
         self.last_t = None
         self.v = self.w = 0.0
         self.volts = None
@@ -195,18 +204,29 @@ class Bridge:
     # -- reading the robot --
     def update_pose(self, fb):
         now = time.time()
+        dt = 0.0 if self.last_t is None else now - self.last_t
         if self.yaw0 is None:
             self.yaw0 = fb["y"]  # the robot's starting direction becomes 0 rad (+x)
-        heading = math.radians(YAW_SIGN * (fb["y"] - self.yaw0))
-        self.theta = math.atan2(math.sin(heading), math.cos(heading))
         self.v = (fb["L"] + fb["R"]) / 2.0
-        self.w = (fb["R"] - fb["L"]) / TRACK_WIDTH
-        if self.last_t is not None:
-            dt = now - self.last_t
-            self.x += self.v * math.cos(self.theta) * dt
-            self.y += self.v * math.sin(self.theta) * dt
+        self.w = TURN_SCALE * (fb["R"] - fb["L"]) / TRACK_WIDTH
+
+        # Both headings are kept, relative to the starting direction, so they can be compared.
+        self.track_heading += self.w * dt
+        imu_heading = math.radians(YAW_SIGN * (fb["y"] - self.yaw0))
+        heading = self.track_heading if HEADING_SOURCE == "tracks" else imu_heading
+        self.theta = math.atan2(math.sin(heading), math.cos(heading))
+
+        self.x += self.v * math.cos(self.theta) * dt
+        self.y += self.v * math.sin(self.theta) * dt
         self.last_t = now
         self.volts = fb.get("v")
+
+        if now - self.last_heading_log >= 2.0:  # so the two sources can be compared in the terminal
+            self.last_heading_log = now
+            log.info("heading  tracks %+5.0f deg   imu %+5.0f deg   (using %s)",
+                     math.degrees(math.atan2(math.sin(self.track_heading), math.cos(self.track_heading))),
+                     math.degrees(math.atan2(math.sin(imu_heading), math.cos(imu_heading))),
+                     HEADING_SOURCE)
 
     # -- messages to the app --
     def pose_msg(self, t):

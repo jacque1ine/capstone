@@ -85,7 +85,7 @@ async def main():
         # Speed cap.
         await drive(5.0, 0.0, 0.5)
         v = latest["/odom"]["twist"]["twist"]["linear"]["x"]
-        results.append(check("speed is capped at 0.31 m/s", v <= 0.311, f"(v={v:.2f})"))
+        results.append(check("speed is capped at 1.0 m/s", v <= 1.001, f"(v={v:.2f})"))
 
         # STOP stops at once and blocks a drive command sent straight after it.
         await ws.send_json({"op": "publish", "topic": "/scout/stop", "msg": {}})

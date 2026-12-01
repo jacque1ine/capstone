@@ -62,7 +62,7 @@ TurtleBot's rosbridge, so a ROS link in the app can drive either robot.
 | `/scout/stop` | app to bridge | `std_msgs/msg/Empty` |
 
 Safety, enforced in the bridge (the UGV01 firmware is not known to do it):
-stops the robot if no `/cmd_vel` arrives for 1 s, caps speed at 0.31 m/s,
+stops the robot if no `/cmd_vel` arrives for 1 s, caps speed at 1.0 m/s,
 treats STOP as its own command, and stops when the last app disconnects or the
 bridge exits.
 
@@ -88,8 +88,15 @@ Without `?robot=...` the app uses its fake robot as before. This only works from
 the dev server: the GitHub Pages build is HTTPS, and browsers block it from
 opening a plain `ws://` connection.
 
-Before relying on it: measure the track width (`TRACK_WIDTH`, guessed at 0.17 m)
-and check the turning direction (`YAW_SIGN`) at the top of `bridge.py`.
+Track width (`TRACK_WIDTH` in `bridge.py`) is 0.15 m, measured centre to centre.
+Before relying on it, check the turning direction (`YAW_SIGN`) at the top of `bridge.py`.
+
+Heading comes from the tracks by default (`HEADING_SOURCE = "tracks"`): the bridge adds up
+turning from the speed difference between the two tracks. The IMU yaw was snapping back to the
+starting direction after turns, so it is kept only as an option (`"imu"`). Every 2 s the bridge
+prints both headings so they can be compared. Tracks slip when turning, so calibrate
+`TURN_SCALE`: spin the robot exactly one full turn, read the "tracks" number, and set
+`TURN_SCALE = 360 / that number`.
 
 ## Batteries
 
