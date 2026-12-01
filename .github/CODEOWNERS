@@ -1,11 +1,11 @@
 # Who gets asked for a review, by folder.
 #
 # FILL IN THE HANDLES BEFORE THIS DOES ANYTHING. GitHub notifies whoever a
-# name matches, so a guessed username pings a stranger. Replace
-# ANNIE-GITHUB-HANDLE with her actual login (github.com/<login>), then this
-# file starts requesting reviews on its own.
+# name matches, so a guessed username pings a stranger. Put the robot side's
+# GitHub login in the two commented lines, then this starts requesting
+# reviews across the line on its own.
 
 /app/            @jacque1ine
-# /robot/        @ANNIE-GITHUB-HANDLE
-# /docs/         @jacque1ine @ANNIE-GITHUB-HANDLE
+# /robot/        @ROBOT-SIDE-HANDLE
+# /docs/         @jacque1ine @ROBOT-SIDE-HANDLE
 /.github/        @jacque1ine

@@ -267,25 +267,34 @@ export function FloorMap({
           </g>
         ) : null}
 
-        {/* Robot: amber, with the heading cone */}
+        {/* Robot: amber, with the heading cone.
+            Sized in metres, then clamped: the TurtleBot4 is 0.34 m across, and
+            a marker measured in pixels swallowed a 4 x 3 m room while being
+            invisible on a whole house. */}
         {pose ? (
           <g>
             <path
-              d={conePath(toX(pose.x), toY(pose.y), pose.theta, 2.1 * scale)}
+              d={conePath(toX(pose.x), toY(pose.y), pose.theta, clamp(1.4 * scale, 48, 150))}
               fill={color.robot}
               opacity={0.35}
             />
-            <circle cx={toX(pose.x)} cy={toY(pose.y)} r={26} fill={color.robot} opacity={0.3} />
             <circle
               cx={toX(pose.x)}
               cy={toY(pose.y)}
-              r={17}
+              r={clamp(0.26 * scale, 14, 30)}
+              fill={color.robot}
+              opacity={0.3}
+            />
+            <circle
+              cx={toX(pose.x)}
+              cy={toY(pose.y)}
+              r={clamp(0.17 * scale, 9, 20)}
               fill={color.robot}
               stroke={color.robotOutline}
               strokeWidth={2.5}
             />
             <path
-              d={arrowPath(toX(pose.x), toY(pose.y), pose.theta, 9)}
+              d={arrowPath(toX(pose.x), toY(pose.y), pose.theta, clamp(0.09 * scale, 5, 11))}
               fill={color.robotOutline}
             />
           </g>
@@ -338,6 +347,10 @@ function heatRadius(temp: number): number {
   const { low, high } = HEAT_SCALE_RANGE_C
   const t = Math.max(0, Math.min(1, (temp - low) / (high - low)))
   return HEAT_RADIUS_M.min + t * (HEAT_RADIUS_M.max - HEAT_RADIUS_M.min)
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
 }
 
 function conePath(cx: number, cy: number, theta: number, r: number): string {

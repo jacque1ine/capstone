@@ -1,11 +1,11 @@
 import { AppShell, BarAction, BarTitle } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FloorButton, FollowChip, RailButton, RailLabel } from '../components/FloorButton'
+import { FollowChip, RailButton } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Sheet } from '../components/Sheet'
-import { Legend, RobotStatus } from './parts'
+import { FloorPicker, Legend, RobotStatus } from './parts'
 import { store } from '../state/store'
 import { clockTime, elapsed, useNow, useRobot, useScout } from '../state/useScout'
 import type { FloorId } from '../robot/types'
@@ -24,7 +24,8 @@ export function MapScreen() {
   const now = useNow()
 
   const lost = robot?.signal === 'lost'
-  const ageSeconds = robot ? Math.max(0, Math.round((now - robot.lastUpdate) / 1000)) : 0
+  const { canDrive, label: sourceLabel } = store.capabilities()
+  const dataAge = elapsed(now - (robot?.lastUpdate ?? now))
   const map = store.link.getMap(selectedFloor)
   const floors = store.link.getFloors()
 
@@ -34,15 +35,11 @@ export function MapScreen() {
         contextTone={lost ? 'alert' : 'surface'}
         context={
           lost ? (
-            <>
-              {/* The age is in the title and counting, so there is no second
-                  chip repeating it and squeezing the banner. */}
-              <BarTitle
-                tone="alert"
-                title={`ROBOT SIGNAL LOST · ${elapsed(ageSeconds * 1000)}`}
-                subtitle={`Robot stopped. Map frozen ${elapsed(ageSeconds * 1000)} ago.`}
-              />
-            </>
+            <BarTitle
+              tone="alert"
+              title={`ROBOT SIGNAL LOST · ${dataAge}`}
+              subtitle={`Robot stopped. Map frozen ${dataAge} ago.`}
+            />
           ) : (
             <>
               <BarTitle
@@ -58,17 +55,7 @@ export function MapScreen() {
         status={<RobotStatus robot={robot} />}
         rail={
           <>
-            <RailLabel>Floor</RailLabel>
-            {[...floors].reverse().map((floor) => (
-              <FloorButton
-                key={floor}
-                floor={floor}
-                coverage={store.link.getMap(floor)?.coverage ?? 'none'}
-                selected={floor === selectedFloor}
-                robotHere={robot?.floor === floor}
-                onPress={() => store.selectFloor(floor)}
-              />
-            ))}
+            <FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />
             <div className="mt-auto flex flex-col gap-gap">
               <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
               <RailButton
@@ -84,9 +71,11 @@ export function MapScreen() {
           <BarAction
             icon="home"
             label="RETURN HOME"
-            sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'}
+            sublabel={
+              !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'
+            }
             tone="home"
-            disabled={!home || lost}
+            disabled={!canDrive || !home || lost}
             id="return-home"
             onPress={() => store.returnHome()}
           />

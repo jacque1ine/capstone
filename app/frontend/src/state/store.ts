@@ -1,6 +1,6 @@
-import { FakeRobotLink } from '../robot/FakeRobotLink'
-import { createRobotLink } from '../robot/createRobotLink'
+import { createRobotLink, robotUrl } from '../robot/createRobotLink'
 import type { RobotLink } from '../robot/RobotLink'
+import { createLink, rememberSource, sourceInfo, startingSource, type SourceId } from '../robot/sources'
 import type { FloorId, HomePoint } from '../robot/types'
 import { SPEED, STALE_AFTER_MS } from '../robot/types'
 import { log, setLogScanId } from '../lib/log'
@@ -16,6 +16,8 @@ export type ScanRecord = {
 }
 
 export type ScoutState = {
+  /** Where the data comes from: simulated, recorded or a live feed. */
+  source: SourceId
   sheet: SheetName
   scan: ScanRecord | null
   /** A scan that was never ended: app crash, iPad asleep, robot reboot. */
@@ -45,15 +47,17 @@ function readResumable(): ScanRecord | null {
 }
 
 export class ScoutStore {
-  readonly link: RobotLink
+  /** Not readonly any more: changing source swaps the link underneath. */
+  link: RobotLink
   private state: ScoutState
   private listeners = new Set<() => void>()
   private unlink: (() => void) | null = null
 
-  constructor(link: RobotLink = new FakeRobotLink()) {
-    this.link = link
+  constructor(link?: RobotLink, source: SourceId = startingSource()) {
+    this.link = link ?? createLink(source)
     const resumable = readResumable()
     this.state = {
+      source,
       sheet: 'none',
       scan: null,
       resumable,
@@ -80,6 +84,43 @@ export class ScoutStore {
   stopStore(): void {
     this.unlink?.()
     this.link.disconnect()
+  }
+
+  /**
+   * Swap the data source.
+   *
+   * Everything about the old one goes with it: a map, a Home point and a scan
+   * belong to the robot they came from, and carrying them across would show
+   * one source's house while another source's robot drives in it.
+   */
+  setSource(source: SourceId): void {
+    if (source === this.state.source) return
+    log('source', { source })
+    rememberSource(source)
+    this.unlink?.()
+    this.link.disconnect()
+    this.link = createLink(source)
+    localStorage.removeItem(RESUME_KEY)
+    this.set({
+      source,
+      scan: null,
+      resumable: null,
+      home: null,
+      sheet: 'none',
+      selectedFloor: '1',
+      following: true,
+    })
+    this.start()
+  }
+
+  /** What the running link can do, for screens that must not offer more. */
+  capabilities() {
+    return (
+      this.link.capabilities ?? {
+        canDrive: true,
+        label: sourceInfo(this.state.source).label,
+      }
+    )
   }
 
   getState = (): ScoutState => this.state
@@ -221,4 +262,8 @@ export class ScoutStore {
   }
 }
 
-export const store = new ScoutStore(createRobotLink())
+/**
+ * A robot address (?robot= or VITE_ROBOT_URL) drives the UGV01 through the
+ * bridge. Without one, the source picker decides (simulated, recorded, live).
+ */
+export const store = new ScoutStore(robotUrl() ? createRobotLink() : undefined)

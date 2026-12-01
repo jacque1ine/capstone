@@ -1,10 +1,10 @@
+import { FloorButton, RailLabel } from '../components/FloorButton'
 import { StatusCluster, StatusPill } from '../components/StatusPill'
 import { heatColour } from '../components/FloorMap'
-import { Icon } from '../components/Icon'
 import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
-import { elapsed } from '../state/useScout'
-import type { RobotState } from '../robot/types'
+import { store } from '../state/store'
+import type { FloorId, RobotState } from '../robot/types'
 
 /**
  * The status cluster, identical in the same place on every screen.
@@ -28,12 +28,17 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
         <StatusPill icon="warning" label="Signal" value="No signal" tone="bad" />
       ) : (
         <>
-          <StatusPill
-            icon="mapping"
-            label="Mapping"
-            value={robot.mapping ? 'Live' : 'Paused'}
-            tone={robot.mapping ? 'ok' : 'warn'}
-          />
+          {/* A demo always says "Live", which means nothing: its slot goes to
+              the Source reading instead, and the bar keeps to four readings
+              so the scan title still has room. */}
+          {store.capabilities().canDrive ? (
+            <StatusPill
+              icon="mapping"
+              label="Mapping"
+              value={robot.mapping ? 'Live' : 'Paused'}
+              tone={robot.mapping ? 'ok' : 'warn'}
+            />
+          ) : null}
           <StatusPill
             icon="signal"
             label="Signal"
@@ -42,20 +47,27 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
           />
         </>
       )}
-      <StatusPill
-        icon="battery"
-        label="Robot"
-        value={`${Math.round(robot.robotBattery)}%`}
-        tone={robot.robotBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
-      />
-      <StatusPill
-        icon="thermal"
-        label="Thermal"
-        value={`${Math.round(robot.thermalBattery)}%`}
-        tone={robot.thermalBattery <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral'}
-      />
+      {/* Named only when it is not a robot: a demo must never pass for one,
+          and on the real thing the reading would be noise in a crowded bar. */}
+      {store.capabilities().canDrive ? null : (
+        <StatusPill icon="warning" label="Source" value={store.capabilities().label} tone="warn" />
+      )}
+      <StatusPill icon="battery" label="Robot" {...battery(robot.robotBattery)} />
+      <StatusPill icon="thermal" label="Thermal" {...battery(robot.thermalBattery)} />
     </StatusCluster>
   )
+}
+
+/**
+ * A battery the link does not report shows a dash, not 0%: a missing reading
+ * and a flat battery must never look the same.
+ */
+function battery(percent: number | null): { value: string; tone: 'neutral' | 'warn' } {
+  if (percent === null) return { value: '—', tone: 'neutral' }
+  return {
+    value: `${Math.round(percent)}%`,
+    tone: percent <= LOW_BATTERY_PERCENT ? 'warn' : 'neutral',
+  }
 }
 
 function signalWord(signal: RobotState['signal']): string {
@@ -63,6 +75,28 @@ function signalWord(signal: RobotState['signal']): string {
   if (signal === 'ok') return 'OK'
   if (signal === 'weak') return 'Weak'
   return 'No signal'
+}
+
+export function FloorPicker({ floors, selectedFloor, robotFloor }: {
+  floors: readonly FloorId[]
+  selectedFloor: FloorId
+  robotFloor?: FloorId
+}) {
+  return (
+    <>
+      <RailLabel>Floor</RailLabel>
+      {[...floors].reverse().map((floor) => (
+        <FloorButton
+          key={floor}
+          floor={floor}
+          coverage={store.link.getMap(floor)?.coverage ?? 'none'}
+          selected={floor === selectedFloor}
+          robotHere={robotFloor === floor}
+          onPress={() => store.selectFloor(floor)}
+        />
+      ))}
+    </>
+  )
 }
 
 /** Legend, bottom-left on every screen that shows the map. */
@@ -138,18 +172,5 @@ export function TempReadout({ temp }: { temp: number }) {
         </span>
       </span>
     </div>
-  )
-}
-
-/**
- * Shown on frozen data: how old it is, counting up, in the same m:ss format
- * as the banner above it. specs.md 5: the age is always on screen.
- */
-export function DataAge({ seconds }: { seconds: number }) {
-  return (
-    <span className="inline-flex items-center gap-2 text-label font-bold">
-      <Icon name="warning" size={20} />
-      Last update {elapsed(seconds * 1000)} ago
-    </span>
   )
 }

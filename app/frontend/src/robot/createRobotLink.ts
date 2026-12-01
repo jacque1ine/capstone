@@ -10,8 +10,16 @@ import { ROBOT_URL } from '../config'
  *   ?robot=ws://<laptop-ip>:9090/ws BridgeRobotLink to that address, for this page load
  *   VITE_ROBOT_URL=ws://...         BridgeRobotLink for a whole build
  */
-export function createRobotLink(search: string = typeof window === 'undefined' ? '' : window.location.search): RobotLink {
-  const fromPage = new URLSearchParams(search).get('robot')
-  const url = fromPage || ROBOT_URL
+export function createRobotLink(search: string = pageSearch()): RobotLink {
+  const url = robotUrl(search)
   return url ? new BridgeRobotLink(url) : new FakeRobotLink()
+}
+
+/** The robot bridge address from the page or the build, or '' when there is none. */
+export function robotUrl(search: string = pageSearch()): string {
+  return new URLSearchParams(search).get('robot') || ROBOT_URL
+}
+
+function pageSearch(): string {
+  return typeof window === 'undefined' ? '' : window.location.search
 }

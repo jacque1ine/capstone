@@ -12,6 +12,12 @@ import { FAKE_PUBLISH_MS, FAKE_ROBOT_START, FAKE_TURN_RATE } from '../config'
  * It publishes at 10 Hz, above the >= 5 Hz display target in specs.md 9.
  */
 export class FakeRobotLink implements RobotLink {
+  readonly capabilities = {
+    canDrive: true,
+    label: 'Simulated robot',
+    detail: 'Made-up house: drives, maps and can lose its link',
+  }
+
   private state: RobotState
   private maps = new Map<FloorId, FloorMapData>()
   private listeners = new Set<() => void>()

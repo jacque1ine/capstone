@@ -3,12 +3,11 @@ import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloorMap, heatColour } from '../components/FloorMap'
-import { FloorButton, RailLabel } from '../components/FloorButton'
 import { Icon } from '../components/Icon'
 import { Joystick } from '../components/Joystick'
 import { Sheet } from '../components/Sheet'
 import { presenceWords } from '../components/ThermalCameraView'
-import { RobotStatus, TempReadout } from './parts'
+import { FloorPicker, RobotStatus, TempReadout } from './parts'
 import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
@@ -30,6 +29,7 @@ export function DriveScreen() {
   const [swapped, setSwapped] = useState(false)
 
   const lost = robot?.signal === 'lost'
+  const { canDrive, label: sourceLabel } = store.capabilities()
   const map = store.link.getMap(selectedFloor)
 
   // The first thermal camera is the one on the robot. Until its feed is up,
@@ -62,38 +62,26 @@ export function DriveScreen() {
       <AppShell
         status={<RobotStatus robot={robot} />}
         context={<TempReadout temp={hottest} />}
-        rail={
-          <>
-            <RailLabel>Floor</RailLabel>
-            {[...floors].reverse().map((floor) => (
-              <FloorButton
-                key={floor}
-                floor={floor}
-                coverage={store.link.getMap(floor)?.coverage ?? 'none'}
-                selected={floor === selectedFloor}
-                robotHere={robot?.floor === floor}
-                onPress={() => store.selectFloor(floor)}
-              />
-            ))}
-          </>
-        }
+        rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
         action={
           <>
             <BarAction
               icon="home"
               label="SET HOME"
-              sublabel={lost ? 'No signal' : 'Saves this spot'}
+              sublabel={!canDrive ? `${sourceLabel}: no robot` : lost ? 'No signal' : 'Saves this spot'}
               tone="home"
-              disabled={lost}
+              disabled={!canDrive || lost}
               id="set-home"
               onPress={() => store.openSheet('saveHome')}
             />
             <BarAction
               icon="home"
               label="RETURN HOME"
-              sublabel={!home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'}
+              sublabel={
+                !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'
+              }
               tone="home"
-              disabled={!home || lost}
+              disabled={!canDrive || !home || lost}
               id="return-home-drive"
               onPress={() => store.returnHome()}
             />
@@ -122,7 +110,7 @@ export function DriveScreen() {
             <Joystick
               size={116}
               width={168}
-              disabled={lost}
+              disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
               onRelease={() => {
                 /* Nothing is sent on release. The robot's watchdog stops it. */

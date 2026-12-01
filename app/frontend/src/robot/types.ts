@@ -93,18 +93,25 @@ export type HomePoint = {
 export type RobotState = {
   pose: Pose
   floor: FloorId
-  /** 0..100 */
-  robotBattery: number
-  /** 0..100, the FLIR ONE Pro's own battery: it may run out first (specs.md §7). */
-  thermalBattery: number
+  /**
+   * 0..100, or null where the link does not report it.
+   *
+   * null is not 0: a feed that carries no battery topic must not render as a
+   * flat battery. The status cluster shows a dash for it.
+   */
+  robotBattery: number | null
+  /** 0..100 or null, the FLIR ONE Pro's own battery: it may run out first (specs.md §7). */
+  thermalBattery: number | null
   signal: 'strong' | 'ok' | 'weak' | 'lost'
   mapping: boolean
-  /** Hottest reading in the camera's view, °C. */
-  hottestTemp: number
+  /** Hottest reading in the camera's view, °C, or null where there is no camera. */
+  hottestTemp: number | null
   /** Timestamp (ms) of the last message from the robot. */
   lastUpdate: number
   /** The robot says it was picked up, if that signal exists. */
   lifted: boolean
+  /** The message's own timestamp, where the link reports one. */
+  stamp?: number
 }
 
 export type DriveCommand = {

@@ -1,98 +1,72 @@
 # SCOUT
 
-A landscape iPad web app (PWA) that controls one TurtleBot4 for Waterloo Fire
-Rescue. The robot maps a house one floor at a time; the app shows the live map,
-lets a firefighter drive it, save a Home point, send it Home, and STOP it at any
-moment. SYDE 461/462 capstone prototype.
+SCOUT is a SYDE 461/462 capstone prototype for Waterloo Fire Rescue. It pairs a
+TurtleBot 4 with FireMap, a landscape iPad web app for viewing floor maps, robot
+position, and thermal camera images. The driving, Home, and STOP controls can
+be tried in simulation. Physical robot control is still in development.
 
-The app currently runs entirely on **fake data**: there is no robot link yet.
-Every screen and every state works, so the interface can be tested with
-firefighters before the robot is wired up (dev-plan Phase 2).
+[Open the online demo](https://jacque1ine.github.io/capstone/) · [Component gallery](https://jacque1ine.github.io/capstone/#/gallery)
 
-**Live:** https://jacque1ine.github.io/capstone/ — deployed from `main` by
-GitHub Actions on every push. The repository is private; the published site is
-public, which is how Pages works outside an Enterprise plan. It is a prototype
-on fake data, so there is nothing real on it.
+## Demo modes
 
-Add `?gallery` to that URL for every component in every state.
+Choose a data source on the Ready screen. The app remembers your selection.
 
-## Layout
+| Mode | What it shows |
+| --- | --- |
+| Simulated robot | Interactive scan with simulated mapping, driving, Home, and STOP. |
+| Recorded feed | Read-only replay of a synthetic room map and robot pose, bundled with the app. |
+| Live feed | Read-only map and pose data from a compatible WebSocket server. |
 
-Two halves, one repo. They meet at the robot's topic names and nowhere else,
-so they can be worked on at the same time.
+Share a link with a mode selected by adding `?source=simulated` or
+`?source=recorded` to the demo URL.
 
-| Folder | What it is | Who |
-|---|---|---|
-| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | Jackie |
-| `app/backend` | Log collector for test runs (not the robot) | Jackie |
-| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | Annie |
-| `docs/` | Design brief, specs, decisions log, dev plan | Both |
+## Run locally
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit.
-
-## Run it
+Use Node.js 22.22.2 or later in the 22.x line, or Node.js 24.15 or later in the
+24.x line. Run these commands from the repository root.
 
 ```bash
 cd app/frontend
-npm install
-npm run dev -- --host     # then open the Network URL on the iPad
+npm ci
+npm run dev
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server. `--host` exposes it on the Wi-Fi for the iPad. |
-| `npm test` | The hard-rule tests (`app/frontend/src/__tests__`). |
-| `npm run typecheck` | TypeScript, no emit. |
-| `npm run build` | Typecheck, then production build into `dist/`. |
+Open Vite's Local URL on your computer. For an iPad on the same Wi-Fi, open the
+printed Network URL in Safari and rotate to landscape. To install the online
+demo as a full-screen web app, open it in Safari and choose **Share → Add to
+Home Screen**.
 
-### On the iPad
+### Connect a local feed
 
-1. Put the iPad and this machine on the same Wi-Fi.
-2. Open the Network URL that `npm run dev -- --host` prints, in Safari.
-3. Share → Add to Home Screen. It opens full screen, landscape only.
-4. Lock the iPad to it with Guided Access (triple-click the side button).
+Start the synthetic WebSocket server in a second terminal, then choose **Live
+feed** in the local app. The app connects to port `9090` at `/ws` on the same
+host as the page. Set `VITE_SYNTHETIC_WS` before starting Vite to use a different
+WebSocket URL. Open `/?synthetic` on the local server to inspect the feed directly.
+[Synthetic feed setup](robot/README.md#run-the-synthetic-feed)
 
-### Test build controls
+The thermal camera uses a separate Raspberry Pi feed. Open **Thermal** from
+Ready. For a local test, set `VITE_THERMAL_URL` to the Pi's base URL before
+starting Vite. [Thermal integration notes](docs/open-questions.md)
 
-In a dev build a small **test** tab sits at the top of the screen. It drops the
-link, drains both batteries and says the robot was picked up, so the states
-that are hard to stage — signal lost, low battery, carried between floors —
-can be shown and screenshotted without unplugging anything.
+### Run checks and collect logs
 
-The event log is on in test builds: `window.scoutDownloadLog()` in the Safari
-console hands you one JSON file of every tap, screen change and command with
-timestamps and the scan ID.
+From `app/frontend`, run `npm run typecheck`, `npm test`, and `npm run build`.
+GitHub Actions runs the same checks and deploys the app to GitHub Pages from
+`main`. [Deployment workflow](.github/workflows/deploy.yml)
 
-## Where things are
+In a dev build, use the **test** panel in Simulated robot mode to simulate
+signal loss, low batteries, or the robot being lifted. Use **Download log** in
+the panel or call `window.scoutDownloadLog()` in the browser console to export
+the test log. [Test-run log collector](app/backend/README.md)
 
-| Path | What's in it |
-|---|---|
-| `docs/` | The design brief, specs, decisions log and dev plan, exported from the team's Google Doc. The Doc is the master copy. |
-| `robot/` | The TurtleBot4 side: ROS 2 bringup, SLAM, rosbridge, FLIR. Annie's. |
-| `docs/architecture.md` | How the code is laid out and the boundaries it rests on. **Read this before adding a screen.** |
-| `docs/open-questions.md` | What the team has not settled, and what the app assumes meanwhile. |
-| `app/frontend/src/config/` | Every number: spec targets, layout geometry, and the placeholders that must be replaced. |
-| `app/frontend/src/robot/` | The `RobotLink` interface, the fake robot, and the unimplemented rosbridge link. |
-| `app/frontend/src/components/` | Buttons, floor map, joystick, sheets. |
-| `app/frontend/src/screens/` | Ready, Map, Drive, and the sheets. |
+## Repository layout
 
-## Hard rules
+| Path | Contents |
+| --- | --- |
+| [`app/frontend/`](app/frontend/) | FireMap iPad app built with React, TypeScript, and Vite. |
+| [`app/backend/`](app/backend/README.md) | Optional log collector for test runs. |
+| [`robot/`](robot/README.md) | Robot-side integration notes, synthetic feed server, and fixtures. |
+| [`docs/`](docs/) | Design brief, engineering specs, decisions log, and development plan. The team's Google Doc is the master copy. |
 
-These are in `CLAUDE.md` and in the tests, and they are not style preferences:
-
-- STOP is visible on every screen and works in 1 tap. It is its own command.
-- Hold-to-drive: commands go out at 10 Hz while held, and **nothing** on
-  release. The robot's own watchdog stops it when commands stop arriving.
-- Nothing tappable is under 64 pt; critical controls are 116 pt.
-- No text entry, ever, during a scan.
-- Red means STOP and danger only. Colour is never the only signal.
-- No maps or Home points are kept after a scan ends.
-
-## Not built yet
-
-- The rosbridge link. Topic names must be confirmed on the robot first; see
-  `app/frontend/src/robot/RosRobotLink.ts`.
-- The thermal feed. How FLIR ONE Pro frames reach ROS 2 is the biggest open
-  technical question, so the camera view is drawn as an obviously disconnected
-  instrument rather than a plausible-looking picture.
-- A component gallery page.
+See the project guides for the app's interface and safety rules, architecture,
+and contribution process. [Interface rules](CLAUDE.md) · [Engineering specs](docs/specs.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
