@@ -1,0 +1,4 @@
+aiohttp>=3.10,<4
+matplotlib
+# On the Pi only:
+# pyserial

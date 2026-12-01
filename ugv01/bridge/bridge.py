@@ -1,0 +1,357 @@
+"""
+SCOUT UGV01 bridge: lets the iPad app drive the Waveshare UGV01.
+
+    iPad app  <-- WebSocket (rosbridge-style JSON) -->  this bridge  <-- JSON -->  UGV01 ESP32
+
+The app talks to this bridge the same way it would talk to the TurtleBot's
+rosbridge: it subscribes to topics and publishes commands, with the same topic
+names and ROS message shapes. So a ROS link built for the TurtleBot can drive
+the UGV01 too, and Annie's mock server and this bridge speak the same format.
+
+Topics this bridge publishes (subscribe to them):
+    /pose            geometry_msgs/msg/PoseWithCovarianceStamped   10 Hz
+    /odom            nav_msgs/msg/Odometry                         10 Hz
+    /battery_state   sensor_msgs/msg/BatteryState                  1 Hz
+
+Topics this bridge listens to (publish to them):
+    /cmd_vel         geometry_msgs/msg/Twist   linear.x m/s, angular.z rad/s
+    /scout/stop      std_msgs/msg/Empty        stops the robot immediately
+
+Safety:
+    - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (1 s), the robot is stopped.
+      The app sends nothing when the joystick is released; this is what stops the robot.
+    - Speeds are capped at MAX_SPEED (0.31 m/s, the spec's fast limit).
+    - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
+      drive message already in flight can't restart the robot straight after STOP.
+    - Every client disconnecting, and the bridge exiting, both stop the robot.
+
+Run (from the repo root):
+    python3 -m venv ugv01/.venv
+    ugv01/.venv/bin/pip install -r ugv01/requirements.txt
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py                 # robot over Wi-Fi (UGV01_IP or 192.168.4.1)
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py --fake          # no robot: simulated UGV01
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py --serial /dev/ttyAMA0   # on the Pi (needs pyserial)
+
+Clients connect to ws://<this-computer>:9090/ws  (or ws://<this-computer>:9090/).
+Add --host 0.0.0.0 so an iPad on the same Wi-Fi can reach it.
+"""
+
+import argparse
+import asyncio
+import json
+import logging
+import math
+import os
+import time
+import urllib.parse
+import urllib.request
+
+from aiohttp import WSMsgType, web
+
+# ---- settings (check these on the real robot) ------------------------------
+LOOP_HZ = 10          # how often the bridge reads the robot and sends a speed
+WATCHDOG_S = 1.0      # stop if no /cmd_vel for this long (team rule: within 1 s)
+STOP_HOLD_S = 0.5     # ignore drive commands for this long after STOP
+MAX_SPEED = 0.31      # m/s cap per track (specs: fast limit)
+TRACK_WIDTH = 0.17    # m between track centres. MEASURE THIS on the UGV01.
+YAW_SIGN = 1          # set to -1 if the app's robot turns the opposite way to the real one
+BATTERY_EMPTY_V = 9.0   # 3S Li-ion: robot may shut down near 9 V (Waveshare wiki)
+BATTERY_FULL_V = 12.6
+
+log = logging.getLogger("ugv01-bridge")
+
+
+# ---- talking to the robot ----------------------------------------------------
+class HttpRobot:
+    """UGV01 over Wi-Fi: http://<ip>/js?json=<command>."""
+
+    def __init__(self, ip):
+        self.ip = ip
+
+    def _send(self, cmd):
+        query = urllib.parse.quote(json.dumps(cmd))
+        with urllib.request.urlopen(f"http://{self.ip}/js?json={query}", timeout=0.5) as resp:
+            return resp.read().decode("utf-8", errors="ignore").strip()
+
+    def set_speed(self, left, right):
+        self._send({"T": 1, "L": round(left, 3), "R": round(right, 3)})
+
+    def feedback(self):
+        msg = json.loads(self._send({"T": 130}))
+        return msg if msg.get("T") == 1001 else None
+
+
+class SerialRobot:
+    """UGV01 over the Pi's GPIO serial port (115200 baud)."""
+
+    def __init__(self, port):
+        import serial  # only needed on the Pi
+        self.ser = serial.Serial(port, 115200, timeout=0.2)
+
+    def _write(self, cmd):
+        self.ser.write((json.dumps(cmd) + "\n").encode("utf-8"))
+
+    def set_speed(self, left, right):
+        self._write({"T": 1, "L": round(left, 3), "R": round(right, 3)})
+
+    def feedback(self):
+        self.ser.reset_input_buffer()
+        self._write({"T": 130})
+        deadline = time.time() + 0.3
+        while time.time() < deadline:
+            line = self.ser.readline()
+            try:
+                msg = json.loads(line.decode("utf-8", errors="ignore"))
+            except ValueError:
+                continue
+            if msg.get("T") == 1001:
+                return msg
+        return None
+
+
+class FakeRobot:
+    """A pretend UGV01 for testing without hardware: tracks do what they're told."""
+
+    def __init__(self):
+        self.left = self.right = 0.0
+        self.yaw = -34.0  # degrees, like the real robot's arbitrary starting heading
+        self.volts = 11.6
+        self.last = time.time()
+
+    def set_speed(self, left, right):
+        self._advance()
+        self.left, self.right = left, right
+
+    def feedback(self):
+        self._advance()
+        return {"T": 1001, "L": self.left, "R": self.right, "r": 0, "p": 0,
+                "y": self.yaw, "temp": 40, "v": self.volts}
+
+    def _advance(self):
+        now = time.time()
+        dt, self.last = now - self.last, now
+        self.yaw += math.degrees((self.right - self.left) / TRACK_WIDTH * dt)
+        self.yaw = (self.yaw + 180) % 360 - 180
+        self.volts = max(BATTERY_EMPTY_V, self.volts - 0.0002 * dt)
+
+
+# ---- the bridge -------------------------------------------------------------
+def quaternion(theta):
+    return {"x": 0.0, "y": 0.0, "z": math.sin(theta / 2), "w": math.cos(theta / 2)}
+
+
+def stamp(t):
+    return {"sec": int(t), "nanosec": int((t % 1) * 1e9)}
+
+
+class Bridge:
+    def __init__(self, robot):
+        self.robot = robot
+        self.clients = {}            # websocket -> set of subscribed topics
+        self.cmd = (0.0, 0.0)        # (linear m/s, angular rad/s) from the last /cmd_vel
+        self.cmd_time = 0.0          # when that arrived
+        self.stopped_until = 0.0     # driving blocked until this time after STOP
+        self.x = self.y = self.theta = 0.0
+        self.yaw0 = None
+        self.last_t = None
+        self.v = self.w = 0.0
+        self.volts = None
+        self.robot_ok = False
+
+    # -- commands from the app --
+    def on_cmd_vel(self, msg):
+        if time.time() < self.stopped_until:
+            return
+        lin = float(msg.get("linear", {}).get("x", 0.0))
+        ang = float(msg.get("angular", {}).get("z", 0.0))
+        self.cmd = (lin, ang)
+        self.cmd_time = time.time()
+
+    def on_stop(self):
+        log.info("STOP")
+        self.cmd = (0.0, 0.0)
+        self.cmd_time = 0.0
+        self.stopped_until = time.time() + STOP_HOLD_S
+        self._safe_speed(0.0, 0.0)
+
+    def track_speeds(self):
+        """Left/right speeds for the current command, or zero if the watchdog has tripped."""
+        if time.time() - self.cmd_time > WATCHDOG_S:
+            return 0.0, 0.0
+        lin, ang = self.cmd
+        left = lin - ang * TRACK_WIDTH / 2
+        right = lin + ang * TRACK_WIDTH / 2
+        scale = max(1.0, abs(left) / MAX_SPEED, abs(right) / MAX_SPEED)
+        return left / scale, right / scale
+
+    def _safe_speed(self, left, right):
+        try:
+            self.robot.set_speed(left, right)
+            return True
+        except Exception as e:  # noqa: BLE001 - a dropped request must not kill the loop
+            log.warning("could not send speed: %s", e)
+            return False
+
+    # -- reading the robot --
+    def update_pose(self, fb):
+        now = time.time()
+        if self.yaw0 is None:
+            self.yaw0 = fb["y"]  # the robot's starting direction becomes 0 rad (+x)
+        heading = math.radians(YAW_SIGN * (fb["y"] - self.yaw0))
+        self.theta = math.atan2(math.sin(heading), math.cos(heading))
+        self.v = (fb["L"] + fb["R"]) / 2.0
+        self.w = (fb["R"] - fb["L"]) / TRACK_WIDTH
+        if self.last_t is not None:
+            dt = now - self.last_t
+            self.x += self.v * math.cos(self.theta) * dt
+            self.y += self.v * math.sin(self.theta) * dt
+        self.last_t = now
+        self.volts = fb.get("v")
+
+    # -- messages to the app --
+    def pose_msg(self, t):
+        cov = [0.0] * 36
+        cov[0] = cov[7] = 0.05     # rough: dead reckoning only, no corrections
+        cov[35] = 0.05
+        return {"header": {"stamp": stamp(t), "frame_id": "map"},
+                "pose": {"pose": {"position": {"x": self.x, "y": self.y, "z": 0.0},
+                                  "orientation": quaternion(self.theta)},
+                         "covariance": cov}}
+
+    def odom_msg(self, t):
+        msg = self.pose_msg(t)
+        msg["header"]["frame_id"] = "odom"
+        msg["child_frame_id"] = "base_link"
+        msg["twist"] = {"twist": {"linear": {"x": self.v, "y": 0.0, "z": 0.0},
+                                  "angular": {"x": 0.0, "y": 0.0, "z": self.w}},
+                        "covariance": [0.0] * 36}
+        return msg
+
+    def battery_msg(self, t):
+        v = self.volts or 0.0
+        pct = min(1.0, max(0.0, (v - BATTERY_EMPTY_V) / (BATTERY_FULL_V - BATTERY_EMPTY_V)))
+        return {"header": {"stamp": stamp(t), "frame_id": ""}, "voltage": v,
+                "percentage": pct, "present": self.volts is not None}
+
+    async def publish(self, topic, msg):
+        frame = {"op": "publish", "topic": topic, "msg": msg}
+        for ws, topics in list(self.clients.items()):
+            if topic in topics and not ws.closed:
+                try:
+                    await ws.send_json(frame)
+                except ConnectionError:
+                    pass
+
+    def current(self, topic):
+        t = time.time()
+        return {"/pose": self.pose_msg, "/odom": self.odom_msg,
+                "/battery_state": self.battery_msg}[topic](t)
+
+    # -- main loop: read robot, send speed, publish --
+    async def run(self):
+        tick = 0
+        period = 1.0 / LOOP_HZ
+        while True:
+            start = time.time()
+            left, right = self.track_speeds()
+            await asyncio.to_thread(self._safe_speed, left, right)
+            try:
+                fb = await asyncio.to_thread(self.robot.feedback)
+            except Exception as e:  # noqa: BLE001
+                fb = None
+                if self.robot_ok:
+                    log.warning("lost robot feedback: %s", e)
+            if fb is not None:
+                if not self.robot_ok:
+                    log.info("robot feedback OK (battery %.2f V)", fb.get("v", 0))
+                self.robot_ok = True
+                self.update_pose(fb)
+                await self.publish("/pose", self.current("/pose"))
+                await self.publish("/odom", self.current("/odom"))
+                if tick % LOOP_HZ == 0:
+                    await self.publish("/battery_state", self.current("/battery_state"))
+            else:
+                self.robot_ok = False
+            tick += 1
+            await asyncio.sleep(max(0.0, period - (time.time() - start)))
+
+
+PUBLISHED = {"/pose", "/odom", "/battery_state"}
+
+
+async def websocket(request):
+    bridge = request.app["bridge"]
+    ws = web.WebSocketResponse(heartbeat=5)
+    await ws.prepare(request)
+    bridge.clients[ws] = set()
+    log.info("app connected (%d client(s))", len(bridge.clients))
+    try:
+        async for incoming in ws:
+            if incoming.type != WSMsgType.TEXT:
+                continue
+            try:
+                message = json.loads(incoming.data)
+            except ValueError:
+                continue
+            if not isinstance(message, dict):
+                continue
+            op, topic = message.get("op"), message.get("topic")
+            if op == "subscribe" and topic in PUBLISHED:
+                bridge.clients[ws].add(topic)
+                await ws.send_json({"op": "publish", "topic": topic, "msg": bridge.current(topic)})
+            elif op == "unsubscribe":
+                bridge.clients[ws].discard(topic)
+            elif op == "publish" and topic == "/cmd_vel":
+                bridge.on_cmd_vel(message.get("msg") or {})
+            elif op == "publish" and topic == "/scout/stop":
+                bridge.on_stop()
+            # "advertise" and anything else: accepted and ignored, like rosbridge would allow.
+    finally:
+        bridge.clients.pop(ws, None)
+        log.info("app disconnected (%d client(s))", len(bridge.clients))
+        if not bridge.clients:
+            bridge.on_stop()
+    return ws
+
+
+async def start_loop(app):
+    app["loop_task"] = asyncio.create_task(app["bridge"].run())
+
+
+async def stop_loop(app):
+    app["loop_task"].cancel()
+    await asyncio.gather(app["loop_task"], return_exceptions=True)
+    app["bridge"].on_stop()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="SCOUT UGV01 bridge")
+    parser.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "9090")))
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--ip", default=os.getenv("UGV01_IP", "192.168.4.1"),
+                       help="robot IP for Wi-Fi control (default: UGV01_IP or 192.168.4.1)")
+    group.add_argument("--serial", help="serial port on the Pi, e.g. /dev/ttyAMA0")
+    group.add_argument("--fake", action="store_true", help="simulate the robot")
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    if args.fake:
+        robot, where = FakeRobot(), "a simulated robot"
+    elif args.serial:
+        robot, where = SerialRobot(args.serial), f"serial {args.serial}"
+    else:
+        robot, where = HttpRobot(args.ip), f"http://{args.ip}"
+    log.info("bridge: %s  <->  ws://%s:%d/ws", where, args.host, args.port)
+
+    app = web.Application()
+    app["bridge"] = Bridge(robot)
+    app.router.add_get("/ws", websocket)
+    app.router.add_get("/", websocket)  # roslibjs connects to the root path by default
+    app.on_startup.append(start_loop)
+    app.on_cleanup.append(stop_loop)
+    web.run_app(app, host=args.host, port=args.port, print=None)
+
+
+if __name__ == "__main__":
+    main()
