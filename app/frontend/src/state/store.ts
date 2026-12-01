@@ -1,4 +1,3 @@
-import { createRobotLink, robotUrl } from '../robot/createRobotLink'
 import type { RobotLink } from '../robot/RobotLink'
 import { createLink, rememberSource, sourceInfo, startingSource, type SourceId } from '../robot/sources'
 import type { FloorId, HomePoint } from '../robot/types'
@@ -262,8 +261,4 @@ export class ScoutStore {
   }
 }
 
-/**
- * A robot address (?robot= or VITE_ROBOT_URL) drives the UGV01 through the
- * bridge. Without one, the source picker decides (simulated, recorded, live).
- */
-export const store = new ScoutStore(robotUrl() ? createRobotLink() : undefined)
+export const store = new ScoutStore()

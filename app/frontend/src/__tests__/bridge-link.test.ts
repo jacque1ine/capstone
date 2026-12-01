@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import { BridgeRobotLink, type SocketLike } from '../robot/BridgeRobotLink'
 import { createRobotLink } from '../robot/createRobotLink'
 import { FakeRobotLink } from '../robot/FakeRobotLink'
+import { createLink, startingSource, ugv01Url } from '../robot/sources'
 import { BRIDGE_TURN_RATE, STALE_AFTER_MS } from '../config'
 
 class FakeSocket implements SocketLike {
@@ -120,6 +121,33 @@ describe('createRobotLink', () => {
   it('uses the fake robot unless a robot address is given', () => {
     expect(createRobotLink('')).toBeInstanceOf(FakeRobotLink)
     expect(createRobotLink('?robot=ws://192.168.2.20:9090/ws')).toBeInstanceOf(BridgeRobotLink)
+  })
+})
+
+describe('UGV01 source', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    window.localStorage.clear()
+  })
+
+  it('drives the UGV01 through the bridge', () => {
+    expect(createLink('ugv01')).toBeInstanceOf(BridgeRobotLink)
+  })
+
+  it('takes the address from ?robot=, else the page host on 9090', () => {
+    expect(ugv01Url('?robot=ws://192.168.2.20:9090/ws')).toBe('ws://192.168.2.20:9090/ws')
+    expect(ugv01Url('')).toBe(`ws://${window.location.hostname}:9090/ws`)
+  })
+
+  it('starts on the UGV01 when the page is given a robot address', () => {
+    window.localStorage.setItem('scout.source', 'recorded')
+    window.history.replaceState(null, '', '/?robot=ws://192.168.2.20:9090/ws')
+    expect(startingSource()).toBe('ugv01')
+  })
+
+  it('?source= still wins over ?robot=', () => {
+    window.history.replaceState(null, '', '/?source=recorded&robot=ws://192.168.2.20:9090/ws')
+    expect(startingSource()).toBe('recorded')
   })
 })
 

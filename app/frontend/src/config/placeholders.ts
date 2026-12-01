@@ -58,9 +58,10 @@ export const FAKE_PUBLISH_MS = 100
 export const FAKE_TURN_RATE = 1.2
 
 /**
- * The live robot link (BridgeRobotLink). Empty means the fake robot.
- * Set it for a build with VITE_ROBOT_URL, or for one page load with
- * ?robot=ws://<laptop-ip>:9090/ws (see src/robot/createRobotLink.ts).
+ * The UGV01 bridge address (BridgeRobotLink). Empty means the page's own host
+ * on 9090. Set it for a build with VITE_ROBOT_URL, or for one page load with
+ * ?robot=ws://<laptop-ip>:9090/ws; either picks the UGV01 source at start
+ * (see src/robot/sources.ts).
  */
 export const ROBOT_URL: string = import.meta.env.VITE_ROBOT_URL ?? ''
 
