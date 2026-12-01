@@ -3,12 +3,11 @@ import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloorMap, heatColour } from '../components/FloorMap'
-import { FloorButton, RailLabel } from '../components/FloorButton'
 import { Icon } from '../components/Icon'
 import { Joystick } from '../components/Joystick'
 import { Sheet } from '../components/Sheet'
 import { presenceWords } from '../components/ThermalCameraView'
-import { RobotStatus, TempReadout } from './parts'
+import { FloorPicker, RobotStatus, TempReadout } from './parts'
 import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
@@ -63,21 +62,7 @@ export function DriveScreen() {
       <AppShell
         status={<RobotStatus robot={robot} />}
         context={<TempReadout temp={hottest} />}
-        rail={
-          <>
-            <RailLabel>Floor</RailLabel>
-            {[...floors].reverse().map((floor) => (
-              <FloorButton
-                key={floor}
-                floor={floor}
-                coverage={store.link.getMap(floor)?.coverage ?? 'none'}
-                selected={floor === selectedFloor}
-                robotHere={robot?.floor === floor}
-                onPress={() => store.selectFloor(floor)}
-              />
-            ))}
-          </>
-        }
+        rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
         action={
           <>
             <BarAction

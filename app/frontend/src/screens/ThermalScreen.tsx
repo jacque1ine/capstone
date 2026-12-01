@@ -24,7 +24,7 @@ export function ThermalScreen() {
   const now = useNow()
 
   const lost = thermal.status === 'lost'
-  const ageSeconds = thermal.receivedAt === null ? 0 : (now - thermal.receivedAt) / 1000
+  const dataAge = elapsed(now - (thermal.receivedAt ?? now))
   const count = thermal.cameras.length
 
   return (
@@ -43,8 +43,8 @@ export function ThermalScreen() {
         lost && count > 0 ? (
           <BarTitle
             tone="alert"
-            title={`THERMAL FEED LOST · ${elapsed(ageSeconds * 1000)}`}
-            subtitle={`Pictures frozen ${elapsed(ageSeconds * 1000)} ago.`}
+            title={`THERMAL FEED LOST · ${dataAge}`}
+            subtitle={`Pictures frozen ${dataAge} ago.`}
           />
         ) : (
           <BarTitle
