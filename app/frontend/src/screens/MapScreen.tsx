@@ -25,7 +25,7 @@ export function MapScreen() {
 
   const lost = robot?.signal === 'lost'
   const { canDrive, label: sourceLabel } = store.capabilities()
-  const ageSeconds = robot ? Math.max(0, Math.round((now - robot.lastUpdate) / 1000)) : 0
+  const dataAge = elapsed(now - (robot?.lastUpdate ?? now))
   const map = store.link.getMap(selectedFloor)
   const floors = store.link.getFloors()
 
@@ -35,15 +35,11 @@ export function MapScreen() {
         contextTone={lost ? 'alert' : 'surface'}
         context={
           lost ? (
-            <>
-              {/* The age is in the title and counting, so there is no second
-                  chip repeating it and squeezing the banner. */}
-              <BarTitle
-                tone="alert"
-                title={`ROBOT SIGNAL LOST · ${elapsed(ageSeconds * 1000)}`}
-                subtitle={`Robot stopped. Map frozen ${elapsed(ageSeconds * 1000)} ago.`}
-              />
-            </>
+            <BarTitle
+              tone="alert"
+              title={`ROBOT SIGNAL LOST · ${dataAge}`}
+              subtitle={`Robot stopped. Map frozen ${dataAge} ago.`}
+            />
           ) : (
             <>
               <BarTitle

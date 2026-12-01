@@ -1,11 +1,9 @@
 import { FloorButton, RailLabel } from '../components/FloorButton'
 import { StatusCluster, StatusPill } from '../components/StatusPill'
 import { heatColour } from '../components/FloorMap'
-import { Icon } from '../components/Icon'
 import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
 import { store } from '../state/store'
-import { elapsed } from '../state/useScout'
 import type { FloorId, RobotState } from '../robot/types'
 
 /**
@@ -174,18 +172,5 @@ export function TempReadout({ temp }: { temp: number }) {
         </span>
       </span>
     </div>
-  )
-}
-
-/**
- * Shown on frozen data: how old it is, counting up, in the same m:ss format
- * as the banner above it. specs.md 5: the age is always on screen.
- */
-export function DataAge({ seconds }: { seconds: number }) {
-  return (
-    <span className="inline-flex items-center gap-2 text-label font-bold">
-      <Icon name="warning" size={20} />
-      Last update {elapsed(seconds * 1000)} ago
-    </span>
   )
 }
