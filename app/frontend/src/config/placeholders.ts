@@ -56,3 +56,31 @@ export const FAKE_PUBLISH_MS = 100
 
 /** Turn rate the fake robot spins at, rad/s, so driving it feels like driving. */
 export const FAKE_TURN_RATE = 1.2
+
+/**
+ * The live robot link (BridgeRobotLink). Empty means the fake robot.
+ * Set it for a build with VITE_ROBOT_URL, or for one page load with
+ * ?robot=ws://<laptop-ip>:9090/ws (see src/robot/createRobotLink.ts).
+ */
+export const ROBOT_URL: string = import.meta.env.VITE_ROBOT_URL ?? ''
+
+/** Turn rate at full joystick deflection, rad/s. Same feel as the fake robot. */
+export const BRIDGE_TURN_RATE = 1.2
+
+/** How long to wait before reconnecting to the bridge after the link drops, ms. */
+export const BRIDGE_RECONNECT_MS = 2000
+
+/** A new breadcrumb is dropped every this many metres of travel. */
+export const BRIDGE_BREADCRUMB_SPACING_M = 0.05
+
+/** Space shown around the robot's path on the map, metres. */
+export const BRIDGE_MAP_MARGIN_M = 1.5
+
+/**
+ * REPLACE: the UGV01 bridge does not report the thermal camera's battery or the
+ * hottest reading yet. These keep the status pills from showing nonsense, but
+ * they are not real readings. The Drive screen still shows the Pi thermal
+ * feed's own maximum when that feed is connected.
+ */
+export const BRIDGE_THERMAL_BATTERY_PLACEHOLDER = 100
+export const BRIDGE_HOTTEST_TEMP_PLACEHOLDER = 20

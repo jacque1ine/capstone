@@ -1,4 +1,5 @@
 import { FakeRobotLink } from '../robot/FakeRobotLink'
+import { createRobotLink } from '../robot/createRobotLink'
 import type { RobotLink } from '../robot/RobotLink'
 import type { FloorId, HomePoint } from '../robot/types'
 import { SPEED, STALE_AFTER_MS } from '../robot/types'
@@ -220,4 +221,4 @@ export class ScoutStore {
   }
 }
 
-export const store = new ScoutStore()
+export const store = new ScoutStore(createRobotLink())
