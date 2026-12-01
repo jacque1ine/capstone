@@ -17,9 +17,7 @@ import { touch } from '../styles/tokens'
  *
  * This is for checking the parts against docs/design/screens/03-visual-language.png
  * and for glove testing: a firefighter can try every control here without a
- * scan running. Open it at ?gallery.
- *
- * It is not part of the app: App only routes here when the query string asks.
+ * scan running. Open it at #/gallery.
  */
 export function GalleryScreen() {
   const [floor, setFloor] = useState('1')
