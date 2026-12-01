@@ -1,3 +1,4 @@
+import { FloorButton, RailLabel } from '../components/FloorButton'
 import { StatusCluster, StatusPill } from '../components/StatusPill'
 import { heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
@@ -5,7 +6,7 @@ import { color } from '../styles/tokens'
 import { LOW_BATTERY_PERCENT } from '../config'
 import { store } from '../state/store'
 import { elapsed } from '../state/useScout'
-import type { RobotState } from '../robot/types'
+import type { FloorId, RobotState } from '../robot/types'
 
 /**
  * The status cluster, identical in the same place on every screen.
@@ -76,6 +77,28 @@ function signalWord(signal: RobotState['signal']): string {
   if (signal === 'ok') return 'OK'
   if (signal === 'weak') return 'Weak'
   return 'No signal'
+}
+
+export function FloorPicker({ floors, selectedFloor, robotFloor }: {
+  floors: readonly FloorId[]
+  selectedFloor: FloorId
+  robotFloor?: FloorId
+}) {
+  return (
+    <>
+      <RailLabel>Floor</RailLabel>
+      {[...floors].reverse().map((floor) => (
+        <FloorButton
+          key={floor}
+          floor={floor}
+          coverage={store.link.getMap(floor)?.coverage ?? 'none'}
+          selected={floor === selectedFloor}
+          robotHere={robotFloor === floor}
+          onPress={() => store.selectFloor(floor)}
+        />
+      ))}
+    </>
+  )
 }
 
 /** Legend, bottom-left on every screen that shows the map. */

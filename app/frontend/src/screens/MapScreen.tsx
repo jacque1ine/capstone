@@ -1,11 +1,11 @@
 import { AppShell, BarAction, BarTitle } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FloorButton, FollowChip, RailButton, RailLabel } from '../components/FloorButton'
+import { FollowChip, RailButton } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Sheet } from '../components/Sheet'
-import { Legend, RobotStatus } from './parts'
+import { FloorPicker, Legend, RobotStatus } from './parts'
 import { store } from '../state/store'
 import { clockTime, elapsed, useNow, useRobot, useScout } from '../state/useScout'
 import type { FloorId } from '../robot/types'
@@ -59,17 +59,7 @@ export function MapScreen() {
         status={<RobotStatus robot={robot} />}
         rail={
           <>
-            <RailLabel>Floor</RailLabel>
-            {[...floors].reverse().map((floor) => (
-              <FloorButton
-                key={floor}
-                floor={floor}
-                coverage={store.link.getMap(floor)?.coverage ?? 'none'}
-                selected={floor === selectedFloor}
-                robotHere={robot?.floor === floor}
-                onPress={() => store.selectFloor(floor)}
-              />
-            ))}
+            <FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />
             <div className="mt-auto flex flex-col gap-gap">
               <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
               <RailButton
