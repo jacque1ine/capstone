@@ -113,7 +113,7 @@ export function GalleryScreen() {
               onClick={() => setSpeed(s)}
             >
               {s === 'slow' ? 'Slow' : 'Fast'}
-              <span className="text-caption font-semibold">{s === 'slow' ? '0.20 m/s' : '0.31 m/s'}</span>
+              <span className="text-caption font-semibold">{s === 'slow' ? '0.20 m/s' : '1.00 m/s'}</span>
             </button>
           ))}
         </div>

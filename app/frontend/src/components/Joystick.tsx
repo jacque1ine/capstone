@@ -38,14 +38,24 @@ export function Joystick({
   const radius = size / 2
   const knobRadius = size * JOYSTICK_KNOB_RATIO
 
+  // The latest callback, read by the timer. Keeping it in a ref (not in the
+  // timer's dependencies) matters: the screen re-renders on every robot
+  // message, so a new onCommand arrives about 10 times a second. Restarting the
+  // timer on each one meant it could be reset before it ever fired, and a live
+  // robot publishing at 10 Hz never received a drive command.
+  const onCommandRef = useRef(onCommand)
+  useEffect(() => {
+    onCommandRef.current = onCommand
+  }, [onCommand])
+
   // One timer for the whole hold: exactly DRIVE_HZ, not once per pointer move.
   useEffect(() => {
     const id = window.setInterval(() => {
       if (!held.current) return
-      onCommand(vector.current.forward, vector.current.turn)
+      onCommandRef.current(vector.current.forward, vector.current.turn)
     }, 1000 / DRIVE_HZ)
     return () => window.clearInterval(id)
-  }, [onCommand])
+  }, [])
 
   const update = useCallback(
     (clientX: number, clientY: number) => {
