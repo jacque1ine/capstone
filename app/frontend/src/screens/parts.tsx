@@ -100,7 +100,7 @@ export function FloorPicker({ floors, selectedFloor, robotFloor }: {
 }
 
 /** Legend, bottom-left on every screen that shows the map. */
-export function Legend({ showHeat = true }: { showHeat?: boolean }) {
+export function Legend({ showHeat = true, showHeatSeen = false }: { showHeat?: boolean; showHeatSeen?: boolean }) {
   return (
     <div className="flex h-11 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-t border-divider bg-surface px-5 text-caption font-semibold text-text">
       <span className="flex items-center gap-2">
@@ -150,6 +150,14 @@ export function Legend({ showHeat = true }: { showHeat?: boolean }) {
             ))}
           </svg>
           Heat
+        </span>
+      ) : null}
+      {showHeatSeen ? (
+        <span className="flex items-center gap-2">
+          <svg className="h-3.5 w-[26px] shrink-0" viewBox="0 0 26 14" aria-hidden>
+            <path d="M2 7 L24 1 A 22 22 0 0 1 24 13 Z" fill={color.heatScale[Math.floor(color.heatScale.length / 2)]} stroke={color.mapWall} strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+          Heat seen this way
         </span>
       ) : null}
     </div>

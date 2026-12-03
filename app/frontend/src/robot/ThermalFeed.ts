@@ -28,6 +28,8 @@ export type ThermalHotspot = {
 /** A person found by the detector model. */
 export type ThermalPerson = {
   centre: { x: number; y: number }
+  /** The box around them, fractions of the picture, where the feed gives one. */
+  box?: { x: number; y: number; w: number; h: number }
   /** 0..1 */
   confidence: number
 }

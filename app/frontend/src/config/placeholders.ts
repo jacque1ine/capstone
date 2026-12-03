@@ -85,3 +85,36 @@ export const BRIDGE_MAP_MARGIN_M = 1.5
  */
 export const BRIDGE_THERMAL_BATTERY_PLACEHOLDER = 100
 export const BRIDGE_HOTTEST_TEMP_PLACEHOLDER = 20
+
+/**
+ * The heat trail (src/robot/heatTrail.ts): where the robot's camera saw heat,
+ * marked on its path. All of these are first guesses to test with real heat
+ * sources and a real person in front of the camera.
+ */
+export const HEAT_TRAIL = {
+  /** One mark per this many metres of path; a hotter reading nearby replaces it. */
+  spacingM: 0.25,
+  /** A camera reading and a robot position further apart than this are not paired, ms. */
+  pairWindowMs: 500,
+  /** Marked only this far above the camera's room temperature, °C... */
+  aboveRoomC: 10,
+  /** ...and never below this, so a cold house does not mark a radiator, °C. */
+  minC: 35,
+  /**
+   * Hotter than a person can read. A patch the detector calls a person still
+   * counts as heat above this: a person beside a fire, or a hot object the
+   * detector got wrong. Missing either is worse than one extra mark.
+   */
+  personMaxC: 45,
+  /** How the mark is drawn: a wedge this long, metres, clamped in pixels on screen. */
+  markLengthM: 0.6,
+  /** Half the wedge's opening, degrees. */
+  markHalfAngleDeg: 18,
+} as const
+
+/**
+ * FLIR ONE Pro thermal field of view across the picture, degrees (datasheet:
+ * 55 x 43). Turns a hotspot's place in the picture into a bearing. Assumes the
+ * camera faces straight ahead on the robot.
+ */
+export const THERMAL_HFOV_DEG = 55

@@ -3,6 +3,7 @@ import { ScoutStore } from '../state/store'
 import { FakeRobotLink } from '../robot/FakeRobotLink'
 import { DRIVE_HZ, MAX_SPEED_MS, SPEED_LIMITS, TAP_BUDGET } from '../config'
 import { ROUTES, setNavigator } from '../state/navigation'
+import type { ThermalFeed, ThermalState } from '../robot/ThermalFeed'
 
 /**
  * The hard rules from CLAUDE.md, as tests.
@@ -205,5 +206,100 @@ describe('a running scan cannot be left by navigating', () => {
 
     store.endScan()
     expect(store.getState().scan).toBeNull()
+  })
+})
+
+describe('heat trail', () => {
+  /** A thermal feed the test drives by hand. */
+  class HandFeed implements ThermalFeed {
+    readonly source = 'test'
+    connected = 0
+    private state: ThermalState = { status: 'connecting', cameras: [], receivedAt: null }
+    private listeners = new Set<() => void>()
+    getState = () => this.state
+    subscribe = (l: () => void) => {
+      this.listeners.add(l)
+      return () => this.listeners.delete(l)
+    }
+    pictureUrl() {
+      return ''
+    }
+    connect() {
+      this.connected++
+    }
+    disconnect() {
+      this.connected--
+    }
+    push(state: ThermalState) {
+      this.state = state
+      for (const l of this.listeners) l()
+    }
+  }
+
+  /** The fake robot, but with the camera riding on it, like the UGV01. */
+  class CameraRobot extends FakeRobotLink {
+    readonly capabilities = { canDrive: true, label: 'Test robot', thermalOnRobot: true }
+  }
+
+  const hotReading = (at: number): ThermalState => ({
+    status: 'live',
+    receivedAt: at,
+    cameras: [
+      {
+        serial: 'cam',
+        roomTemp: 21,
+        minTemp: 18,
+        maxTemp: 90,
+        centreTemp: 22,
+        calibrated: true,
+        people: [],
+        peopleFromModel: true,
+        warmBodies: 0,
+        hotspots: [
+          { kind: 'hot_object', isNew: true, centre: { x: 0.5, y: 0.5 }, areaFraction: 0.05, meanTemp: 80, maxTemp: 90 },
+        ],
+        zones: [],
+      },
+    ],
+  })
+
+  function setup(link: FakeRobotLink, signal: 'strong' | 'lost' = 'strong') {
+    localStorage.clear()
+    const feed = new HandFeed()
+    const store = new ScoutStore(link, 'simulated', feed)
+    const now = Date.now()
+    const robot = link.getState()!
+    vi.spyOn(link, 'getState').mockReturnValue({ ...robot, signal, lastUpdate: now, floor: '1' })
+    return { feed, store, now }
+  }
+
+  test('a scan records heat the robot saw, and ending it forgets all of it', () => {
+    const { feed, store, now } = setup(new CameraRobot())
+    store.startScan()
+    expect(feed.connected).toBe(1)
+
+    feed.push(hotReading(now))
+    expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen' && h.temp === 90)).toBe(true)
+    // MFIPPA: no heat in storage, ever.
+    expect(Object.values(localStorage).join(' ')).not.toContain('90')
+
+    store.endScan()
+    expect(feed.connected).toBe(0)
+    expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen') ?? false).toBe(false)
+  })
+
+  test('no trail on a robot that does not carry the camera', () => {
+    const { feed, store, now } = setup(new FakeRobotLink())
+    store.startScan()
+    feed.push(hotReading(now))
+    expect(feed.connected).toBe(0)
+    expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen') ?? false).toBe(false)
+  })
+
+  test('nothing is recorded while the robot signal is lost', () => {
+    const { feed, store, now } = setup(new CameraRobot(), 'lost')
+    store.startScan()
+    feed.push(hotReading(now))
+    expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen') ?? false).toBe(false)
   })
 })

@@ -26,7 +26,7 @@ export function MapScreen() {
   const lost = robot?.signal === 'lost'
   const { canDrive, label: sourceLabel } = store.capabilities()
   const dataAge = elapsed(now - (robot?.lastUpdate ?? now))
-  const map = store.link.getMap(selectedFloor)
+  const map = store.mapFor(selectedFloor)
   const floors = store.link.getFloors()
 
   return (
@@ -90,7 +90,7 @@ export function MapScreen() {
           />
         </div>
         {/* Docked to the foot of the stage: part of the frame, not a card. */}
-        <Legend />
+        <Legend showHeatSeen={map?.heat.some((h) => h.kind === 'seen') ?? false} />
       </AppShell>
 
       <FloorConfirmSheet floors={floors} open={sheet === 'floorConfirm'} />

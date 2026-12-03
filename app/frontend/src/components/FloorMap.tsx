@@ -7,6 +7,7 @@ import {
   COMPACT_MAP_INSET,
   HEAT_RADIUS_M,
   HEAT_SCALE_RANGE_C,
+  HEAT_TRAIL,
   REFERENCE_SIZE,
   mapInsetsFor,
 } from '../config'
@@ -85,6 +86,10 @@ export function FloorMap({
   }
 
   const { scale, toX, toY } = view
+  // Heat whose place is known is a blob; heat only seen from the robot is a
+  // wedge pointing the way the camera saw it (src/robot/heatTrail.ts).
+  const located = map.heat.filter((h) => h.kind !== 'seen')
+  const seen = map.heat.filter((h) => h.kind === 'seen')
 
   return (
     <div
@@ -105,7 +110,7 @@ export function FloorMap({
             <rect width="10" height="10" fill={color.mapUnexploredBase} />
             <line x1="0" y1="0" x2="0" y2="10" stroke={color.mapUnexploredHatch} strokeWidth="4" />
           </pattern>
-          {map.heat.map((h, i) => (
+          {located.map((h, i) => (
             <radialGradient id={`heat-${i}`} key={i}>
               <stop offset="0%" stopColor={heatColour(h.temp)} stopOpacity="0.85" />
               <stop offset="100%" stopColor={heatColour(h.temp)} stopOpacity="0" />
@@ -170,7 +175,7 @@ export function FloorMap({
 
         {/* Heat layer: never the red reserved for STOP (specs.md 3) */}
         {showHeat &&
-          map.heat.map((h, i) => (
+          located.map((h, i) => (
             <circle
               key={`h${i}`}
               cx={toX(h.x)}
@@ -220,6 +225,27 @@ export function FloorMap({
           strokeDasharray="2 10"
           strokeLinecap="round"
         />
+
+        {/* Heat seen from the robot's path: a wedge from where the robot was,
+            opening towards the heat. Not a blob: the camera has no distance,
+            so this must never read as "the fire is here". */}
+        {showHeat &&
+          seen.map((h, i) => (
+            <path
+              key={`hs${i}`}
+              d={wedgePath(
+                toX(h.x),
+                toY(h.y),
+                h.bearing ?? 0,
+                clamp(HEAT_TRAIL.markLengthM * scale, 22, 56),
+                (HEAT_TRAIL.markHalfAngleDeg * Math.PI) / 180,
+              )}
+              fill={heatColour(h.temp)}
+              stroke={color.mapWall}
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+            />
+          ))}
 
         {/* Guessed walls: dashed, so a guess never looks like a seen wall */}
         {map.guessedWalls.map((w, i) => (
@@ -351,6 +377,13 @@ function heatRadius(temp: number): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
+}
+
+/** A wedge with its point at (cx, cy), opening towards `bearing` (map frame). */
+function wedgePath(cx: number, cy: number, bearing: number, length: number, halfAngle: number): string {
+  const a1 = -bearing - halfAngle
+  const a2 = -bearing + halfAngle
+  return `M ${cx} ${cy} L ${cx + Math.cos(a1) * length} ${cy + Math.sin(a1) * length} A ${length} ${length} 0 0 1 ${cx + Math.cos(a2) * length} ${cy + Math.sin(a2) * length} Z`
 }
 
 function conePath(cx: number, cy: number, theta: number, r: number): string {

@@ -52,6 +52,12 @@ const TOPICS = {
 type Point = { x: number; y: number }
 
 export class BridgeRobotLink implements RobotLink {
+  readonly capabilities = {
+    canDrive: true,
+    label: 'UGV01 robot',
+    detail: 'The real robot, driven through the bridge on the laptop.',
+    thermalOnRobot: true,
+  }
   private socket: SocketLike | null = null
   private listeners = new Set<() => void>()
   private state: RobotState | null = null

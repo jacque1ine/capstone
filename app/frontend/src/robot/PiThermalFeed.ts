@@ -129,6 +129,7 @@ function toCamera(camera: PiCameraWithSize, analysis: PiAnalysis): ThermalCamera
     calibrated: camera.calibration === 'shutter',
     people: analysis.people.map((p) => ({
       centre: { x: (p.x + p.width / 2) / width, y: (p.y + p.height / 2) / height },
+      box: { x: p.x / width, y: p.y / height, w: p.width / width, h: p.height / height },
       confidence: p.score,
     })),
     peopleFromModel: analysis.people_source === 'model',
