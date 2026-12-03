@@ -4,11 +4,12 @@ import { log } from '../lib/log'
 
 /**
  * Hold-to-drive. The hard rule: send drive commands about 10 times a second
- * while held, and nothing at all when released.
+ * while held. On release the timer stops and onRelease runs once; the screen
+ * uses it to send one zero-speed command so the robot stops at once.
  *
- * Releasing does not send a stop command, it stops sending. The robot's own
- * watchdog stops it when commands stop arriving (within 1 s), which also
- * covers the cases a stop message could not: a dead tab, a dropped link, an
+ * The robot never depends on that zero arriving. Its own watchdog stops it
+ * when commands stop arriving (within 1 s; the UGV01 bridge uses 0.3 s), which
+ * covers the cases a release message cannot: a dead tab, a dropped link, an
  * iPad that went to sleep mid-drive.
  *
  * Pointer capture means a thumb that slides off the pad still drives, and

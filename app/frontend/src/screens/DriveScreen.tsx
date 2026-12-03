@@ -112,9 +112,7 @@ export function DriveScreen() {
               width={168}
               disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
-              onRelease={() => {
-                /* Nothing is sent on release. The robot's watchdog stops it. */
-              }}
+              onRelease={() => store.releaseDrive()}
             />
           </>
         }

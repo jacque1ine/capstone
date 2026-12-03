@@ -88,6 +88,20 @@ describe('driving', () => {
     expect(drive).not.toHaveBeenCalled()
   })
 
+  test('releasing the joystick sends one zero-speed drive command, not STOP', () => {
+    const link = new FakeRobotLink()
+    const store = new ScoutStore(link)
+    const drive = vi.spyOn(link, 'drive')
+    const stop = vi.spyOn(link, 'stop')
+
+    store.releaseDrive()
+
+    expect(drive).toHaveBeenCalledOnce()
+    expect(drive.mock.calls[0][0]).toMatchObject({ forward: 0, turn: 0 })
+    // STOP would make the robot ignore driving for a moment after a release.
+    expect(stop).not.toHaveBeenCalled()
+  })
+
   test('commands go out about ten times a second', () => {
     // The rate is a safety property: the robot's watchdog stops it when
     // commands stop arriving, so they must arrive steadily while held.

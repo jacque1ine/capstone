@@ -62,7 +62,8 @@ TurtleBot's rosbridge, so a ROS link in the app can drive either robot.
 | `/scout/stop` | app to bridge | `std_msgs/msg/Empty` |
 
 Safety, enforced in the bridge (the UGV01 firmware is not known to do it):
-stops the robot if no `/cmd_vel` arrives for 1 s, caps speed at 1.0 m/s,
+stops the robot if no `/cmd_vel` arrives for 0.3 s (so it stops about 0.3 s
+after the joystick is released), caps speed at 1.0 m/s,
 treats STOP as its own command, and stops when the last app disconnects or the
 bridge exits.
 
@@ -108,9 +109,10 @@ cells are inserted, they are in backwards: do not charge.
 ## Before connecting to the app
 
 - **Watchdog.** The app sends drive commands about 10 times a second while the
-  joystick is held and nothing on release (see `CONTRIBUTING.md`). Confirm the
-  UGV01 stops on its own within 1 s when commands stop arriving, or add that on
-  the Pi.
+  joystick is held, then one zero-speed `/cmd_vel` on release (see
+  `CONTRIBUTING.md`). The bridge must not rely on that zero: it stops the
+  UGV01 0.3 s after commands stop arriving (`WATCHDOG_S` in
+  `bridge/bridge.py`), well inside the team's 1 s rule.
 - **Map.** The app's map screen reads a ROS-style occupancy grid. The UGV01 has
   no SLAM, so the Pi will build that grid from the ultrasonic sensor and
   odometry.

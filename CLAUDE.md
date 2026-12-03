@@ -5,7 +5,7 @@ A landscape iPad web app (PWA) that controls one TurtleBot4 robot for Waterloo f
 ## Hard rules (never break these)
 
 - STOP is visible on every screen and works in 1 tap. It is its own command, separate from driving.
-- The joystick is hold-to-drive: send commands about 10 times a second while held, nothing when released. The robot stops within 1 s if commands stop arriving.
+- The joystick is hold-to-drive: send commands about 10 times a second while held, then one zero-speed command on release and nothing after. The robot never depends on that zero: it stops by itself within 1 s if commands stop arriving.
 - Nothing tappable is smaller than 64 pt. STOP, Drive, Start scan and floor buttons are at least 116 pt.
 - No text entry anywhere during a scan.
 - Red means STOP and danger only. Amber is the robot and the main action. Blue is Home. Colour is never the only signal.

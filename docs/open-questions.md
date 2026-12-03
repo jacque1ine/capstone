@@ -14,9 +14,9 @@ auto-stop: *"this is debatable. im inclined to agree. if its fully autonomous
 i think its fine. if its remote control i fear it will just continuously go
 straight (or last control) if it loses connectivity."*
 
-> The app assumes stop. The joystick sends nothing on release and the robot's
-> own watchdog stops it when commands stop arriving, which is the same
-> mechanism that covers a lost link. The Signal lost state says "Robot
+> The app assumes stop. The joystick sends one zero-speed command on release,
+> but nothing depends on it: the robot's own watchdog stops it when commands
+> stop arriving, which is the same mechanism that covers a lost link. The Signal lost state says "Robot
 > stopped" and does **not** send it Home. If this changes, it changes on the
 > robot, not in the app.
 

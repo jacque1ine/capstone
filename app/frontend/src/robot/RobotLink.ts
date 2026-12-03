@@ -25,7 +25,7 @@ export interface RobotLink {
   /** Called about 5 times a second or on every message. */
   subscribe(listener: () => void): () => void
 
-  /** Hold-to-drive: send about 10 times a second while held, nothing when released. */
+  /** Hold-to-drive: about 10 times a second while held, one zero on release. */
   drive(command: DriveCommand): void
   /** Its own command, separate from driving. Must always work. */
   stop(): void
