@@ -15,6 +15,9 @@ import { useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
 import { HOME_LABELS } from '../config'
 
+const cameraModes = ['Split', 'Camera', 'Thermal'] as const
+type CameraMode = (typeof cameraModes)[number]
+
 /**
  * Manual control. Same frame as the Map screen, with the camera on the stage
  * and the map in the corner; tapping the corner swaps them.
@@ -27,6 +30,7 @@ export function DriveScreen() {
   const { home, selectedFloor, speed, sheet } = useScout()
   const robot = useRobot()
   const [swapped, setSwapped] = useState(false)
+  const [cameraMode, setCameraMode] = useState<CameraMode>('Split')
 
   const lost = robot?.signal === 'lost'
   const { canDrive, label: sourceLabel } = store.capabilities()
@@ -123,7 +127,7 @@ export function DriveScreen() {
           {swapped ? (
             mapView(false)
           ) : (
-            <CameraView temp={hottest} picture={picture} visiblePicture={visiblePicture} frozen={cameraFrozen} />
+            <CameraView temp={hottest} picture={picture} visiblePicture={visiblePicture} mode={cameraMode} frozen={cameraFrozen} />
           )}
 
           {/* The way to the thermal page, on the picture it belongs to. It is
@@ -159,6 +163,25 @@ export function DriveScreen() {
             </span>
           </button>
         </div>
+        {camera && !swapped ? (
+          <div role="group" aria-label="Camera view" className="flex shrink-0 items-center justify-center gap-1 border-t border-divider bg-surface p-1.5">
+            {cameraModes.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={cameraMode === mode}
+                className={`min-h-target min-w-28 rounded-chip px-4 text-label font-bold ${
+                  cameraMode === mode
+                    ? 'bg-floor-selected-bg text-floor-selected-text'
+                    : 'bg-surface-muted text-text-secondary'
+                }`}
+                onClick={() => setCameraMode(mode)}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </AppShell>
 
       <SaveHomeSheet open={sheet === 'saveHome'} />
@@ -203,6 +226,7 @@ function CameraView({
   temp,
   picture = null,
   visiblePicture = null,
+  mode = 'Thermal',
   frozen,
   small = false,
 }: {
@@ -211,17 +235,14 @@ function CameraView({
   picture?: string | null
   /** Address of the normal camera's latest picture, shown beside it. */
   visiblePicture?: string | null
+  mode?: CameraMode
   frozen?: boolean
   small?: boolean
 }) {
   if (picture) {
-    const views =
-      visiblePicture && !small
-        ? [
-            { src: picture, label: 'Thermal' },
-            { src: visiblePicture, label: 'Normal camera' },
-          ]
-        : [{ src: picture, label: 'Thermal' }]
+    const views = []
+    if (mode !== 'Camera') views.push({ src: picture, label: 'Thermal' })
+    if (mode !== 'Thermal' && visiblePicture) views.push({ src: visiblePicture, label: 'Normal camera' })
     return (
       <div
         className={`absolute inset-0 flex gap-0.5 overflow-hidden bg-camera-background ${
@@ -231,7 +252,7 @@ function CameraView({
         {views.map((view) => (
           <div key={view.label} className="relative min-w-0 flex-1">
             <img src={view.src} alt={`${view.label} picture`} className="absolute inset-0 size-full object-contain" />
-            {views.length > 1 ? (
+            {!small ? (
               <span className="absolute left-4 top-4 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
                 {view.label}
               </span>
