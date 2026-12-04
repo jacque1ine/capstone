@@ -7,6 +7,10 @@ be tried in simulation. Physical robot control is still in development.
 
 [Open the online demo](https://jacque1ine.github.io/capstone/) · [Component gallery](https://jacque1ine.github.io/capstone/#/gallery)
 
+## Interface design
+
+[Open the FireMap Figma file](https://www.figma.com/design/UKO5OP4z8NUNXgujAyJpRK/FireMap) to compare the original wireframes, the prototype layouts, and the shipped Drive controls.
+
 ## Demo modes
 
 Choose a data source on the Ready screen. The app remembers your selection.
