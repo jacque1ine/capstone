@@ -2,12 +2,15 @@
 
 A test of what one SparkFun XM125 (Acconeer A121, 60 GHz pulsed radar) can sense:
 people, their distance, breathing, a rough pulse estimate, and fixed structures.
-This is an experiment, not part of the SCOUT app or the robot stack.
+The detection is an experiment. The app's Radar page (`#/radar`) reads it through
+`radard.py`; see `docs/open-questions.md` for what that page does and does not promise.
 
 ## What it does
 
 - `radar_map.py` — live top-down map. People are coloured bands, walls and objects are
   grey bands, with a card per person for distance, breathing and pulse.
+- `radard.py` — the same detection with no window, serving one JSON reading over HTTP.
+  This is what runs on the Raspberry Pi and what the SCOUT app's Radar page reads.
 - `vitals.py` — terminal-only version for one person, using Acconeer's breathing
   algorithm. Also holds the serial-port fix that `radar_map.py` imports.
 
@@ -41,3 +44,28 @@ This is an experiment, not part of the SCOUT app or the robot stack.
 - It only replies with serial DTR off and RTS on; the scripts open the port that way.
 - It drops bytes above 115200 baud, which caps how much range data fits per frame.
 - A byte is still lost now and then; `radar_map.py` reconnects by itself.
+
+## On the Raspberry Pi (feeds the app's Radar page)
+
+The radar plugs into the same Pi as the thermal camera. Copy this folder to
+`~/xm125-radar` on the Pi, then:
+
+```
+cd ~/xm125-radar
+python3 -m venv .venv && .venv/bin/pip install acconeer-exptool scipy   # no [app]: no window needed
+.venv/bin/python radard.py --port /dev/ttyUSB0     # check: curl localhost:8001/api/radar
+```
+
+The robot's ESP is also a USB serial device, so the radar may be `/dev/ttyUSB1`.
+`ls -l /dev/serial/by-id/` shows which is which: the radar is the `1a86` (CH340) one.
+
+To keep it running and reachable from the app:
+
+```
+sudo cp radard.service /etc/systemd/system/ && sudo systemctl enable --now radard
+sudo tailscale funnel --bg --set-path /radar http://127.0.0.1:8001
+```
+
+The app then reads `https://<pi>.ts.net/radar/api/radar` (`RADAR_FEED_URL` in
+`app/frontend/src/config/placeholders.ts`). `--simulate` serves two made-up people
+and the app labels them as made up.
