@@ -84,6 +84,29 @@ settled:
 >   one they fall back to the disconnected instrument and the robot's figure.
 >   The heat layer on the map is still a placeholder.
 
+**The radar page reaches the radar the same second route.** An XM125 radar
+(60 GHz) is plugged into the same Raspberry Pi as the thermal camera, and
+`#/radar` shows who is in front of the robot, how far away, and their
+breathing, by asking the Pi directly (`robot/PiRadarFeed.ts`, server in
+`experiments/xm125-radar/radard.py`). Everything said above about the thermal
+route applies: it goes over the internet by default, the address is public
+with no login, and it is not through rosbridge. On top of that:
+
+> - **Distance only.** The radar has one antenna, so it cannot tell left from
+>   right. People are drawn as bands across its view, not as points, and
+>   nothing from it can be placed on the floor map until the sensor sweeps
+>   (a servo, or the robot turning) or a second one is added.
+> - **Breathing and pulse are not validated.** They are right on simulated
+>   data. On the real sensor, distance and presence work, but neither reading
+>   has been checked against a reference, and pulse rarely passes its own
+>   quality check. The page never shows an untrusted figure as a number.
+> - **Vitals need stillness.** The person must hold still for 10 to 15 s and
+>   the robot must not be moving or vibrating.
+> - **Breathing is personal information.** Decide with the privacy question
+>   above before any real use.
+> - **How it is reached.** From the Ready screen (RADAR), and during a scan
+>   from the thermal page. Like thermal, it is not a third nav tab.
+
 **The thermal picture uses the Pi's colour scale,** not `color.heatScale` from
 the tokens. It runs black, purple, magenta, orange, yellow, white, so check it
 against the rule that heat never reuses STOP red (specs.md 3).

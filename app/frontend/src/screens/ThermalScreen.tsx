@@ -34,9 +34,19 @@ export function ThermalScreen() {
       // back to Ready rather than two tabs that bounce there.
       nav={scan !== null}
       action={
-        scan ? null : (
-          <BarAction icon="back" label="BACK" sublabel="To the start" id="thermal-back" onPress={() => navigateTo('ready')} />
-        )
+        <>
+          {/* The other sensor on the robot. During a scan this is the way to it. */}
+          <BarAction
+            icon="radar"
+            label="RADAR"
+            sublabel="Check for people"
+            id="thermal-radar"
+            onPress={() => navigateTo('radar')}
+          />
+          {scan ? null : (
+            <BarAction icon="back" label="BACK" sublabel="To the start" id="thermal-back" onPress={() => navigateTo('ready')} />
+          )}
+        </>
       }
       contextTone={lost && count > 0 ? 'alert' : 'surface'}
       context={

@@ -8,6 +8,7 @@ export type IconName =
   | 'signal'
   | 'battery'
   | 'thermal'
+  | 'radar'
   | 'mapping'
   | 'following'
   | 'warning'
@@ -95,6 +96,14 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <path d="M10 13.6V5a2 2 0 114 0v8.6a4.5 4.5 0 11-4 0z" {...stroke} />
       <path d="M12 9v5.6" {...stroke} />
+    </>
+  ),
+  radar: (
+    <>
+      <circle cx="12" cy="19" r="1.9" fill="currentColor" />
+      <path d="M7.4 14.2a6.6 6.6 0 019.2 0" {...stroke} />
+      <path d="M3.8 10.4a11.8 11.8 0 0116.4 0" {...stroke} />
+      <path d="M12 5.2v.1" {...stroke} strokeWidth={2.6} />
     </>
   ),
   mapping: (

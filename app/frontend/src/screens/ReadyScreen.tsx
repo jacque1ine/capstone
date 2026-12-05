@@ -57,6 +57,14 @@ export function ReadyScreen() {
             id="ready-thermal"
             onPress={() => navigateTo('thermal')}
           />
+          {/* So can the radar. */}
+          <BarAction
+            icon="radar"
+            label="RADAR"
+            sublabel="Check for people"
+            id="ready-radar"
+            onPress={() => navigateTo('radar')}
+          />
         </>
       }
     >

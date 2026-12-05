@@ -22,6 +22,13 @@ export const REFERENCE_SIZE = { width: 1194, height: 834 } as const
 /** Picture-in-picture map on the Drive screen. */
 export const CORNER_VIEW = layout.cornerView
 
+/**
+ * The radar's top-down view: margin around the cone, room beside it for the
+ * wall labels, how far apart the distance rings are, and the sizes of the
+ * bands and numbered badges drawn on it.
+ */
+export const RADAR_VIEW = layout.radarView
+
 export const JOYSTICK_SIZE = layout.joystick.size
 export const JOYSTICK_KNOB_RATIO = layout.joystick.knobRatio
 
