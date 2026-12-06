@@ -145,9 +145,9 @@ measurement — and the map keeps a minimum share underneath them.
 ## Testing
 
 `src/__tests__` holds the checks that protect the hard rules: the tap budget,
-no persistence after a scan ends, STOP being its own command, drive commands
-stopping on release. They are about behaviour that must not regress, not about
-coverage.
+no persistence after a scan ends, STOP being its own command, the joystick
+sending one zero-speed command on release and nothing after. They are about
+behaviour that must not regress, not about coverage.
 
 ## What is not built yet
 

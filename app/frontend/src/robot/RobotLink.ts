@@ -13,7 +13,17 @@ export interface RobotLink {
    * robot on the other end: screens disable driving and say why rather than
    * offering a control that does nothing.
    */
-  readonly capabilities?: { canDrive: boolean; label: string; detail?: string }
+  readonly capabilities?: {
+    canDrive: boolean
+    label: string
+    detail?: string
+    /**
+     * The thermal camera rides on this robot, so its readings can be paired
+     * with the robot's position (the heat trail). False for a made-up or
+     * recorded robot: the real camera would paint heat on a house it is not in.
+     */
+    thermalOnRobot?: boolean
+  }
 
   /** Latest robot state, or null before the first message. */
   getState(): RobotState | null
@@ -25,7 +35,7 @@ export interface RobotLink {
   /** Called about 5 times a second or on every message. */
   subscribe(listener: () => void): () => void
 
-  /** Hold-to-drive: send about 10 times a second while held, nothing when released. */
+  /** Hold-to-drive: about 10 times a second while held, one zero on release. */
   drive(command: DriveCommand): void
   /** Its own command, separate from driving. Must always work. */
   stop(): void

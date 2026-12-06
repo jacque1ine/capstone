@@ -22,8 +22,8 @@ import {
  *
  * Hard rules kept here:
  *  - drive() sends one /cmd_vel per call. The joystick calls it about 10 times
- *    a second while held and not at all when released; the bridge's watchdog
- *    stops the robot when they stop. This link never sends a stop on release.
+ *    a second while held, then once with zeros on release. The bridge's
+ *    watchdog stops the robot when commands stop, so a lost zero is harmless.
  *  - stop() is its own command (/scout/stop), separate from driving.
  *
  * The UGV01 has no SLAM, so the map is only where the robot has driven
@@ -52,6 +52,12 @@ const TOPICS = {
 type Point = { x: number; y: number }
 
 export class BridgeRobotLink implements RobotLink {
+  readonly capabilities = {
+    canDrive: true,
+    label: 'UGV01 robot',
+    detail: 'The real robot, driven through the bridge on the laptop.',
+    thermalOnRobot: true,
+  }
   private socket: SocketLike | null = null
   private listeners = new Set<() => void>()
   private state: RobotState | null = null

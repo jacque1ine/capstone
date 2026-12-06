@@ -34,7 +34,7 @@ export function DriveScreen() {
 
   const lost = robot?.signal === 'lost'
   const { canDrive, label: sourceLabel } = store.capabilities()
-  const map = store.link.getMap(selectedFloor)
+  const map = store.mapFor(selectedFloor)
 
   // The first thermal camera is the one on the robot. Until its feed is up,
   // the camera view stays the disconnected instrument and the readout falls
@@ -116,9 +116,7 @@ export function DriveScreen() {
               width={168}
               disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
-              onRelease={() => {
-                /* Nothing is sent on release. The robot's watchdog stops it. */
-              }}
+              onRelease={() => store.releaseDrive()}
             />
           </>
         }

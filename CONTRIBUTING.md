@@ -40,11 +40,14 @@ cd robot        # see robot/README.md
 
 ## The one rule that crosses the line between the halves
 
-The app sends drive commands at about 10 Hz while the joystick is held and
-**nothing at all** when it is released. The robot stops when commands stop
-arriving. Neither side may "fix" this by making the browser send a stop
-command: a tab that dies, a link that drops or an iPad that sleeps would then
-leave the robot driving. See `robot/README.md`.
+The app sends drive commands at about 10 Hz while the joystick is held, then
+one zero-speed command on release so the robot stops at once, and nothing
+after that. The robot must **never depend** on that zero arriving: it stops by
+itself when commands stop arriving. Neither side may remove the robot's
+watchdog because the app now sends a stop on release: a tab that dies, a link
+that drops or an iPad that sleeps sends nothing, and would leave the robot
+driving. The release command is a zero `/cmd_vel`, not STOP, because STOP
+makes the robot ignore driving for a moment. See `robot/README.md`.
 
 ## Changing a design value
 

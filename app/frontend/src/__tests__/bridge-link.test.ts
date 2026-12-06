@@ -57,7 +57,7 @@ describe('BridgeRobotLink', () => {
     link.disconnect()
   })
 
-  it('drive sends one /cmd_vel in m/s and rad/s; releasing sends nothing', () => {
+  it('drive sends one /cmd_vel in m/s and rad/s', () => {
     const { socket, link } = linked()
     socket.sent = []
     link.drive({ forward: 0.5, turn: -1, speedLimit: 0.2 })

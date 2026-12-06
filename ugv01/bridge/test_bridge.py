@@ -72,10 +72,10 @@ async def main():
         results.append(check("drives forward ~0.4 m in 2 s at 0.2 m/s",
                              0.25 < x1 - x0 < 0.5 and abs(y1 - y0) < 0.05, f"(moved {x1 - x0:.2f} m)"))
 
-        # Watchdog: stop sending, robot must be stopped within 1 s (+ one loop tick).
-        await asyncio.sleep(1.3)
+        # Watchdog: stop sending, robot must be stopped within 0.3 s (+ one loop tick).
+        await asyncio.sleep(0.5)
         v = latest["/odom"]["twist"]["twist"]["linear"]["x"]
-        results.append(check("watchdog stops the robot within ~1 s of the last command", abs(v) < 1e-6, f"(v={v:.2f})"))
+        results.append(check("watchdog stops the robot within ~0.3 s of the last command", abs(v) < 1e-6, f"(v={v:.2f})"))
 
         await drive(0.0, 1.0, 1.0)
         await asyncio.sleep(0.3)

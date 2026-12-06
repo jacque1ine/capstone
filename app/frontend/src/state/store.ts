@@ -1,6 +1,9 @@
 import type { RobotLink } from '../robot/RobotLink'
+import type { ThermalFeed } from '../robot/ThermalFeed'
+import { HeatTrail, heatSample } from '../robot/heatTrail'
+import { holdThermal, thermalFeed } from './thermal'
 import { createLink, rememberSource, sourceInfo, startingSource, type SourceId } from '../robot/sources'
-import type { FloorId, HomePoint } from '../robot/types'
+import type { FloorId, FloorMapData, HomePoint } from '../robot/types'
 import { SPEED, STALE_AFTER_MS } from '../robot/types'
 import { log, setLogScanId } from '../lib/log'
 import { navigateTo, type RouteName } from './navigation'
@@ -26,6 +29,8 @@ export type ScoutState = {
   /** The map follows the robot's floor until the crew looks at another one. */
   following: boolean
   speed: 'slow' | 'fast'
+  /** Changes whenever the heat trail does, so the map redraws. */
+  heatVersion: number
 }
 
 /**
@@ -51,8 +56,15 @@ export class ScoutStore {
   private state: ScoutState
   private listeners = new Set<() => void>()
   private unlink: (() => void) | null = null
+  /** Heat the robot's camera saw during this scan. Memory only, never stored. */
+  private trail = new HeatTrail()
+  private stopTrail: (() => void) | null = null
 
-  constructor(link?: RobotLink, source: SourceId = startingSource()) {
+  constructor(
+    link?: RobotLink,
+    source: SourceId = startingSource(),
+    private readonly thermal: ThermalFeed = thermalFeed,
+  ) {
     this.link = link ?? createLink(source)
     const resumable = readResumable()
     this.state = {
@@ -64,6 +76,7 @@ export class ScoutStore {
       selectedFloor: '1',
       following: true,
       speed: 'slow',
+      heatVersion: 0,
     }
   }
 
@@ -96,6 +109,7 @@ export class ScoutStore {
     if (source === this.state.source) return
     log('source', { source })
     rememberSource(source)
+    this.endTrail()
     this.unlink?.()
     this.link.disconnect()
     this.link = createLink(source)
@@ -138,6 +152,7 @@ export class ScoutStore {
     setLogScanId(id)
     log('scan.started', { scanId: id })
     this.set({ scan, resumable: null, home: null })
+    this.beginTrail()
     navigateTo('map')
   }
 
@@ -147,11 +162,13 @@ export class ScoutStore {
     setLogScanId(scan.id)
     log('scan.resumed', { scanId: scan.id, startedAt: scan.startedAt })
     this.set({ scan, resumable: null })
+    this.beginTrail()
     navigateTo('map')
   }
 
   endScan(): void {
     log('scan.ended', { scanId: this.state.scan?.id })
+    this.endTrail()
     this.link.endScan()
     localStorage.removeItem(RESUME_KEY)
     setLogScanId(null)
@@ -215,6 +232,17 @@ export class ScoutStore {
     this.link.drive({ forward, turn, speedLimit: SPEED[this.state.speed] })
   }
 
+  /**
+   * The joystick was let go: one zero-speed drive command, so the robot stops
+   * now instead of when its watchdog trips. Nothing depends on it arriving:
+   * if it is lost, the watchdog still stops the robot. It is a drive command,
+   * not STOP, because STOP makes the robot ignore driving for a moment and
+   * grabbing the joystick again must work at once.
+   */
+  releaseDrive(): void {
+    this.drive(0, 0)
+  }
+
   stopRobot(): void {
     this.link.stop()
   }
@@ -236,6 +264,48 @@ export class ScoutStore {
     const home = this.state.home
     if (!home) return
     this.link.returnHome(home.x, home.y, home.floor)
+  }
+
+  // --- heat trail ---
+
+  /**
+   * One floor's map, with the heat trail added. Screens read the map here,
+   * not from the link: the trail is the app's, made by pairing the thermal
+   * feed with the robot's position.
+   */
+  mapFor(floor: FloorId): FloorMapData | null {
+    const map = this.link.getMap(floor)
+    const seen = this.trail.forFloor(floor)
+    if (!map || seen.length === 0) return map
+    return { ...map, heat: [...map.heat, ...seen] }
+  }
+
+  /** Record heat for this scan, if the camera rides on this robot. */
+  private beginTrail(): void {
+    this.endTrail()
+    if (!this.capabilities().thermalOnRobot) return
+    const release = holdThermal(this.thermal)
+    const unsubscribe = this.thermal.subscribe(() => this.onThermal())
+    this.stopTrail = () => {
+      unsubscribe()
+      release()
+    }
+  }
+
+  /** Stop recording and forget the trail: nothing is kept after a scan. */
+  private endTrail(): void {
+    this.stopTrail?.()
+    this.stopTrail = null
+    if (this.trail.isEmpty()) return
+    this.trail.clear()
+    this.set({ heatVersion: this.state.heatVersion + 1 })
+  }
+
+  private onThermal(): void {
+    const sample = heatSample(this.thermal.getState(), this.link.getState())
+    if (!sample || !this.trail.add(sample)) return
+    log('heat.sample', { ...sample })
+    this.set({ heatVersion: this.state.heatVersion + 1 })
   }
 
   // --- derived ---
