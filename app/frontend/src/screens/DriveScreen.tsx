@@ -12,7 +12,8 @@ import { navigateTo } from '../state/navigation'
 import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
 import { useRobot, useScout } from '../state/useScout'
-import { HOME_LABELS, SPEED_LIMITS } from '../config'
+import { SPEED } from '../robot/types'
+import { HOME_LABELS } from '../config'
 
 const cameraModes = ['Split', 'Camera', 'Thermal'] as const
 type CameraMode = (typeof cameraModes)[number]
@@ -106,7 +107,7 @@ export function DriveScreen() {
                   onClick={() => store.setSpeed(s)}
                 >
                   {s === 'slow' ? 'Slow' : 'Fast'}
-                  <span className="text-caption font-semibold">{SPEED_LIMITS[s].toFixed(2)} m/s</span>
+                  <span className="text-caption font-semibold">{SPEED[s].toFixed(2)} m/s</span>
                 </button>
               ))}
             </div>

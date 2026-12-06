@@ -131,3 +131,5 @@ export type DriveCommand = {
   /** m/s cap: Slow 0.20, Fast 1.00 (specs.md §6, raised 2026-11-30) */
   speedLimit: number
 }
+
+export { SPEED_LIMITS as SPEED, STALE_AFTER_MS, SIGNAL_LOSS_STOP_MS, DRIVE_HZ } from '../config/specs'
