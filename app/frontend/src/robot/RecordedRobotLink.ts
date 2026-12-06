@@ -5,7 +5,6 @@ import mapStart from '../../../../robot/mock/fixtures/detailed/map.sample.json'
 import mapRevealed from '../../../../robot/mock/fixtures/detailed/map.revealed.json'
 import { log } from '../lib/log'
 
-// Match the trajectory and reveal time in robot/mock/server.py.
 const REPLAY_SECONDS = 24
 const REVEAL_AT = 16
 const PUBLISH_MS = 200
