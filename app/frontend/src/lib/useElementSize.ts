@@ -2,13 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 export type Size = { width: number; height: number }
 
-/**
- * The size an element actually has, kept up to date.
- *
- * The map is drawn from this rather than from a fixed 1194 x 834, so the app
- * fits any iPad, a split-screen window and a desktop browser without a second
- * layout. Nothing else in the app needs to know the screen size.
- */
 export function useElementSize<T extends HTMLElement>(): [
   React.RefObject<T | null>,
   Size,

@@ -4,10 +4,6 @@ import { log } from '../lib/log'
 
 export type FloorCoverage = 'none' | 'partial' | 'mapped'
 
-/**
- * One floor in the rail: a critical control, so 116 pt (min-h-critical).
- * The caption is the non-colour signal: "Robot", "Partial", "Mapped", "None".
- */
 export function FloorButton({
   floor,
   coverage,
@@ -59,10 +55,6 @@ export function FloorButton({
   )
 }
 
-/**
- * The rail's heading. The rail itself is the shell's docked aside, not a
- * panel of its own, so there is no card here to draw.
- */
 export function RailLabel({ children }: { children: ReactNode }) {
   return (
     <div className="pb-0.5 text-center text-caption font-bold uppercase tracking-wider text-text-secondary">
@@ -71,10 +63,6 @@ export function RailLabel({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * The map follows the robot's floor on its own. Looking at another floor turns
- * Following off; tapping this turns it back on.
- */
 export function FollowChip({ following, onPress }: { following: boolean; onPress?: () => void }) {
   return (
     <button
@@ -94,7 +82,6 @@ export function FollowChip({ following, onPress }: { following: boolean; onPress
   )
 }
 
-/** A small action at the foot of the rail, sized to it. */
 export function RailButton({
   icon,
   label,

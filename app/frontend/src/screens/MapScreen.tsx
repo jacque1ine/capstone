@@ -10,14 +10,6 @@ import { store } from '../state/store'
 import { clockTime, elapsed, useNow, useRobot, useScout } from '../state/useScout'
 import type { FloorId } from '../robot/types'
 
-/**
- * Home base during a scan: the map on the stage, floors in the rail, actions
- * in the bottom bar. Nothing is positioned by hand — the shell lays it out.
- *
- * Signal lost is this screen, not a page of its own: the top bar's context
- * cell turns red, the map greys out and keeps counting its age, and the
- * actions go dashed. STOP, in its own cell, is untouched.
- */
 export function MapScreen() {
   const { scan, home, selectedFloor, following, sheet } = useScout()
   const robot = useRobot()
@@ -89,7 +81,6 @@ export function MapScreen() {
             state={lost ? 'frozen' : 'live'}
           />
         </div>
-        {/* Docked to the foot of the stage: part of the frame, not a card. */}
         <Legend showHeatSeen={map?.heat.some((h) => h.kind === 'seen') ?? false} />
       </AppShell>
 
@@ -98,10 +89,7 @@ export function MapScreen() {
   )
 }
 
-/**
- * Crews carry the robot between floors, so it is set down without knowing
- * where it is. One tap says which floor (decisions log, 2026-11-25).
- */
+/** The crew confirms the new floor after carrying the robot. */
 export function FloorConfirmSheet({ floors, open }: { floors: FloorId[]; open: boolean }) {
   return (
     <Sheet

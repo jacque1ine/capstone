@@ -4,20 +4,7 @@ import { Icon, type IconName } from './Icon'
 import { NavBar } from './NavBar'
 import { store } from '../state/store'
 
-/**
- * The frame every screen is laid out in.
- *
- * One top bar, one docked rail, one bottom bar, and the stage between them.
- * Nothing floats: there are three surfaces, divided by hairlines, and every
- * control belongs to one of them. A screen fills the slots; it cannot place
- * anything of its own at an arbitrary corner, which is what let the old
- * layout drift into a pile of loose panels that landed on each other.
- *
- * STOP is the first cell of the top bar, flush into the corner, drawn here
- * and nowhere else. It is the same 240 x 116 cell on every screen, it is the
- * only thing on screen that is not on a white surface, and no screen can move
- * it, cover it or forget it.
- */
+/** The shell owns the STOP cell so it stays in the same place on every operating screen. */
 export function AppShell({
   context,
   contextTone = 'surface',
@@ -45,7 +32,6 @@ export function AppShell({
 }) {
   return (
     <div className="flex size-full flex-col bg-map-background">
-      {/* --- Top bar --------------------------------------------------- */}
       <header className="flex h-top-bar shrink-0 items-stretch border-b border-divider bg-surface">
         <StopCell />
         <div
@@ -58,7 +44,6 @@ export function AppShell({
         <div className="flex shrink-0 items-stretch">{status}</div>
       </header>
 
-      {/* --- Rail + stage ----------------------------------------------- */}
       <div className="flex min-h-0 flex-1">
         {rail ? (
           <aside className="flex w-rail shrink-0 flex-col items-center gap-gap border-r border-divider bg-surface px-2 py-3">
@@ -68,10 +53,6 @@ export function AppShell({
         <main className="relative flex min-w-0 flex-1 flex-col bg-map-background">{children}</main>
       </div>
 
-      {/* --- Bottom bar ---------------------------------------------------
-          Left out entirely when there is nothing in it, rather than left as an
-          empty white strip: before a scan there is nowhere to go and nothing
-          to do with the robot. */}
       {nav || action || control ? (
         <footer className="flex h-bottom-bar shrink-0 items-center justify-between gap-4 border-t border-divider bg-surface px-4 py-2">
           <div className="flex min-w-0 flex-1 items-center gap-gap">{action}</div>
@@ -83,14 +64,6 @@ export function AppShell({
   )
 }
 
-/**
- * STOP. A cell of the top bar, in the corner, on every screen.
- *
- * Why the top-left corner: a corner is the fastest thing to hit without
- * looking, because the two screen edges stop the finger for you, and the top
- * band is the one place no hand rests while driving, so it cannot be knocked
- * by accident. See STOP_ZONE's note in src/config/layout.ts.
- */
 function StopCell() {
   const [inert, setInert] = useState(false)
 
@@ -123,7 +96,6 @@ function StopCell() {
   )
 }
 
-/** A title and a line under it, used in the top bar and on the Ready stage. */
 export function BarTitle({
   title,
   subtitle,
@@ -151,10 +123,6 @@ export function BarTitle({
   )
 }
 
-/**
- * A bar button: the full height of the bottom bar's content, so the bar reads
- * as one row of controls rather than buttons of assorted sizes sitting in it.
- */
 export function BarAction({
   icon,
   label,
