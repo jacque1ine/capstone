@@ -120,8 +120,8 @@ behaviour that must not regress, not about coverage.
 ## Integration status
 
 - TurtleBot 4 control and ROS thermal transport await hardware bring-up.
-- The FLIR Pi feed supplies the Drive images and temperature readout. During
-  a scan, a source with a mounted thermal camera can pair an observation
-  with its pose and draw a bearing on the map. Locating the heat source itself
-  requires a range measurement. [Integration notes](open-questions.md)
+- The FLIR Pi feed supplies Drive's images and temperature readout. The
+  prototype keeps its experimental heat trail off by default. When enabled,
+  the trail pairs a reading with the robot's pose and marks the camera's bearing.
+  Locating the heat source also requires a range measurement. [Integration notes](open-questions.md)
 - The component gallery is available at `#/gallery`.
