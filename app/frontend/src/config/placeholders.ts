@@ -42,6 +42,18 @@ export const CAMERA_IS_PLACEHOLDER = true
 export const THERMAL_FEED_URL: string =
   import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
 
+/**
+ * Where the radar page finds the Raspberry Pi the XM125 radar is plugged into:
+ * the same Pi as the thermal camera, with the radar server
+ * (experiments/xm125-radar/radard.py) mounted under /radar on its public HTTPS
+ * address. Override it for a build with VITE_RADAR_URL: on the same Wi-Fi as
+ * the Pi, http://flirpi.local:8001 works from the dev server with no internet.
+ * REPLACE once radar data comes through rosbridge like everything else: like
+ * the thermal feed, this is a second link to the robot.
+ */
+export const RADAR_FEED_URL: string =
+  import.meta.env.VITE_RADAR_URL ?? 'https://flirpi.tail300ccd.ts.net/radar'
+
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {
   pose: { x: 7.1, y: 5.2, theta: 0.1 },

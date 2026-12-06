@@ -52,6 +52,10 @@ The thermal camera uses a separate Raspberry Pi feed. Open **Thermal** from
 Ready. For a local test, set `VITE_THERMAL_URL` to the Pi's base URL before
 starting Vite. [Thermal integration notes](docs/open-questions.md)
 
+The radar uses the same Pi. Open **Radar** from Ready to see who is in front of
+the robot, how far away, and their breathing. For a local test, set
+`VITE_RADAR_URL` the same way. [Radar server and setup](experiments/xm125-radar/README.md)
+
 ### Run checks and collect logs
 
 From `app/frontend`, run `npm run typecheck`, `npm test`, and `npm run build`.

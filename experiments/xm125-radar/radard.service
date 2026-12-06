@@ -1,0 +1,15 @@
+[Unit]
+Description=XM125 radar server for the SCOUT app
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/xm125-radar
+# The radar is the CH340 USB serial adapter; by-id keeps working whichever
+# ttyUSB number it gets next to the robot's ESP.
+ExecStart=/home/pi/xm125-radar/.venv/bin/python radard.py --port /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
