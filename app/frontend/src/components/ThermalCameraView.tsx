@@ -1,4 +1,5 @@
 import { Icon } from './Icon'
+import { presence, type Presence } from '../robot/presence'
 import type { ThermalCamera, ThermalHotspotKind } from '../robot/ThermalFeed'
 
 const HOTSPOT_WORDS: Record<ThermalHotspotKind, string> = {
@@ -8,7 +9,7 @@ const HOTSPOT_WORDS: Record<ThermalHotspotKind, string> = {
 }
 
 /**
- * One thermal camera: its two pictures and what it is seeing.
+ * One thermal camera on the thermal page: its two pictures and what it is seeing.
  *
  * The pictures come from the feed as plain addresses; `tick` changes whenever
  * new readings arrive, which is what makes the browser fetch a fresh picture.
@@ -28,9 +29,6 @@ export function ThermalCameraView({
   tick: number
   frozen?: boolean
 }) {
-  const people = camera.people.length
-  const hottest = [...camera.hotspots].sort((a, b) => b.maxTemp - a.maxTemp).slice(0, 3)
-
   return (
     <section
       className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(16rem,20rem)] gap-gap rounded-panel border border-divider bg-surface p-4"
@@ -38,50 +36,68 @@ export function ThermalCameraView({
     >
       <Picture src={`${thermalUrl}?t=${tick}`} label="Thermal" frozen={frozen} />
       <Picture src={`${visibleUrl}?t=${tick}`} label="Normal camera" frozen={frozen} />
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <Presence
-          title={presenceWords(camera)}
-          people={people}
-          fromModel={camera.peopleFromModel}
-          warmBodies={camera.warmBodies}
-        />
-
-        <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-label">
-          <Reading label="Hottest" value={`${Math.round(camera.maxTemp)}°C`} />
-          <Reading label="Centre" value={`${Math.round(camera.centreTemp)}°C`} />
-          <Reading label="Room" value={`${Math.round(camera.roomTemp)}°C`} />
-        </dl>
-
-        {camera.calibrated ? null : (
-          <p className="m-0 flex items-start gap-2 text-caption font-semibold text-warn">
-            <Icon name="warning" size={20} />
-            Readings run high until the camera's first self-check
-          </p>
-        )}
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-semibold uppercase tracking-wider text-text-secondary">
-            Warm spots
-          </span>
-          {hottest.length === 0 ? (
-            <span className="text-caption font-semibold text-text-secondary">None in view</span>
-          ) : (
-            hottest.map((spot, i) => (
-              <span key={i} className="text-caption font-semibold">
-                {HOTSPOT_WORDS[spot.kind]}
-                {spot.isNew ? '' : ' (was already there)'} · {where(spot.centre)} ·{' '}
-                {Math.round(spot.maxTemp)}°C
-              </span>
-            ))
-          )}
-        </div>
-
-        <span className="mt-auto truncate text-caption font-semibold text-text-secondary">
-          Camera {camera.serial}
-        </span>
-      </div>
+      <ThermalDetails camera={camera} presence={presence(camera, null)} />
     </section>
+  )
+}
+
+/**
+ * What one camera is seeing, in words and figures: who is there, the
+ * temperatures, and the warmest spots. Shown beside the pictures on the
+ * thermal page, and beside the enlarged thermal picture on Drive.
+ *
+ * `presence` is worked out by the screen, which may add the radar to it.
+ * Left out, the block is not drawn: Drive already shows it in its top bar.
+ */
+export function ThermalDetails({
+  camera,
+  presence: who,
+  frozen = false,
+}: {
+  camera: ThermalCamera
+  presence?: Presence
+  frozen?: boolean
+}) {
+  const hottest = [...camera.hotspots].sort((a, b) => b.maxTemp - a.maxTemp).slice(0, 3)
+
+  return (
+    <div className={`flex min-w-0 flex-col gap-4 ${frozen ? 'opacity-50' : ''}`}>
+      {who ? <PresenceLine presence={who} /> : null}
+
+      <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-label">
+        <Reading label="Hottest" value={`${Math.round(camera.maxTemp)}°C`} />
+        <Reading label="Centre" value={`${Math.round(camera.centreTemp)}°C`} />
+        <Reading label="Room" value={`${Math.round(camera.roomTemp)}°C`} />
+      </dl>
+
+      {camera.calibrated ? null : (
+        <p className="m-0 flex items-start gap-2 text-caption font-semibold text-warn">
+          <Icon name="warning" size={20} />
+          Readings run high until the camera's first self-check
+        </p>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-caption font-semibold uppercase tracking-wider text-text-secondary">
+          Warm spots
+        </span>
+        {hottest.length === 0 ? (
+          <span className="text-caption font-semibold text-text-secondary">None in view</span>
+        ) : (
+          hottest.map((spot, i) => (
+            <span key={i} className="text-caption font-semibold">
+              {HOTSPOT_WORDS[spot.kind]}
+              {spot.isNew ? '' : ' (was already there)'} · {where(spot.centre)} ·{' '}
+              {Math.round(spot.maxTemp)}°C
+            </span>
+          ))
+        )}
+      </div>
+
+      <span className="mt-auto truncate text-caption font-semibold text-text-secondary">
+        Camera {camera.serial}
+      </span>
+    </div>
   )
 }
 
@@ -100,42 +116,26 @@ function Picture({ src, label, frozen }: { src: string; label: string; frozen: b
   )
 }
 
-/** Whether somebody is there, in words: the same words wherever it is shown. */
-export function presenceWords(camera: Pick<ThermalCamera, 'people' | 'warmBodies'>): string {
-  const people = camera.people.length
-  if (people > 0) return `${people} ${people === 1 ? 'person' : 'people'} seen`
-  return camera.warmBodies > 0 ? 'Warm body in view' : 'Nobody seen'
-}
-
-/** The one thing a crew wants first: is somebody there. Always in words. */
-function Presence({
-  title,
-  people,
-  fromModel,
-  warmBodies,
+/**
+ * Whether somebody is there: the one thing a crew wants first. Always in
+ * words, with a shape as well as a colour. It is a reading, not a button.
+ */
+export function PresenceLine({
+  presence: who,
+  compact = false,
 }: {
-  title: string
-  people: number
-  fromModel: boolean
-  warmBodies: number
+  presence: Presence
+  /** Smaller, to share the top bar with the temperature readout. */
+  compact?: boolean
 }) {
-  const detail =
-    people > 0
-      ? 'Found by the person detector'
-      : warmBodies > 0
-        ? 'Something warm moved into view'
-        : fromModel
-          ? 'Person detector is running'
-          : 'Person detector not installed'
-
   return (
-    <div className="flex items-center gap-3.5" role="status" aria-label={`${title}. ${detail}.`}>
-      <span className={people > 0 || warmBodies > 0 ? 'text-warn' : 'text-text-tertiary'}>
-        <Icon name={people > 0 || warmBodies > 0 ? 'warning' : 'thermal'} size={30} />
+    <div className="flex min-w-0 items-center gap-3" role="status" aria-label={`${who.title}. ${who.detail}.`}>
+      <span className={`shrink-0 ${who.someone ? 'text-warn' : 'text-text-tertiary'}`}>
+        <Icon name={who.someone ? 'warning' : 'thermal'} size={compact ? 26 : 30} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-bar-title font-bold leading-tight">{title}</span>
-        <span className="text-caption font-semibold text-text-secondary">{detail}</span>
+        <span className={`truncate font-bold leading-tight ${compact ? 'text-body' : 'text-bar-title'}`}>{who.title}</span>
+        <span className="truncate text-caption font-semibold text-text-secondary">{who.detail}</span>
       </span>
     </div>
   )

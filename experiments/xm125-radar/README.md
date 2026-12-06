@@ -2,15 +2,17 @@
 
 A test of what one SparkFun XM125 (Acconeer A121, 60 GHz pulsed radar) can sense:
 people, their distance, breathing, a rough pulse estimate, and fixed structures.
-The detection is an experiment. The app's Radar page (`#/radar`) reads it through
-`radard.py`; see `docs/open-questions.md` for what that page does and does not promise.
+The detection is an experiment. The app reads it through `radard.py`, with no
+radar screen: on Drive it adds a distance to the thermal camera's "who is in view"
+reading, or finds someone the camera cannot see, while the robot is still. See
+`docs/open-questions.md` for what it does and does not promise.
 
 ## What it does
 
 - `radar_map.py` — live top-down map. People are coloured bands, walls and objects are
   grey bands, with a card per person for distance, breathing and pulse.
 - `radard.py` — the same detection with no window, serving one JSON reading over HTTP.
-  This is what runs on the Raspberry Pi and what the SCOUT app's Radar page reads.
+  This is what runs on the Raspberry Pi and what the SCOUT app reads.
 - `vitals.py` — terminal-only version for one person, using Acconeer's breathing
   algorithm. Also holds the serial-port fix that `radar_map.py` imports.
 
@@ -45,7 +47,7 @@ The detection is an experiment. The app's Radar page (`#/radar`) reads it throug
 - It drops bytes above 115200 baud, which caps how much range data fits per frame.
 - A byte is still lost now and then; `radar_map.py` reconnects by itself.
 
-## On the Raspberry Pi (feeds the app's Radar page)
+## On the Raspberry Pi (feeds the app)
 
 The radar plugs into the same Pi as the thermal camera. Copy this folder to
 `~/xm125-radar` on the Pi, then:

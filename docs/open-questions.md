@@ -75,37 +75,40 @@ settled:
 > - **The address is public.** Anyone who has it can see the thermal and
 >   normal camera pictures; there is no login. Fine for a lab, not for the
 >   inside of someone's home (MFIPPA). Decide before any real use.
-> - **How it is reached.** From the Ready screen (THERMAL), and from the
->   camera view on Drive (the button that says whether anybody is seen). It is
->   not a third nav tab: on Drive the bottom bar has no room for one without
->   squeezing Home and the joystick.
+> - **How it is reached.** The thermal page is reached from the Ready screen
+>   (THERMAL), to check the cameras before a scan. During a scan Drive shows
+>   everything on it: the thermal and normal pictures side by side, either
+>   one filling the stage with a tap (and back with another), the details
+>   beside the enlarged thermal picture, and who is in view in the top bar.
 > - **Drive shows the live picture.** With a feed, the Drive camera view is
 >   the thermal picture and the readout is the hottest reading in it; without
 >   one they fall back to the disconnected instrument and the robot's figure.
 >   The heat layer on the map is still a placeholder.
+> - **The camera's battery is unknown.** Neither the bridge nor the Pi
+>   reports it, so the Thermal status pill shows a dash. The FLIR ONE Pro may
+>   report its battery over USB; check on the Pi before relying on it.
 
-**The radar page reaches the radar the same second route.** An XM125 radar
-(60 GHz) is plugged into the same Raspberry Pi as the thermal camera, and
-`#/radar` shows who is in front of the robot, how far away, and their
-breathing, by asking the Pi directly (`robot/PiRadarFeed.ts`, server in
-`experiments/xm125-radar/radard.py`). Everything said above about the thermal
-route applies: it goes over the internet by default, the address is public
-with no login, and it is not through rosbridge. On top of that:
+**The radar reaches the app by the same second route, and has no screen.**
+An XM125 radar (60 GHz) is plugged into the same Raspberry Pi as the thermal
+camera (`robot/PiRadarFeed.ts`, server in `experiments/xm125-radar/radard.py`).
+Everything said above about the thermal route applies: it goes over the
+internet by default, the address is public with no login, and it is not
+through rosbridge. The radar only supplements the camera's person detection
+(`robot/presence.ts`): on Drive, "who is in view" adds the nearest distance
+when the camera sees someone, and says "Someone in range" when only the radar
+does. On top of that:
 
+> - **Only while the robot is still.** The radar finds people by what moves,
+>   so while the robot drives, walls look like people. Its readings count only
+>   after the robot has held still for `RADAR_STILL.forS` (4 s, a placeholder
+>   in `src/config/placeholders.ts`). Until then, and whenever the radar is
+>   unreachable or simulated, the answer is the camera's alone.
 > - **Distance only.** The radar has one antenna, so it cannot tell left from
->   right. People are drawn as bands across its view, not as points, and
->   nothing from it can be placed on the floor map until the sensor sweeps
->   (a servo, or the robot turning) or a second one is added.
-> - **Breathing and pulse are not validated.** They are right on simulated
->   data. On the real sensor, distance and presence work, but neither reading
->   has been checked against a reference, and pulse rarely passes its own
->   quality check. The page never shows an untrusted figure as a number.
-> - **Vitals need stillness.** The person must hold still for 10 to 15 s and
->   the robot must not be moving or vibrating.
-> - **Breathing is personal information.** Decide with the privacy question
->   above before any real use.
-> - **How it is reached.** From the Ready screen (RADAR), and during a scan
->   from the thermal page. Like thermal, it is not a third nav tab.
+>   right, and nothing from it can be placed on the floor map until the sensor
+>   sweeps (a servo, or the robot turning) or a second one is added.
+> - **Breathing and pulse are not used.** The server still reports them, but
+>   they are not validated against a reference, and breathing is personal
+>   information. Decide with the privacy question above before any use.
 
 **The thermal picture uses the Pi's colour scale,** not `color.heatScale` from
 the tokens. It runs black, purple, magenta, orange, yellow, white, so check it

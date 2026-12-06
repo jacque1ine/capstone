@@ -1,5 +1,5 @@
 {
-  "_note": "Layout geometry, not design tokens. Read by scripts/build-tokens.mjs into the Tailwind theme (h-top-bar, w-rail, \u2026) and by src/config/layout.ts for the few places that need the numbers in TypeScript.",
+  "_note": "Layout geometry, not design tokens. Read by scripts/build-tokens.mjs into the Tailwind theme (h-top-bar, w-rail, …) and by src/config/layout.ts for the few places that need the numbers in TypeScript.",
   "shell": {
     "topBar": 116,
     "bottomBar": 132,
@@ -20,13 +20,7 @@
   },
   "mapInset": 32,
   "compactMapInset": 16,
-  "radarView": {
-    "padding": 28,
-    "labelGutter": 190,
-    "ringStepM": 1,
-    "bandWidth": 10,
-    "structureWidth": 6,
-    "badgeRadius": 18,
-    "sensorSize": 14
+  "detailsPanel": {
+    "width": 300
   }
 }

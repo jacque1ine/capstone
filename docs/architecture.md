@@ -129,7 +129,7 @@ The joystick is bottom-right, under the right thumb, since most people are
 right-handed; the Home buttons sit bottom-left, clear of it.
 
 **The URL says which screen is showing.** Hash routes (`#/ready`, `#/map`,
-`#/drive`, `#/gallery`, `#/thermal`, `#/radar`), because GitHub Pages would 404 on a refresh of
+`#/drive`, `#/gallery`, `#/thermal`), because GitHub Pages would 404 on a refresh of
 `/map`. The store changes screens by calling `navigateTo`, which the router
 registers on mount, so the store stays free of React. Deep-linking into
 `#/map` without a scan running lands on Ready rather than on an empty map.

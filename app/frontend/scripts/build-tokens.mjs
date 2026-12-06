@@ -62,6 +62,7 @@ for (const [key, value] of Object.entries(layout.shell)) {
 }
 lines.push(`  --spacing-corner-width: ${layout.cornerView.width}px;`)
 lines.push(`  --spacing-corner-height: ${layout.cornerView.height}px;`)
+lines.push(`  --spacing-details-panel: ${layout.detailsPanel.width}px;`)
 lines.push(`  --spacing-joystick: ${layout.joystick.size}px;`)
 lines.push(`  --spacing-joystick-pad: ${layout.joystick.width}px;`)
 lines.push(`  --spacing-nav-tab: ${layout.navTab.width}px;`)

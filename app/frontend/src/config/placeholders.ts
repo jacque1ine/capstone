@@ -43,7 +43,7 @@ export const THERMAL_FEED_URL: string =
   import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
 
 /**
- * Where the radar page finds the Raspberry Pi the XM125 radar is plugged into:
+ * Where the app finds the Raspberry Pi the XM125 radar is plugged into:
  * the same Pi as the thermal camera, with the radar server
  * (experiments/xm125-radar/radard.py) mounted under /radar on its public HTTPS
  * address. Override it for a build with VITE_RADAR_URL: on the same Wi-Fi as
@@ -53,6 +53,15 @@ export const THERMAL_FEED_URL: string =
  */
 export const RADAR_FEED_URL: string =
   import.meta.env.VITE_RADAR_URL ?? 'https://flirpi.tail300ccd.ts.net/radar'
+
+/**
+ * When the radar's people count. The radar finds people by what moves, so
+ * while the robot moves, walls look like people too. Its readings count only
+ * once the robot has held still this long, which covers the radar's own 3 s
+ * motion window plus a margin. "Still" allows this much drift in the pose
+ * (odometry noise). To be checked on the real robot.
+ */
+export const RADAR_STILL = { forS: 4, driftM: 0.02, driftRad: 0.035 } as const
 
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {
@@ -90,12 +99,12 @@ export const BRIDGE_BREADCRUMB_SPACING_M = 0.05
 export const BRIDGE_MAP_MARGIN_M = 1.5
 
 /**
- * REPLACE: the UGV01 bridge does not report the thermal camera's battery or the
- * hottest reading yet. These keep the status pills from showing nonsense, but
- * they are not real readings. The Drive screen still shows the Pi thermal
- * feed's own maximum when that feed is connected.
+ * REPLACE: the UGV01 bridge does not report the hottest reading yet. This keeps
+ * the readout from showing nonsense, but it is not a real reading. The Drive
+ * screen shows the Pi thermal feed's own maximum when that feed is connected.
+ * (The thermal camera's battery is not reported either; the bridge sends null
+ * for it, which the status pill shows as a dash, never a made-up figure.)
  */
-export const BRIDGE_THERMAL_BATTERY_PLACEHOLDER = 100
 export const BRIDGE_HOTTEST_TEMP_PLACEHOLDER = 20
 
 /**
