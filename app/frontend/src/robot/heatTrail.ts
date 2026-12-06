@@ -2,7 +2,22 @@ import { HEAT_TRAIL, THERMAL_HFOV_DEG } from '../config'
 import type { ThermalCamera, ThermalHotspot, ThermalState } from './ThermalFeed'
 import type { FloorId, HeatPoint, RobotState } from './types'
 
-/** Store the camera bearing at the robot’s position for the current scan. The camera provides no range. */
+/**
+ * The heat trail: where the robot was when its camera saw heat, and which way.
+ *
+ * The camera gives a picture with no distance, so this never claims where the
+ * heat *is*. Each mark is "seen from here, towards there", drawn as a wedge.
+ * Placing the heat itself needs a range (ultrasonic or LiDAR) and comes later.
+ *
+ * People are left out on purpose. A person can read 35-37 °C, so temperature
+ * alone cannot tell them from heat: anything the camera's detector calls a
+ * person is skipped, unless it reads hotter than a person can (a person beside
+ * a fire, or an object the detector got wrong), in which case it still counts.
+ * People get their own marker, not a heat colour.
+ *
+ * Nothing here is stored: the trail lives in memory for one scan and is
+ * cleared when the scan ends (MFIPPA, decisions log).
+ */
 
 export type HeatSample = {
   floor: FloorId
@@ -77,7 +92,11 @@ function looksLikePerson(hotspot: ThermalHotspot, camera: ThermalCamera): boolea
 export class HeatTrail {
   private marks = new Map<FloorId, HeatSample[]>()
 
-  /** Keep the hotter observation within the spacing threshold. Return true when the trail changes. */
+  /**
+   * Add a sample. Near an existing mark, the hotter of the two stays, so a
+   * robot standing still does not pile marks up. Returns true if the trail
+   * changed.
+   */
   add(sample: HeatSample): boolean {
     const list = this.marks.get(sample.floor) ?? []
     const near = list.findIndex((m) => Math.hypot(m.x - sample.x, m.y - sample.y) < HEAT_TRAIL.spacingM)

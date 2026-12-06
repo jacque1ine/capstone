@@ -211,7 +211,9 @@ export function FloorMap({
           strokeLinecap="round"
         />
 
-        {/* A camera observation gives a bearing from the robot, with unknown range. */}
+        {/* Heat seen from the robot's path: a wedge from where the robot was,
+            opening towards the heat. Not a blob: the camera has no distance,
+            so this must never read as "the fire is here". */}
         {showHeat &&
           seen.map((h, i) => (
             <path

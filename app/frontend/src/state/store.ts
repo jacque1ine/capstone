@@ -209,7 +209,13 @@ export class ScoutStore {
     this.link.drive({ forward, turn, speedLimit: SPEED[this.state.speed] })
   }
 
-  /** A zero-speed command releases the joystick. STOP also blocks subsequent drive commands briefly. */
+  /**
+   * The joystick was let go: one zero-speed drive command, so the robot stops
+   * now instead of when its watchdog trips. Nothing depends on it arriving:
+   * if it is lost, the watchdog still stops the robot. It is a drive command,
+   * not STOP, because STOP makes the robot ignore driving for a moment and
+   * grabbing the joystick again must work at once.
+   */
   releaseDrive(): void {
     this.drive(0, 0)
   }
@@ -237,7 +243,13 @@ export class ScoutStore {
     this.link.returnHome(home.x, home.y, home.floor)
   }
 
-  /** Combine the link’s map with thermal observations from this scan. */
+  // --- heat trail ---
+
+  /**
+   * One floor's map, with the heat trail added. Screens read the map here,
+   * not from the link: the trail is the app's, made by pairing the thermal
+   * feed with the robot's position.
+   */
   mapFor(floor: FloorId): FloorMapData | null {
     const map = this.link.getMap(floor)
     const seen = this.trail.forFloor(floor)

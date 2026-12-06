@@ -6,7 +6,11 @@ export interface RobotLink {
     canDrive: boolean
     label: string
     detail?: string
-    /** Pair thermal readings with this pose only when the camera rides on the same robot. */
+    /**
+     * The thermal camera rides on this robot, so its readings can be paired
+     * with the robot's position (the heat trail). False for a made-up or
+     * recorded robot: the real camera would paint heat on a house it is not in.
+     */
     thermalOnRobot?: boolean
   }
 
