@@ -19,12 +19,7 @@ export type HeatPoint = {
   y: number
   /** °C */
   temp: number
-  /**
-   * 'located' (the default): the heat is at x, y.
-   * 'seen': the robot was at x, y and saw this heat towards `bearing`. The
-   * camera has no distance, so the heat itself is somewhere along that line.
-   * Drawn as a wedge, never as a blob, so it cannot read as "the fire is here".
-   */
+  /** 'located' (default): the heat is at x, y. 'seen': seen from x, y towards `bearing`. */
   kind?: 'located' | 'seen'
   /** For 'seen': which way the heat was, radians in the map frame. */
   bearing?: number

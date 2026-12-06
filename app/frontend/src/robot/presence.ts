@@ -3,20 +3,6 @@ import type { RadarPerson, RadarState } from './RadarFeed'
 import type { ThermalCamera } from './ThermalFeed'
 import type { Pose } from './types'
 
-/**
- * Is somebody there? One answer from two sensors.
- *
- * The thermal camera is the main one: it sees people and warm bodies, but only
- * in its picture, and smoke or a sofa can hide someone. The radar supplements
- * it: it sees through both and gives a distance, but not a direction, and it
- * finds people by what moves, so it is only trusted while the robot holds
- * still (see Stillness). The radar has no screen of its own; this is the only
- * place its readings reach the crew.
- *
- * Breathing and pulse from the radar are deliberately not used: they are not
- * validated, and they are personal information (docs/open-questions.md).
- */
-
 export type Presence = {
   /** Somebody, or something that could be somebody, is there. */
   someone: boolean
@@ -44,8 +30,7 @@ export function presence(camera: CameraView | null, radar: readonly RadarPerson[
       detail: nearest ? `Radar: ${nearest}` : 'Person detector',
     }
   }
-  // The camera sees nobody, but the radar does: behind smoke, a wall or
-  // furniture, or outside the picture.
+  // Radar only: hidden from the camera by smoke or furniture, or out of view.
   if (nearest) {
     return { someone: true, title: 'Someone in range', detail: `Radar only · ${away}` }
   }
@@ -68,22 +53,14 @@ export function presence(camera: CameraView | null, radar: readonly RadarPerson[
   }
 }
 
-/**
- * The radar's people, or null when they cannot be trusted: the feed is down,
- * the sensor is not answering, the readings are made up, or the robot has not
- * held still long enough for walls to stop looking like people.
- */
+/** The radar's people, or null if the feed is down, simulated, or the robot is moving. */
 export function usableRadarPeople(radar: RadarState, robotStill: boolean): RadarPerson[] | null {
   if (!robotStill) return null
   if (radar.status !== 'live' || radar.sensor !== 'ready' || radar.simulated) return null
   return radar.people
 }
 
-/**
- * Whether the robot has held still for RADAR_STILL.forS. Fed the latest pose
- * on every update; a pose that drifts further than odometry noise from where
- * it settled starts the wait again.
- */
+/** True once the pose has stayed within RADAR_STILL's drift for RADAR_STILL.forS. */
 export class Stillness {
   private anchor: Pose | null = null
   private since = 0

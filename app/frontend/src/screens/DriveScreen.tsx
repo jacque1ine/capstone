@@ -23,11 +23,6 @@ type Enlarged = 'thermal' | 'visible' | null
  * Manual control. Same frame as the Map screen, with the camera on the stage
  * and the map in the corner; tapping the corner swaps them.
  *
- * The thermal and normal pictures sit side by side. Tapping one fills the
- * stage with it, and tapping it again goes back to both; the enlarged thermal
- * picture has its details beside it. Who is in view is in the top bar, next to
- * the hottest reading, so it never takes a tap to see.
- *
  * The joystick is bottom-right, under the right thumb, because most people
  * are right-handed. STOP is not down here at all: it is the top bar's first
  * cell, away from both thumbs, so it cannot be hit while driving.
@@ -57,7 +52,6 @@ export function DriveScreen() {
   const hottest = camera?.maxTemp ?? robot?.hottestTemp ?? 20
   const cameraFrozen = lost || thermal.status === 'lost'
   const floors = store.link.getFloors()
-  // The radar adds to the camera's answer; it has no view of its own.
   const radarPeople = useRadarPeople(robot?.pose ?? null, now)
   const who = presence(camera, radarPeople)
 
@@ -202,10 +196,7 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
  *
  * With a thermal feed, this is the live thermal picture with the normal
  * camera's picture beside it, each labelled, so the crew can tell what a warm
- * shape actually is. Each picture is its own button: tapping one fills the
- * stage with it, and tapping it again brings both back. The enlarged thermal
- * picture has `details` beside it. In the corner there is only room for the
- * thermal picture, and it is not a button of its own.
+ * shape actually is. Tap a picture to enlarge it, tap again for both.
  *
  * Without a feed it is drawn as an obviously disconnected instrument rather
  * than as a plausible-looking picture, which on a screen whose job is telling
@@ -269,8 +260,7 @@ function CameraView({
               alt=""
               className={`absolute inset-0 size-full object-contain ${frozen ? 'opacity-50 grayscale' : ''}`}
             />
-            {/* Bottom-left: the corner map covers the top-right of the
-                normal camera's picture. */}
+            {/* Bottom-left: the corner map covers the top-right. */}
             <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold text-text">
               {view.label}
               <span className="font-semibold text-text-secondary">

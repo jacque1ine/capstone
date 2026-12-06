@@ -21,11 +21,7 @@ export function useRadar(): RadarState {
   return useSyncExternalStore(radarFeed.subscribe, radarFeed.getState, radarFeed.getState)
 }
 
-/**
- * The people the radar sees, or null when its readings cannot be used now.
- * `pose` is the robot's latest pose and `now` the screen's clock, which keeps
- * this re-checking while the robot sits still and nothing else changes.
- */
+/** The radar's people, or null when they cannot be used now. `now` keeps it re-checking. */
 export function useRadarPeople(pose: Pose | null, now: number): RadarPerson[] | null {
   const radar = useRadar()
   const stillness = useRef(new Stillness())

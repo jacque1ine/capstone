@@ -266,12 +266,21 @@ describe('heat trail', () => {
   function setup(link: FakeRobotLink, signal: 'strong' | 'lost' = 'strong') {
     localStorage.clear()
     const feed = new HandFeed()
-    const store = new ScoutStore(link, 'simulated', feed)
+    const store = new ScoutStore(link, 'simulated', feed, true)
     const now = Date.now()
     const robot = link.getState()!
     vi.spyOn(link, 'getState').mockReturnValue({ ...robot, signal, lastUpdate: now, floor: '1' })
     return { feed, store, now }
   }
+
+  test('hidden for now: by default a scan records no trail', () => {
+    localStorage.clear()
+    const feed = new HandFeed()
+    const store = new ScoutStore(new CameraRobot(), 'simulated', feed)
+    store.startScan()
+    expect(feed.connected).toBe(0)
+    store.endScan()
+  })
 
   test('a scan records heat the robot saw, and ending it forgets all of it', () => {
     const { feed, store, now } = setup(new CameraRobot())

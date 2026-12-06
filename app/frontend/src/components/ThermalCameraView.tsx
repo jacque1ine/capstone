@@ -9,7 +9,7 @@ const HOTSPOT_WORDS: Record<ThermalHotspotKind, string> = {
 }
 
 /**
- * One thermal camera on the thermal page: its two pictures and what it is seeing.
+ * One thermal camera on the thermal page: its two pictures and its details.
  *
  * The pictures come from the feed as plain addresses; `tick` changes whenever
  * new readings arrive, which is what makes the browser fetch a fresh picture.
@@ -41,14 +41,7 @@ export function ThermalCameraView({
   )
 }
 
-/**
- * What one camera is seeing, in words and figures: who is there, the
- * temperatures, and the warmest spots. Shown beside the pictures on the
- * thermal page, and beside the enlarged thermal picture on Drive.
- *
- * `presence` is worked out by the screen, which may add the radar to it.
- * Left out, the block is not drawn: Drive already shows it in its top bar.
- */
+/** Temperatures and warm spots for one camera. Leave out `presence` where it is shown elsewhere. */
 export function ThermalDetails({
   camera,
   presence: who,
@@ -116,10 +109,7 @@ function Picture({ src, label, frozen }: { src: string; label: string; frozen: b
   )
 }
 
-/**
- * Whether somebody is there: the one thing a crew wants first. Always in
- * words, with a shape as well as a colour. It is a reading, not a button.
- */
+/** Whether somebody is there, in words and an icon. A reading, not a button. */
 export function PresenceLine({
   presence: who,
   compact = false,

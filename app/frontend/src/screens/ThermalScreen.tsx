@@ -9,10 +9,8 @@ import { elapsed, useNow, useRobot, useScout } from '../state/useScout'
 /**
  * The thermal cameras, live from the Raspberry Pi they are plugged into.
  *
- * Reached from the Ready screen, so the cameras can be checked before a scan
- * starts. During a scan the same details are on Drive, beside the enlarged
- * thermal picture, so nothing links here. It is the same frame as every other
- * screen: STOP in its corner, the status cluster, the nav bar.
+ * Reached from Ready, to check the cameras before a scan. During a scan, Drive
+ * shows the same details.
  *
  * When the feed drops, the last pictures stay, greyed out, with their age
  * (hard rule: old data always says how old it is).

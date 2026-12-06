@@ -242,8 +242,7 @@ export class BridgeRobotLink implements RobotLink {
       pose,
       floor: this.floor,
       robotBattery: this.state?.robotBattery ?? 0,
-      // The camera's battery is not reported by the bridge or the Pi yet:
-      // unknown, shown as a dash, never a made-up figure.
+      // Not reported yet; shown as a dash.
       thermalBattery: null,
       signal: 'strong',
       mapping: true,
