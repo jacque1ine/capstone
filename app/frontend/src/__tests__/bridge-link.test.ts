@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { BridgeRobotLink, type SocketLike } from '../robot/BridgeRobotLink'
-import { createRobotLink } from '../robot/createRobotLink'
 import { FakeRobotLink } from '../robot/FakeRobotLink'
 import { createLink, startingSource, ugv01Url } from '../robot/sources'
 import { BRIDGE_TURN_RATE, STALE_AFTER_MS } from '../config'
@@ -117,17 +116,14 @@ describe('BridgeRobotLink', () => {
   })
 })
 
-describe('createRobotLink', () => {
-  it('uses the fake robot unless a robot address is given', () => {
-    expect(createRobotLink('')).toBeInstanceOf(FakeRobotLink)
-    expect(createRobotLink('?robot=ws://192.168.2.20:9090/ws')).toBeInstanceOf(BridgeRobotLink)
-  })
-})
-
 describe('UGV01 source', () => {
   afterEach(() => {
     window.history.replaceState(null, '', '/')
     window.localStorage.clear()
+  })
+
+  it('starts with the simulated robot when no source is configured', () => {
+    expect(createLink(startingSource())).toBeInstanceOf(FakeRobotLink)
   })
 
   it('drives the UGV01 through the bridge', () => {
