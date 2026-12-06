@@ -4,7 +4,7 @@ import { HeatTrail, heatSample } from '../robot/heatTrail'
 import { holdThermal, thermalFeed } from './thermal'
 import { createLink, rememberSource, sourceInfo, startingSource, type SourceId } from '../robot/sources'
 import type { FloorId, FloorMapData, HomePoint } from '../robot/types'
-import { SPEED, STALE_AFTER_MS } from '../robot/types'
+import { SPEED_LIMITS, STALE_AFTER_MS } from '../config'
 import { log, setLogScanId } from '../lib/log'
 import { navigateTo, type RouteName } from './navigation'
 
@@ -229,7 +229,7 @@ export class ScoutStore {
   }
 
   drive(forward: number, turn: number): void {
-    this.link.drive({ forward, turn, speedLimit: SPEED[this.state.speed] })
+    this.link.drive({ forward, turn, speedLimit: SPEED_LIMITS[this.state.speed] })
   }
 
   /**
