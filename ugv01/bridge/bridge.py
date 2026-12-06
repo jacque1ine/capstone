@@ -1,6 +1,37 @@
-"""Connect the iPad's rosbridge-style WebSocket to a UGV01 over Wi-Fi or serial.
+"""
+SCOUT UGV01 bridge: lets the iPad app drive the Waveshare UGV01.
 
-Use --fake for a simulated chassis. See ugv01/README.md for topics and setup.
+    iPad app  <-- WebSocket (rosbridge-style JSON) -->  this bridge  <-- JSON -->  UGV01 ESP32
+
+The app subscribes to telemetry and publishes commands using rosbridge-style JSON.
+The fixture server uses the same publish and subscribe envelopes.
+
+Topics this bridge publishes (subscribe to them):
+    /pose            geometry_msgs/msg/PoseWithCovarianceStamped   10 Hz
+    /odom            nav_msgs/msg/Odometry                         10 Hz
+    /battery_state   sensor_msgs/msg/BatteryState                  1 Hz
+
+Topics this bridge listens to (publish to them):
+    /cmd_vel         geometry_msgs/msg/Twist   linear.x m/s, angular.z rad/s
+    /scout/stop      std_msgs/msg/Empty        stops the robot immediately
+
+Safety:
+    - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (0.3 s), the robot is stopped.
+      The app sends nothing when the joystick is released; this is what stops the robot.
+    - Speeds are capped at MAX_SPEED (1.0 m/s, the UGV01's listed top speed).
+    - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
+      drive message already in flight can't restart the robot straight after STOP.
+    - Every client disconnecting, and the bridge exiting, both stop the robot.
+
+Run (from the repo root):
+    python3 -m venv ugv01/.venv
+    ugv01/.venv/bin/pip install -r ugv01/requirements.txt
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py                 # robot over Wi-Fi (UGV01_IP or 192.168.4.1)
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py --fake          # no robot: simulated UGV01
+    ugv01/.venv/bin/python ugv01/bridge/bridge.py --serial /dev/ttyAMA0   # on the Pi (needs pyserial)
+
+Clients connect to ws://<this-computer>:9090/ws  (or ws://<this-computer>:9090/).
+Add --host 0.0.0.0 so an iPad on the same Wi-Fi can reach it.
 """
 
 import argparse
@@ -15,8 +46,13 @@ import urllib.request
 
 from aiohttp import WSMsgType, web
 
+# ---- settings (check these on the real robot) ------------------------------
 LOOP_HZ = 10          # how often the bridge reads the robot and sends a speed
-# Three missed drive ticks stop the tracks even if the joystick's release command is lost.
+# Stop if no /cmd_vel for this long. The app sends nothing on release, so this
+# is also how long the robot coasts after the joystick is let go. 0.3 s is three
+# missed commands at 10 Hz: well inside the team's 1 s rule, and short enough
+# that release feels like a stop. A Wi-Fi gap longer than this while the
+# joystick is held makes the robot pause, which is the safe way to fail.
 WATCHDOG_S = 0.3
 STOP_HOLD_S = 0.5     # ignore drive commands for this long after STOP
 MAX_SPEED = 1.0       # m/s cap per track. Raised from the 0.31 spec limit for the UGV01 (2026-11-30)
@@ -35,6 +71,7 @@ BATTERY_FULL_V = 12.6
 log = logging.getLogger("ugv01-bridge")
 
 
+# ---- talking to the robot ----------------------------------------------------
 class HttpRobot:
     """UGV01 over Wi-Fi: http://<ip>/js?json=<command>."""
 
@@ -108,6 +145,7 @@ class FakeRobot:
         self.volts = max(BATTERY_EMPTY_V, self.volts - 0.0002 * dt)
 
 
+# ---- the bridge -------------------------------------------------------------
 def quaternion(theta):
     return {"x": 0.0, "y": 0.0, "z": math.sin(theta / 2), "w": math.cos(theta / 2)}
 
@@ -132,6 +170,7 @@ class Bridge:
         self.volts = None
         self.robot_ok = False
 
+    # -- commands from the app --
     def on_cmd_vel(self, msg):
         if time.time() < self.stopped_until:
             return
@@ -165,6 +204,7 @@ class Bridge:
             log.warning("could not send speed: %s", e)
             return False
 
+    # -- reading the robot --
     def update_pose(self, fb):
         now = time.time()
         dt = 0.0 if self.last_t is None else now - self.last_t
@@ -191,6 +231,7 @@ class Bridge:
                      math.degrees(math.atan2(math.sin(imu_heading), math.cos(imu_heading))),
                      HEADING_SOURCE)
 
+    # -- messages to the app --
     def pose_msg(self, t):
         cov = [0.0] * 36
         cov[0] = cov[7] = 0.05     # rough: dead reckoning only, no corrections
@@ -229,6 +270,7 @@ class Bridge:
         return {"/pose": self.pose_msg, "/odom": self.odom_msg,
                 "/battery_state": self.battery_msg}[topic](t)
 
+    # -- main loop: read robot, send speed, publish --
     async def run(self):
         tick = 0
         period = 1.0 / LOOP_HZ
