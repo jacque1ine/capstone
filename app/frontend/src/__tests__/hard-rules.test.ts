@@ -36,11 +36,12 @@ describe('a scan keeps nothing', () => {
     store.startScan()
     store.saveHome('Back door')
 
-    const stored = Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? '')
-    const everything = stored.join(' ')
-    expect(everything).not.toContain('Back door')
-    expect(everything).not.toContain('walls')
-    expect(everything).not.toContain('breadcrumbs')
+    expect(Object.keys(localStorage)).toEqual(['scout.scan'])
+    expect(JSON.parse(localStorage.getItem('scout.scan')!)).toEqual({
+      id: store.getState().scan?.id,
+      startedAt: store.getState().scan?.startedAt,
+      floors: ['1'],
+    })
   })
 
   test('a scan that was never ended comes back as resumable', () => {
@@ -271,12 +272,9 @@ describe('heat trail', () => {
 
     feed.push(hotReading(now))
     expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen' && h.temp === 90)).toBe(true)
-    expect(Object.keys(localStorage)).toEqual(['scout.scan'])
-    expect(JSON.parse(localStorage.getItem('scout.scan')!)).toEqual({
-      id: store.getState().scan?.id,
-      startedAt: store.getState().scan?.startedAt,
-      floors: ['1'],
-    })
+    // MFIPPA: no heat in storage, ever.
+    // (Not a search for "90": the saved scan's start time can contain it.)
+    expect(Object.values(localStorage).join(' ')).not.toMatch(/heat|"temp"|bearing/i)
 
     store.endScan()
     expect(feed.connected).toBe(0)
