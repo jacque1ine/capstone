@@ -26,9 +26,9 @@ messages into domain types and have no dependency on React.
 
 ## The layers
 
-### `config/` — every number
+### `config/` — shared engineering and layout values
 
-No value is written inline anywhere else. Three files, three kinds of number:
+The app groups these values by source and purpose.
 
 - `specs.ts` — values from `docs/specs.md` and the Decisions log, each with
   the clause it comes from. Every one is a preliminary target, so when testing
@@ -74,9 +74,9 @@ Most controls take props. The joystick owns the 10 Hz timer so telemetry
 re-renders cannot interrupt a held drive command. The shell connects STOP to
 the store. Sheets use Radix Dialog for focus handling and announcements.
 
-### `screens/` — composition only
+### `screens/` — screen composition
 
-A screen wires components to the store and decides nothing else. The pieces
+Screens wire controls to the store and manage local view state. The pieces
 that are identical on every screen (status cluster, legend) live in
 `screens/parts.tsx`, so "the same place on every screen" is one definition
 rather than three copies.
