@@ -1,39 +1,6 @@
-"""
-SCOUT UGV01 bridge: lets the iPad app drive the Waveshare UGV01.
+"""Connect the iPad's rosbridge-style WebSocket to a UGV01 over Wi-Fi or serial.
 
-    iPad app  <-- WebSocket (rosbridge-style JSON) -->  this bridge  <-- JSON -->  UGV01 ESP32
-
-The app talks to this bridge the same way it would talk to the TurtleBot's
-rosbridge: it subscribes to topics and publishes commands, with the same topic
-names and ROS message shapes. So a ROS link built for the TurtleBot can drive
-the UGV01 too, and Annie's mock server and this bridge speak the same format.
-
-Topics this bridge publishes (subscribe to them):
-    /pose            geometry_msgs/msg/PoseWithCovarianceStamped   10 Hz
-    /odom            nav_msgs/msg/Odometry                         10 Hz
-    /battery_state   sensor_msgs/msg/BatteryState                  1 Hz
-
-Topics this bridge listens to (publish to them):
-    /cmd_vel         geometry_msgs/msg/Twist   linear.x m/s, angular.z rad/s
-    /scout/stop      std_msgs/msg/Empty        stops the robot immediately
-
-Safety:
-    - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (0.3 s), the robot is stopped.
-      The app sends nothing when the joystick is released; this is what stops the robot.
-    - Speeds are capped at MAX_SPEED (1.0 m/s, the UGV01's listed top speed).
-    - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
-      drive message already in flight can't restart the robot straight after STOP.
-    - Every client disconnecting, and the bridge exiting, both stop the robot.
-
-Run (from the repo root):
-    python3 -m venv ugv01/.venv
-    ugv01/.venv/bin/pip install -r ugv01/requirements.txt
-    ugv01/.venv/bin/python ugv01/bridge/bridge.py                 # robot over Wi-Fi (UGV01_IP or 192.168.4.1)
-    ugv01/.venv/bin/python ugv01/bridge/bridge.py --fake          # no robot: simulated UGV01
-    ugv01/.venv/bin/python ugv01/bridge/bridge.py --serial /dev/ttyAMA0   # on the Pi (needs pyserial)
-
-Clients connect to ws://<this-computer>:9090/ws  (or ws://<this-computer>:9090/).
-Add --host 0.0.0.0 so an iPad on the same Wi-Fi can reach it.
+Use --fake for a simulated chassis. See ugv01/README.md for topics and setup.
 """
 
 import argparse

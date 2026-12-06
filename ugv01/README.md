@@ -50,8 +50,8 @@ Put the robot on a block so the tracks are off the ground for first runs.
 iPad app  <-- WebSocket -->  bridge (laptop now, Pi later)  <-- JSON -->  UGV01
 ```
 
-It speaks the same rosbridge-style messages as Annie's mock server and the
-TurtleBot's rosbridge, so a ROS link in the app can drive either robot.
+The bridge uses the same WebSocket publish and subscribe envelopes as the
+fixture server. The app sends UGV01 commands through its bridge adapter.
 
 | Topic | Direction | Type |
 |---|---|---|
@@ -75,7 +75,7 @@ ugv01/.venv/bin/python ugv01/bridge/bridge.py --fake --host 0.0.0.0  # simulated
 ugv01/.venv/bin/python ugv01/bridge/bridge.py --host 0.0.0.0         # real robot over Wi-Fi
 ```
 
-Clients connect to `ws://<laptop-ip>:9090/ws`. Don't run Annie's mock server at
+Clients connect to `ws://<laptop-ip>:9090/ws`. Avoid running the fixture server at
 the same time: both use port 9090 (or pass `--port`).
 
 ### Drive the robot from the iPad app
@@ -85,8 +85,8 @@ the same time: both use port 9090 (or pass `--port`).
 3. On the Mac or iPad, open the app's Network URL with the bridge address added:
    `http://<mac-ip>:5173/?robot=ws://<mac-ip>:9090/ws`
 
-Without `?robot=...` the app uses its fake robot as before. This only works from
-the dev server: the GitHub Pages build is HTTPS, and browsers block it from
+The Ready screen also offers the UGV01 as a data source. Use the local
+dev server for a plain WebSocket connection: the GitHub Pages build is HTTPS, and browsers block it from
 opening a plain `ws://` connection.
 
 Track width (`TRACK_WIDTH` in `bridge.py`) is 0.15 m, measured centre to centre.
@@ -117,8 +117,7 @@ cells are inserted, they are in backwards: do not charge.
   no SLAM, so the Pi will build that grid from the ultrasonic sensor and
   odometry.
 - **Integration.** A `UgvRobotLink.ts` beside `FakeRobotLink` and
-  `RosRobotLink` in `app/frontend/src/robot/`, via a pull request reviewed by
-  Jackie.
+  `RosRobotLink` in `app/frontend/src/robot/`, via a pull request reviewed by the app side.
 
 ## Feedback the firmware reports (checked 2026-11-30)
 
