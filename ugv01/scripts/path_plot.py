@@ -1,30 +1,7 @@
-"""
-Drive the UGV01 from your laptop and watch its path drawn live (dead reckoning).
+"""Plot the UGV01's dead-reckoned path and save it to a timestamped CSV.
 
-How it works:
-  About 10 times a second it asks the robot for feedback ({"T":130}), which returns
-      {"T":1001, "L": left speed, "R": right speed, "y": yaw (degrees), "v": battery volts, ...}
-  It then moves an estimated position forward by  average speed x time step,
-  in the direction of the yaw, and draws the trail.
-
-Controls (click the plot window first so it has keyboard focus):
-  Arrow keys   hold to drive (up/down = forward/back, left/right = turn on the spot)
-  Space        stop
-  r            reset the path to (0, 0) facing right
-  q            quit (the robot is stopped on exit)
-
-Setup:
-  pip install matplotlib
-  Connect to the robot's "UGV" Wi-Fi (or pass the robot's IP on your network).
-  Run:  python3 ugv01/scripts/path_plot.py [robot-ip]
-
-The path is also saved to ugv01/logs/path_<time>.csv when you quit.
-
-Things to check on the first run (and note in ugv01/README.md):
-  - Do "L" and "R" in the feedback show the tracks' measured speeds while driving,
-    or stay at 0 / just echo the command? Drive forward and watch the printed values.
-  - Which way is positive yaw? Turn left and see whether "y" goes up or down.
-    If the drawn path turns the wrong way, set YAW_SIGN = -1 below.
+Run python3 ugv01/scripts/path_plot.py [robot-ip]. With the plot focused, hold
+the arrows to drive, space to stop, R to reset the path or Q to quit.
 """
 
 import csv
@@ -33,15 +10,16 @@ import math
 import os
 import sys
 import time
-import urllib.parse
-import urllib.request
 
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-# Robot address: command-line argument, else the UGV01_IP environment variable, else the robot's own hotspot.
-ROBOT_IP = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("UGV01_IP", "192.168.4.1")
+if __package__:
+    from .ugv_http import robot_address, send_command
+else:
+    from ugv_http import robot_address, send_command
 
+ROBOT_IP = robot_address(sys.argv[1:])
 DRIVE_SPEED = 0.15   # m/s per track when driving straight
 TURN_SPEED = 0.12    # m/s per track (opposite directions) when turning on the spot
 UPDATE_MS = 100      # 10 updates a second
@@ -49,9 +27,7 @@ YAW_SIGN = 1         # set to -1 if the drawn path turns the opposite way to the
 
 
 def send(cmd, timeout=1.0):
-    query = urllib.parse.quote(json.dumps(cmd))
-    with urllib.request.urlopen(f"http://{ROBOT_IP}/js?json={query}", timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="ignore").strip()
+    return send_command(ROBOT_IP, cmd, timeout=timeout)
 
 
 def get_feedback():
@@ -70,7 +46,6 @@ def stop():
         pass
 
 
-# ---- state ----------------------------------------------------------------
 held = set()        # arrow keys currently held
 xs, ys = [0.0], [0.0]
 log_rows = []       # (time, x, y, heading_deg, L, R, volts)
@@ -94,7 +69,6 @@ def drive_command():
     return 0.0, 0.0
 
 
-# ---- plot -----------------------------------------------------------------
 fig, ax = plt.subplots(figsize=(7, 7))
 ax.set_title("UGV01 path (dead reckoning)  |  arrows: drive, space: stop, r: reset, q: quit")
 ax.set_xlabel("x (m)")
@@ -111,14 +85,12 @@ ax.legend(loc="lower right")
 def update(_frame):
     now = time.time()
 
-    # 1. Drive (resent every tick while a key is held, like the app's 10 Hz rule).
     left, right = drive_command()
     try:
         send({"T": 1, "L": left, "R": right})
     except OSError:
         pass
 
-    # 2. Read feedback and integrate the pose.
     fb = get_feedback()
     if fb is not None:
         if state["yaw0"] is None:
@@ -140,7 +112,6 @@ def update(_frame):
         log_rows.append((round(now, 3), state["x"], state["y"], heading,
                          fb.get("L"), fb.get("R"), fb.get("v")))
 
-    # 3. Redraw.
     trail.set_data(xs, ys)
     if heading_arrow[0] is not None:
         heading_arrow[0].remove()
@@ -196,17 +167,18 @@ def save_log():
     print(f"Saved path to {os.path.normpath(path)}")
 
 
-# Matplotlib uses some keys as shortcuts (e.g. 'q' quits, 'r' resets the view); ours replace them.
-for key in ("keymap.quit", "keymap.home", "keymap.back", "keymap.forward"):
-    plt.rcParams[key] = []
+if __name__ == "__main__":
+    # Matplotlib uses some keys as shortcuts (e.g. 'q' quits, 'r' resets the view); ours replace them.
+    for key in ("keymap.quit", "keymap.home", "keymap.back", "keymap.forward"):
+        plt.rcParams[key] = []
 
-fig.canvas.mpl_connect("key_press_event", on_press)
-fig.canvas.mpl_connect("key_release_event", on_release)
-anim = FuncAnimation(fig, update, interval=UPDATE_MS, cache_frame_data=False)
+    fig.canvas.mpl_connect("key_press_event", on_press)
+    fig.canvas.mpl_connect("key_release_event", on_release)
+    anim = FuncAnimation(fig, update, interval=UPDATE_MS, cache_frame_data=False)
 
-print(f"Talking to robot at {ROBOT_IP}. Click the plot window, then use the arrow keys.")
-try:
-    plt.show()
-finally:
-    stop()
-    save_log()
+    print(f"Talking to robot at {ROBOT_IP}. Click the plot window, then use the arrow keys.")
+    try:
+        plt.show()
+    finally:
+        stop()
+        save_log()

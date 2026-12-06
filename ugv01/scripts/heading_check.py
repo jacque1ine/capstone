@@ -1,27 +1,30 @@
-"""
-Checks whether the robot's compass (IMU heading) changes when the robot turns.
+"""Read the change in IMU heading while turning the robot by hand."""
 
-Run:  python3 ugv01/scripts/heading_check.py
-Then turn the robot about a quarter turn by hand, on the floor. Press Ctrl+C to stop.
-"""
 import json
-import os
 import sys
 import time
-import urllib.parse
-import urllib.request
 
-ip = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("UGV01_IP", "192.168.4.1")
-query = urllib.parse.quote(json.dumps({"T": 130}))
-start = None
-print("Now turn the robot a quarter turn by hand. Ctrl+C to stop.\n")
-try:
-    while True:
-        fb = json.loads(urllib.request.urlopen(f"http://{ip}/js?json={query}", timeout=1).read())
-        if start is None:
-            start = fb["y"]
-        turned = (fb["y"] - start + 180) % 360 - 180
-        print(f"turned {turned:+6.1f} degrees since start")
-        time.sleep(0.3)
-except KeyboardInterrupt:
-    print("\nA quarter turn should read about +90 or -90.")
+if __package__:
+    from .ugv_http import robot_address, send_command
+else:
+    from ugv_http import robot_address, send_command
+
+
+def main():
+    host = robot_address(sys.argv[1:])
+    start = None
+    print("Now turn the robot a quarter turn by hand. Ctrl+C to stop.\n")
+    try:
+        while True:
+            feedback = json.loads(send_command(host, {"T": 130}, timeout=1))
+            if start is None:
+                start = feedback["y"]
+            turned = (feedback["y"] - start + 180) % 360 - 180
+            print(f"turned {turned:+6.1f} degrees since start")
+            time.sleep(0.3)
+    except KeyboardInterrupt:
+        print("\nA quarter turn should read about +90 or -90.")
+
+
+if __name__ == "__main__":
+    main()

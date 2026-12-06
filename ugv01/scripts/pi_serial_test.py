@@ -1,19 +1,8 @@
-"""
-SCOUT starter script: talk to the UGV01's ESP32 driver board from the Raspberry Pi.
+"""Read ESP32 feedback and run a one-second drive check over the Pi GPIO UART.
 
-What it does:
-  1. Opens the Pi's GPIO serial port to the ESP32.
-  2. Prints the robot's raw feedback messages (T=1001) so you can see which fields
-     your firmware reports (wheel speeds, IMU angles, battery voltage, ...).
-  3. Drives forward slowly for 1 second, stops, and prints feedback again.
-
-Before running:
-  - Enable the serial port:  sudo raspi-config -> Interface Options -> Serial Port
-      "login shell over serial?" -> No,  "serial port hardware enabled?" -> Yes,  then reboot.
-  - Install pyserial:        pip install pyserial   (or: sudo apt install python3-serial)
-  - PUT THE ROBOT ON A BLOCK SO THE TRACKS ARE OFF THE GROUND for the first run.
-
-Run:  python3 pi_serial_test.py
+Raise the tracks off the ground for the first run. In raspi-config, enable
+the serial hardware and disable the login shell over serial, then reboot.
+Install pyserial and run python3 ugv01/scripts/pi_serial_test.py.
 """
 
 import json
@@ -43,8 +32,8 @@ def send(ser, cmd):
 
 def read_feedback(ser, timeout=2.0):
     """Return the next T=1001 feedback message as a dict, or None on timeout."""
-    end = time.time() + timeout
-    while time.time() < end:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
         line = ser.readline()
         if not line:
             continue
@@ -73,17 +62,16 @@ def main():
 
         print(f"\n2) Driving forward at {FORWARD_SPEED} m/s for {DRIVE_SECONDS} s...")
         try:
-            start = time.time()
-            while time.time() - start < DRIVE_SECONDS:
+            start = time.monotonic()
+            while time.monotonic() - start < DRIVE_SECONDS:
                 send(ser, {"T": 1, "L": FORWARD_SPEED, "R": FORWARD_SPEED})
                 time.sleep(0.1)  # resend regularly; the firmware may stop if commands stop arriving
         finally:
-            stop(ser)  # always stop, even if something goes wrong
+            stop(ser)
 
         print("\n3) Feedback after stopping:")
         print(read_feedback(ser))
 
-        # Show a message on the robot's OLED screen as a visible confirmation.
         send(ser, {"T": 3, "lineNum": 0, "Text": "SCOUT online"})
         print("\nDone. The OLED should read 'SCOUT online'.")
 
