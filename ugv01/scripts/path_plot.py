@@ -57,7 +57,9 @@ class PathPlot:
         turn = ("left" in self.held) - ("right" in self.held)
         if forward:
             return DRIVE_SPEED * forward, DRIVE_SPEED * forward
-        return -TURN_SPEED * turn, TURN_SPEED * turn
+        if turn:
+            return -TURN_SPEED * turn, TURN_SPEED * turn
+        return 0.0, 0.0
 
     def set_tracks(self, left, right):
         try:
@@ -150,7 +152,7 @@ def main():
     plot.fig.canvas.mpl_connect("key_press_event", plot.on_press)
     plot.fig.canvas.mpl_connect("key_release_event", plot.on_release)
     # Matplotlib requires a live reference for the lifetime of the animation.
-    animation = FuncAnimation(plot.fig, plot.update, interval=UPDATE_MS, cache_frame_data=False)
+    _animation = FuncAnimation(plot.fig, plot.update, interval=UPDATE_MS, cache_frame_data=False)
     print(f"Talking to robot at {plot.host}. Click the plot window, then use the arrow keys.")
     try:
         plt.show()
