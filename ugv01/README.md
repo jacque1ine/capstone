@@ -62,10 +62,10 @@ TurtleBot's rosbridge, so a ROS link in the app can drive either robot.
 | `/scout/stop` | app to bridge | `std_msgs/msg/Empty` |
 
 Safety, enforced in the bridge (the UGV01 firmware is not known to do it):
-stops the robot if no `/cmd_vel` arrives for 0.3 s (so it stops about 0.3 s
-after the joystick is released), caps speed at 1.0 m/s,
+stops the robot if no `/cmd_vel` arrives for 0.3 s, caps speed at 1.0 m/s,
 treats STOP as its own command, and stops when the last app disconnects or the
-bridge exits.
+bridge exits. Joystick release sends one zero-speed command for an immediate
+stop. The watchdog covers a dropped release or a closed app.
 
 ```sh
 python3 -m venv ugv01/.venv
