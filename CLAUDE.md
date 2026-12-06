@@ -1,6 +1,8 @@
 # SCOUT iPad app
 
-A landscape iPad web app (PWA) that controls one TurtleBot4 robot for Waterloo firefighters. The robot maps a house one floor at a time; the app shows the live map, lets a firefighter drive the robot, save a Home point, send it Home, and STOP it at any moment. SYDE 461/462 capstone prototype.
+FireMap is the landscape iPad app for the SCOUT firefighting robot prototype
+(SYDE 461/462). It supports a simulated robot, a recorded replay, a read-only
+WebSocket feed and a Waveshare UGV01 bridge.
 
 ## Hard rules (never break these)
 
@@ -17,7 +19,8 @@ A landscape iPad web app (PWA) that controls one TurtleBot4 robot for Waterloo f
 ## Stack
 
 - React + TypeScript + Vite, built as a PWA (full screen, landscape only).
-- ROS 2 Jazzy on the robot, reached through `rosbridge_suite` with `roslibjs`.
+- The UGV01 bridge and the read-only feed use rosbridge-style JSON over WebSocket.
+- Raspberry Pi services supply thermal and radar readings over HTTP(S).
 - Confirm robot topic names and message types on the robot before using them. Never guess them.
 
 ## Context
@@ -35,7 +38,7 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 ## How to work
 
 - Build one feature at a time. Propose a plan before writing code.
-- Build the components first, then the screens, all against fake data until the robot link exists.
+- Build the components first, then the screens, all against fake data before testing with a live source.
 - After building or changing a screen, run the app, screenshot it at 1194 × 834 and compare it with the matching image in `docs/design/screens/`.
 - When a decision changes, say so; the team records it in the Decisions log.
 
@@ -43,16 +46,16 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 
 - `app/frontend` — the iPad app (this is where almost all app work happens).
 - `app/backend` — the test-run log collector. Not the robot.
-- `robot/` — the robot side: ROS 2, SLAM, rosbridge, FLIR. The app talks to it only
-  through rosbridge, with the topic names in
-  `app/frontend/src/robot/RosRobotLink.ts`.
+- `robot/` — TurtleBot 4 integration notes, the read-only WebSocket server and map fixtures.
+- `ugv01/` — the Waveshare bridge, diagnostics and simulated chassis.
+- `experiments/xm125-radar/` — radar tracking experiments and the Pi HTTP service.
 - `docs/` — the specs, decisions log and design brief.
 
 ## Running the app
 
 - From `app/frontend`: `npm install`, then `npm run dev -- --host`; open the Network URL on the iPad in Safari and Add to Home Screen.
 - `npm test` runs the hard-rule checks in `src/__tests__`. `npm run build` typechecks and builds.
-- The robot link does not exist yet: everything runs on `FakeRobotLink`. To start rosbridge once it does: `ros2 launch rosbridge_server rosbridge_websocket_launch.xml` on the robot, after confirming the topic names listed in `src/robot/RosRobotLink.ts`.
+- Choose the data source on Ready. See `ugv01/README.md` for the bridge and `robot/README.md` for the synthetic feed. The TurtleBot 4 topic list in `src/robot/RosRobotLink.ts` still needs hardware confirmation.
 - A **test** tab at the top of a dev build forces signal loss, low batteries and the floor sheet. `window.scoutDownloadLog()` exports the event log.
 
 ## Where to put things

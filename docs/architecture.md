@@ -1,8 +1,7 @@
 # Architecture
 
-How the app is put together, and why. This is `app/frontend`; the robot side
-is `robot/` and has its own README. Read this before adding a screen or a
-feature; it is shorter than finding the rules out the hard way.
+FireMap lives in `app/frontend`. The UGV01 bridge and the read-only fixture
+server have their own setup guides. [UGV01](../ugv01/README.md) and [synthetic feed](../robot/README.md)
 
 ## The one rule
 
@@ -16,15 +15,14 @@ feature; it is shorter than finding the rules out the hard way.
       │
   state/        the app's own state: scan, floor, Home, which screen
       │
-  robot/        the robot: one RobotLink interface, two implementations
+  robot/        robot links and sensor adapters
       │
   config/ lib/ styles/   numbers, small helpers, design tokens
 ```
 
-A component never reaches for the store. A screen never reaches past the store
-into a ROS message. `robot/` has no idea React exists. Keeping this straight is
-what lets the whole interface be built and judged on fake data, and what will
-let the robot link be swapped in without touching a screen.
+Screens compose controls and read app state. The shell, navigation bar and
+source picker also subscribe to the store. Robot adapters convert wire
+messages into domain types and have no dependency on React.
 
 ## The layers
 
@@ -48,44 +46,33 @@ so the design doc stays their single source of truth.
 
 ### `robot/` — the robot, behind one interface
 
-`RobotLink` is the only way the app talks to a robot. `FakeRobotLink` is a
-robot that exists in the browser: it drives, it maps, its batteries drain, and
-it can be made to drop its link. `RosRobotLink` is the real one, deliberately
-unimplemented until the topic names are confirmed on the robot.
+The source picker selects one `RobotLink` for each session. The simulated
+robot supports interactive controls. The recorded and live WebSocket sources
+provide read-only maps and poses. The UGV01 bridge accepts drive and STOP
+commands and reports its path and battery. The planned TurtleBot 4 adapter
+still needs confirmed topic names and message types.
 
-Units are metres, radians and seconds throughout. A ROS `OccupancyGrid` is
-turned into `FloorMapData` inside the link, so no component ever learns what
-ROS is.
+Grid dimensions, resolution and origin come from the ROS occupancy message.
+Robot positions use metres and headings use radians. The thermal and radar
+feeds poll their own Pi services.
 
-Safety lives here, not in the UI:
-
-- `stop()` is its own command, never a drive command with zeros.
-- Releasing the joystick sends **nothing**. The robot's own watchdog stops it
-  when commands stop arriving. A stop message cannot cover a dead tab, a
-  dropped link or a sleeping iPad; the watchdog does.
+- Joystick release sends one zero-speed `/cmd_vel`. The bridge watchdog stops
+  the tracks when commands stop arriving, including when an iPad loses its link.
+- STOP sends `/scout/stop`. The UGV01 bridge also briefly blocks drive commands
+  after it receives STOP.
 
 ### `state/` — one store
 
-A small store with `useSyncExternalStore`, not a framework. It holds what the
-app knows that the robot does not: which screen, the scan, the saved Home, the
-selected floor, whether the map is following the robot.
+`ScoutStore` owns the active scan, Home point, selected floor and follow mode.
+React reads its snapshots with `useSyncExternalStore`. The app persists the
+selected source and the scan metadata needed for recovery. Maps, heat
+observations and Home points live in memory during a scan.
 
-The scan record is the only thing written to storage, so a crash can offer
-RESUME SCAN. **No map and no Home point is ever persisted** (MFIPPA: interior
-maps of private homes are personal information), and ending a scan clears all
-three.
+### `components/` — controls and layout
 
-### `components/` — presentational, with one exception
-
-Components take props and render. They never read the store. The exception is
-`Joystick`, which owns its own 10 Hz timer because that rate is a safety
-property, not a render concern.
-
-Behaviour that is easy to get wrong and invisible when right — focus traps,
-Escape, focus return, screen-reader announcements — comes from Radix
-primitives. The look is entirely ours, from the tokens. We did not take a
-styled kit: every control here is a custom size (116 pt) with custom states,
-so a styled kit would be fought on every component rather than used.
+Most controls take props. The joystick owns the 10 Hz timer so telemetry
+re-renders cannot interrupt a held drive command. The shell connects STOP to
+the store. Sheets use Radix Dialog for focus handling and announcements.
 
 ### `screens/` — composition only
 
@@ -96,29 +83,10 @@ rather than three copies.
 
 ## Rules that are structural, not stylistic
 
-**There is exactly one STOP, and the app shell draws it.** `StopButton` is
-rendered by `App`, pinned in the **top-left corner**, above the sheet scrim.
-No screen renders STOP, so no screen can move it, forget it, or let a sheet
-cover it; a test fails if a screen tries. This is also why sheets run with
-Radix's `modal={false}`: a modal dialog makes everything underneath inert,
-which would break the one rule that cannot break.
-
-Why that corner, since it deviates from the mock-ups:
-
-- A corner is the fastest target to hit without looking, because the two
-  screen edges stop the finger for you (Fitts's law). The crew is watching
-  the robot, not the iPad.
-- Accidental touches cluster where the hands grip the tablet and the thumbs
-  rest — the bottom and the sides. The top band is the one place no hand
-  rests while driving, so STOP cannot be knocked by accident there.
-- Safety guidance for e-stops says the same thing in other words:
-  unobstructed, isolated from other controls, always in the same place.
-
-**`STOP_ZONE` is exclusive.** Nothing else is ever placed in it. Screens start
-their content after `--layout-stop-zone-width` / `-height`: the top band is a
-single `.top-bar` row that begins to the right of the zone, and the floor rail
-starts below it. If something new needs to go near the top-left, it does not
-go there.
+**STOP occupies the first cell in the top bar.** `AppShell` renders it above
+the sheet scrim. Sheets use Radix's `modal={false}` to keep STOP reachable in
+one tap. Keeping STOP in the same corner also keeps it clear of the joystick
+and the operator's resting thumbs.
 
 **Navigation is a pinned bottom bar.** Map and Drive, drawn by the shell like
 STOP, in the same place on every screen, so getting between them never depends
@@ -149,12 +117,11 @@ no persistence after a scan ends, STOP being its own command, the joystick
 sending one zero-speed command on release and nothing after. They are about
 behaviour that must not regress, not about coverage.
 
-## What is not built yet
+## Integration status
 
-- `RosRobotLink`: waiting on confirmed topic names (dev-plan Phase 3).
-- The thermal feed through ROS 2. The FLIR ONE Pro streams from a Raspberry
-  Pi, and `#/thermal` shows it over plain HTTP (`robot/PiThermalFeed.ts`,
-  behind the `ThermalFeed` interface). The Drive camera view and its
-  temperature readout read from it too. The heat layer on the map does not
-  yet and is still a placeholder. See `docs/open-questions.md`.
-- A component gallery page showing every component in every state.
+- TurtleBot 4 control and ROS thermal transport await hardware bring-up.
+- The FLIR Pi feed supplies the Drive images and temperature readout. During
+  a scan, a source with a mounted thermal camera can pair an observation
+  with its pose and draw a bearing on the map. Locating the heat source itself
+  requires a range measurement. [Integration notes](open-questions.md)
+- The component gallery is available at `#/gallery`.

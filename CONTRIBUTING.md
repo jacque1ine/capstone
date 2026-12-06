@@ -1,19 +1,17 @@
 # Working in this repo
 
-Two halves, one repo. The halves meet at the topic names and
-nowhere else.
+The iPad app consumes bridge telemetry and separate thermal and radar feeds.
 
 | Folder | What it is | Who |
 |---|---|---|
 | `app/frontend` | The iPad app: React + TypeScript + Vite PWA | app side |
 | `app/backend` | Log collector for test runs (not the robot) | app side |
 | `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | robot side |
+| `ugv01/` | Waveshare UGV01 bridge and diagnostics | robot side |
+| `experiments/xm125-radar/` | XM125 tracking and Pi HTTP service | robot side |
 | `docs/` | Design brief, specs, decisions log, dev plan | Both |
 
-`.github/CODEOWNERS` reflects this, so a pull request touching the other
-side's folder asks them for a review automatically — once the handles are
-filled in there (they are left blank on purpose: a guessed username would
-request a review from a stranger).
+Automatic review requests follow the active entries in [.github/CODEOWNERS](.github/CODEOWNERS).
 
 ## Day to day
 
