@@ -2,14 +2,14 @@
 
 The iPad app consumes bridge telemetry and separate thermal and radar feeds.
 
-| Folder | What it is | Who |
-|---|---|---|
-| `app/frontend` | The iPad app: React + TypeScript + Vite PWA | app side |
-| `app/backend` | Log collector for test runs (not the robot) | app side |
-| `robot/` | TurtleBot4: ROS 2 Jazzy, SLAM, rosbridge, FLIR | robot side |
-| `ugv01/` | Waveshare UGV01 bridge and diagnostics | robot side |
-| `experiments/xm125-radar/` | XM125 tracking and Pi HTTP service | robot side |
-| `docs/` | Design brief, specs, decisions log, dev plan | Both |
+| Folder | Contents |
+| --- | --- |
+| `app/frontend/` | FireMap iPad app |
+| `app/backend/` | Test-run log collector |
+| `robot/` | TurtleBot 4 integration notes, synthetic feed and fixtures |
+| `ugv01/` | Waveshare UGV01 bridge and diagnostics |
+| `experiments/xm125-radar/` | XM125 tracking experiment and Pi service |
+| `docs/` | Design brief, specs, decisions log and development plan |
 
 Automatic review requests follow the active entries in [.github/CODEOWNERS](.github/CODEOWNERS).
 
