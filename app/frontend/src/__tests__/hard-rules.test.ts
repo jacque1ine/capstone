@@ -281,7 +281,8 @@ describe('heat trail', () => {
     feed.push(hotReading(now))
     expect(store.mapFor('1')?.heat.some((h) => h.kind === 'seen' && h.temp === 90)).toBe(true)
     // MFIPPA: no heat in storage, ever.
-    expect(Object.values(localStorage).join(' ')).not.toContain('90')
+    // (Not a search for "90": the saved scan's start time can contain it.)
+    expect(Object.values(localStorage).join(' ')).not.toMatch(/heat|"temp"|bearing/i)
 
     store.endScan()
     expect(feed.connected).toBe(0)

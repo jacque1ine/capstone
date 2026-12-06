@@ -68,9 +68,6 @@ export function DevPanel() {
         <button type="button" onClick={() => navigateTo('thermal')}>
           Thermal page
         </button>
-        <button type="button" onClick={() => navigateTo('radar')}>
-          Radar page
-        </button>
       </div>
       <div className="opacity-70">
         {robot
