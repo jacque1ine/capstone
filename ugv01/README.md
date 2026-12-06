@@ -116,8 +116,8 @@ cells are inserted, they are in backwards: do not charge.
 - **Map.** The app's map screen reads a ROS-style occupancy grid. The UGV01 has
   no SLAM, so the Pi will build that grid from the ultrasonic sensor and
   odometry.
-- **Integration.** A `UgvRobotLink.ts` beside `FakeRobotLink` and
-  `RosRobotLink` in `app/frontend/src/robot/`, via a pull request reviewed by the app side.
+- **Integration.** The app receives poses and battery readings and sends
+  drive commands through [BridgeRobotLink](../app/frontend/src/robot/BridgeRobotLink.ts).
 
 ## Feedback the firmware reports (checked 2026-11-30)
 
