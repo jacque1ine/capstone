@@ -24,31 +24,7 @@ from acconeer.exptool import a121
 from acconeer.exptool.a121.algo.breathing import AppState, Processor, ProcessorConfig, RefAppConfig
 from acconeer.exptool.a121.algo.breathing._ref_app import get_sensor_config
 
-def _patch_serial_link_for_sparkfun() -> None:
-    """The SparkFun XM125 breakout only responds with DTR deasserted and RTS asserted
-    (measured: every other combination is silent). Exptool opens the port with DTR on,
-    so open it ourselves with the right line states and no RTS/CTS handshaking."""
-    import serial
-    from acconeer.exptool._core.communication.links.serial_link import ExploreSerialLink
-
-    def connect(self) -> None:
-        self._ser = serial.Serial(
-            timeout=self._SERIAL_PACKET_TIMEOUT,
-            write_timeout=self._SERIAL_WRITE_TIMEOUT,
-            exclusive=True,
-        )
-        self._ser.baudrate = self._baudrate
-        self._ser.port = self._port
-        self._ser.rtscts = False
-        self._ser.dtr = False
-        self._ser.rts = True
-        self._ser.open()
-        self._buf = bytearray()
-        # A break makes the server stop any session and drop back to 115200 baud,
-        # which recovers the board after a run that crashed mid-stream.
-        self.send_break()
-
-    ExploreSerialLink.connect = connect
+from xm125 import configure_serial_link
 
 
 STATE_TEXT = {
@@ -132,7 +108,7 @@ def main() -> None:
         client = a121.Client.open(mock=True)
     else:
         if not args.stock_serial:
-            _patch_serial_link_for_sparkfun()
+            configure_serial_link()
         client = a121.Client.open(serial_port=args.port, override_baudrate=args.baudrate)
 
     metadata = client.setup_session(a121.SessionConfig({1: sensor_config}))
