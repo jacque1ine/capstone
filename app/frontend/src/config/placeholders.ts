@@ -22,23 +22,7 @@ export const HEAT_RADIUS_M = { min: 0.5, max: 1.8 } as const
 /** Temperature range the heat scale spans, Celsius. Placeholder, like the scale. */
 export const HEAT_SCALE_RANGE_C = { low: 30, high: 150 } as const
 
-/**
- * The camera view is a drawing, not a feed. How FLIR ONE Pro frames reach
- * ROS 2 is the biggest open technical question (dev-plan Phase 0).
- */
-export const CAMERA_IS_PLACEHOLDER = true
-
-/**
- * Where the thermal page finds the Raspberry Pi the FLIR ONE Pro is plugged
- * into. This is the Pi's public HTTPS address (Tailscale Funnel), so the page
- * works from the GitHub Pages build and from any network, as long as the Pi
- * has internet. Override it for a build with VITE_THERMAL_URL: on the same
- * Wi-Fi as the Pi, http://flirpi.local:8000 works from the dev server with no
- * internet at all.
- * REPLACE once thermal data comes through rosbridge like everything else: this
- * is a second link to the robot, which the contract in robot/README.md does
- * not otherwise allow.
- */
+/** Override the FLIR Pi base URL with VITE_THERMAL_URL for local testing. */
 export const THERMAL_FEED_URL: string =
   import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
 
