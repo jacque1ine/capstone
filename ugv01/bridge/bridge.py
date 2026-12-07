@@ -19,7 +19,7 @@ Topics this bridge listens to (publish to them):
 
 Safety:
     - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (0.3 s), the robot is stopped.
-      The app sends nothing when the joystick is released; this is what stops the robot.
+      The app also sends one zero on release; the watchdog covers it if that is lost.
     - Speeds are capped at MAX_SPEED (1.0 m/s, the UGV01's listed top speed).
     - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
       drive message already in flight can't restart the robot straight after STOP.
@@ -50,11 +50,8 @@ from aiohttp import WSMsgType, web
 
 # ---- settings (check these on the real robot) ------------------------------
 LOOP_HZ = 10          # how often the bridge reads the robot and sends a speed
-# Stop if no /cmd_vel for this long. The app sends nothing on release, so this
-# is also how long the robot coasts after the joystick is let go. 0.3 s is three
-# missed commands at 10 Hz: well inside the team's 1 s rule, and short enough
-# that release feels like a stop. A Wi-Fi gap longer than this while the
-# joystick is held makes the robot pause, which is the safe way to fail.
+# Stop if no /cmd_vel for this long: three missed commands at 10 Hz. A Wi-Fi
+# gap longer than this while driving makes the robot pause, which is safe.
 WATCHDOG_S = 0.3
 STOP_HOLD_S = 0.5     # ignore drive commands for this long after STOP
 MAX_SPEED = 1.0       # m/s cap per track. Raised from the 0.31 spec limit for the UGV01 (2026-11-30)

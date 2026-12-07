@@ -86,8 +86,7 @@ export function FloorMap({
   }
 
   const { scale, toX, toY } = view
-  // Heat whose place is known is a blob; heat only seen from the robot is a
-  // wedge pointing the way the camera saw it (src/robot/heatTrail.ts).
+  // Located heat is a blob; heat seen from the robot is a wedge (heatTrail.ts).
   const located = map.heat.filter((h) => h.kind !== 'seen')
   const seen = map.heat.filter((h) => h.kind === 'seen')
 
@@ -226,9 +225,7 @@ export function FloorMap({
           strokeLinecap="round"
         />
 
-        {/* Heat seen from the robot's path: a wedge from where the robot was,
-            opening towards the heat. Not a blob: the camera has no distance,
-            so this must never read as "the fire is here". */}
+        {/* Heat seen from the robot's path: a wedge, never a blob (no distance). */}
         {showHeat &&
           seen.map((h, i) => (
             <path

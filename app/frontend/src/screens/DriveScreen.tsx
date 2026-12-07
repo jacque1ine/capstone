@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AppShell, BarAction } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
@@ -6,17 +6,18 @@ import { FloorMap, heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
 import { Joystick } from '../components/Joystick'
 import { Sheet } from '../components/Sheet'
-import { presenceWords } from '../components/ThermalCameraView'
+import { PresenceLine, ThermalDetails } from '../components/ThermalCameraView'
 import { FloorPicker, RobotStatus, TempReadout } from './parts'
-import { navigateTo } from '../state/navigation'
+import { presence } from '../robot/presence'
+import { useRadarPeople } from '../state/radar'
 import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
-import { useRobot, useScout } from '../state/useScout'
+import { useNow, useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
 import { HOME_LABELS } from '../config'
 
-const cameraModes = ['Split', 'Camera', 'Thermal'] as const
-type CameraMode = (typeof cameraModes)[number]
+/** Which picture fills the stage, or null for both side by side. */
+type Enlarged = 'thermal' | 'visible' | null
 
 /**
  * Manual control. Same frame as the Map screen, with the camera on the stage
@@ -30,7 +31,8 @@ export function DriveScreen() {
   const { home, selectedFloor, speed, sheet } = useScout()
   const robot = useRobot()
   const [swapped, setSwapped] = useState(false)
-  const [cameraMode, setCameraMode] = useState<CameraMode>('Split')
+  const [enlarged, setEnlarged] = useState<Enlarged>(null)
+  const now = useNow()
 
   const lost = robot?.signal === 'lost'
   const { canDrive, label: sourceLabel } = store.capabilities()
@@ -50,6 +52,8 @@ export function DriveScreen() {
   const hottest = camera?.maxTemp ?? robot?.hottestTemp ?? 20
   const cameraFrozen = lost || thermal.status === 'lost'
   const floors = store.link.getFloors()
+  const radarPeople = useRadarPeople(robot?.pose ?? null, now)
+  const who = presence(camera, radarPeople)
 
   const mapView = (compact: boolean) => (
     <FloorMap
@@ -65,7 +69,13 @@ export function DriveScreen() {
     <>
       <AppShell
         status={<RobotStatus robot={robot} />}
-        context={<TempReadout temp={hottest} />}
+        context={
+          <>
+            <TempReadout temp={hottest} />
+            <span className="h-14 w-px shrink-0 bg-divider" aria-hidden />
+            <PresenceLine presence={who} compact />
+          </>
+        }
         rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
         action={
           <>
@@ -125,26 +135,16 @@ export function DriveScreen() {
           {swapped ? (
             mapView(false)
           ) : (
-            <CameraView temp={hottest} picture={picture} visiblePicture={visiblePicture} mode={cameraMode} frozen={cameraFrozen} />
+            <CameraView
+              temp={hottest}
+              picture={picture}
+              visiblePicture={visiblePicture}
+              enlarged={enlarged}
+              onToggle={(view) => setEnlarged((e) => (e === view ? null : view))}
+              details={camera ? <ThermalDetails camera={camera} frozen={cameraFrozen} /> : null}
+              frozen={cameraFrozen}
+            />
           )}
-
-          {/* The way to the thermal page, on the picture it belongs to. It is
-              not a third nav tab: the bottom bar on this screen has no room
-              for one without squeezing Home and the joystick. */}
-          {camera && !swapped ? (
-            <button
-              type="button"
-              className="absolute bottom-4 left-4 z-10 flex min-h-target items-center gap-3.5 rounded-button border-2 border-divider bg-surface px-4 text-left text-label font-bold text-text"
-              data-control="drive-thermal"
-              onClick={() => navigateTo('thermal')}
-            >
-              <Icon name="thermal" size={24} />
-              <span className="flex flex-col">
-                {presenceWords(camera)}
-                <span className="text-caption font-semibold opacity-80">Thermal details</span>
-              </span>
-            </button>
-          ) : null}
 
           {/* Corner view: tap to swap the big and small views. */}
           <button
@@ -161,25 +161,6 @@ export function DriveScreen() {
             </span>
           </button>
         </div>
-        {camera && !swapped ? (
-          <div role="group" aria-label="Camera view" className="flex shrink-0 items-center justify-center gap-1 border-t border-divider bg-surface p-1.5">
-            {cameraModes.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={cameraMode === mode}
-                className={`min-h-target min-w-28 rounded-chip px-4 text-label font-bold ${
-                  cameraMode === mode
-                    ? 'bg-floor-selected-bg text-floor-selected-text'
-                    : 'bg-surface-muted text-text-secondary'
-                }`}
-                onClick={() => setCameraMode(mode)}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-        ) : null}
       </AppShell>
 
       <SaveHomeSheet open={sheet === 'saveHome'} />
@@ -215,7 +196,8 @@ export function SaveHomeSheet({ open }: { open: boolean }) {
  *
  * With a thermal feed, this is the live thermal picture with the normal
  * camera's picture beside it, each labelled, so the crew can tell what a warm
- * shape actually is. In the corner there is only room for the thermal one.
+ * shape actually is. Tap a picture to enlarge it, tap again for both.
+ *
  * Without a feed it is drawn as an obviously disconnected instrument rather
  * than as a plausible-looking picture, which on a screen whose job is telling
  * the crew what is there would be the worst option of all.
@@ -224,7 +206,9 @@ function CameraView({
   temp,
   picture = null,
   visiblePicture = null,
-  mode = 'Thermal',
+  enlarged = null,
+  onToggle,
+  details = null,
   frozen,
   small = false,
 }: {
@@ -233,34 +217,61 @@ function CameraView({
   picture?: string | null
   /** Address of the normal camera's latest picture, shown beside it. */
   visiblePicture?: string | null
-  mode?: CameraMode
+  enlarged?: Enlarged
+  onToggle?: (view: 'thermal' | 'visible') => void
+  /** Shown beside the thermal picture when it is enlarged. */
+  details?: ReactNode
   frozen?: boolean
   small?: boolean
 }) {
-  if (picture) {
-    const views = []
-    if (mode !== 'Camera') views.push({ src: picture, label: 'Thermal' })
-    if (mode !== 'Thermal' && visiblePicture) views.push({ src: visiblePicture, label: 'Normal camera' })
+  if (picture && small) {
     return (
-      <div
-        className={`absolute inset-0 flex gap-0.5 overflow-hidden bg-camera-background ${
-          frozen ? 'opacity-50 grayscale' : ''
-        }`}
-      >
-        {views.map((view) => (
-          <div key={view.label} className="relative min-w-0 flex-1">
-            <img src={view.src} alt={`${view.label} picture`} className="absolute inset-0 size-full object-contain" />
-            {!small ? (
-              <span className="absolute left-4 top-4 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
-                {view.label}
-              </span>
-            ) : null}
-          </div>
-        ))}
+      <div className={`absolute inset-0 overflow-hidden bg-camera-background ${frozen ? 'opacity-50 grayscale' : ''}`}>
+        <img src={picture} alt="Thermal picture" className="absolute inset-0 size-full object-contain" />
       </div>
     )
   }
 
+  if (picture) {
+    const views = [
+      { id: 'thermal' as const, src: picture, label: 'Thermal' },
+      ...(visiblePicture ? [{ id: 'visible' as const, src: visiblePicture, label: 'Normal camera' }] : []),
+    ].filter((view) => enlarged === null || enlarged === view.id)
+
+    return (
+      <div className="absolute inset-0 flex gap-0.5 overflow-hidden bg-camera-background">
+        {enlarged === 'thermal' && details ? (
+          <aside className="w-details-panel shrink-0 overflow-y-auto border-r border-divider bg-surface p-5">
+            {details}
+          </aside>
+        ) : null}
+        {views.map((view) => (
+          <button
+            key={view.id}
+            type="button"
+            className="relative min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0"
+            aria-pressed={enlarged === view.id}
+            aria-label={enlarged === view.id ? `${view.label}: show both pictures` : `${view.label}: fill the screen`}
+            data-control={`camera-${view.id}`}
+            onClick={() => onToggle?.(view.id)}
+          >
+            <img
+              src={view.src}
+              alt=""
+              className={`absolute inset-0 size-full object-contain ${frozen ? 'opacity-50 grayscale' : ''}`}
+            />
+            {/* Bottom-left: the corner map covers the top-right. */}
+            <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold text-text">
+              {view.label}
+              <span className="font-semibold text-text-secondary">
+                · {enlarged === view.id ? 'tap for both' : 'tap to enlarge'}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    )
+  }
   return (
     <div
       className={`bg-grid-dark absolute inset-0 overflow-hidden bg-camera-background ${

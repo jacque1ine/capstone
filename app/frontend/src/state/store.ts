@@ -6,6 +6,7 @@ import { createLink, rememberSource, sourceInfo, startingSource, type SourceId }
 import type { FloorId, FloorMapData, HomePoint } from '../robot/types'
 import { SPEED, STALE_AFTER_MS } from '../robot/types'
 import { log, setLogScanId } from '../lib/log'
+import { SHOW_HEAT_TRAIL } from '../config'
 import { navigateTo, type RouteName } from './navigation'
 
 export type SheetName = 'none' | 'saveHome' | 'floorConfirm'
@@ -64,6 +65,7 @@ export class ScoutStore {
     link?: RobotLink,
     source: SourceId = startingSource(),
     private readonly thermal: ThermalFeed = thermalFeed,
+    private readonly heatTrail: boolean = SHOW_HEAT_TRAIL,
   ) {
     this.link = link ?? createLink(source)
     const resumable = readResumable()
@@ -233,11 +235,8 @@ export class ScoutStore {
   }
 
   /**
-   * The joystick was let go: one zero-speed drive command, so the robot stops
-   * now instead of when its watchdog trips. Nothing depends on it arriving:
-   * if it is lost, the watchdog still stops the robot. It is a drive command,
-   * not STOP, because STOP makes the robot ignore driving for a moment and
-   * grabbing the joystick again must work at once.
+   * Joystick let go: one zero drive command (not STOP, which would block the
+   * next drive). The robot's watchdog still stops it if this is lost.
    */
   releaseDrive(): void {
     this.drive(0, 0)
@@ -268,11 +267,7 @@ export class ScoutStore {
 
   // --- heat trail ---
 
-  /**
-   * One floor's map, with the heat trail added. Screens read the map here,
-   * not from the link: the trail is the app's, made by pairing the thermal
-   * feed with the robot's position.
-   */
+  /** One floor's map with the heat trail added. Screens read maps here, not from the link. */
   mapFor(floor: FloorId): FloorMapData | null {
     const map = this.link.getMap(floor)
     const seen = this.trail.forFloor(floor)
@@ -283,7 +278,7 @@ export class ScoutStore {
   /** Record heat for this scan, if the camera rides on this robot. */
   private beginTrail(): void {
     this.endTrail()
-    if (!this.capabilities().thermalOnRobot) return
+    if (!this.heatTrail || !this.capabilities().thermalOnRobot) return
     const release = holdThermal(this.thermal)
     const unsubscribe = this.thermal.subscribe(() => this.onThermal())
     this.stopTrail = () => {

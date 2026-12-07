@@ -167,7 +167,7 @@ export function Legend({ showHeat = true, showHeatSeen = false }: { showHeat?: b
 /** Temperature readout on the Drive screen: the hottest spot in view. */
 export function TempReadout({ temp }: { temp: number }) {
   return (
-    <div className="inline-flex min-w-0 items-center gap-3.5">
+    <div className="inline-flex shrink-0 items-center gap-3.5">
       <span
         className="size-5.5 rounded-md border-2 border-robot-outline"
         style={{ background: heatColour(temp) }}
@@ -175,9 +175,7 @@ export function TempReadout({ temp }: { temp: number }) {
       />
       <span className="flex min-w-0 flex-col">
         <span className="text-bar-title font-bold leading-tight">{Math.round(temp)}°C</span>
-        <span className="text-caption font-semibold text-text-secondary">
-          Hottest in view · thermal camera
-        </span>
+        <span className="whitespace-nowrap text-caption font-semibold text-text-secondary">Hottest in view</span>
       </span>
     </div>
   )

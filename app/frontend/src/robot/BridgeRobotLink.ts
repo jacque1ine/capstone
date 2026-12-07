@@ -6,7 +6,6 @@ import {
   BRIDGE_HOTTEST_TEMP_PLACEHOLDER,
   BRIDGE_MAP_MARGIN_M,
   BRIDGE_RECONNECT_MS,
-  BRIDGE_THERMAL_BATTERY_PLACEHOLDER,
   BRIDGE_TURN_RATE,
   STALE_AFTER_MS,
 } from '../config'
@@ -243,7 +242,8 @@ export class BridgeRobotLink implements RobotLink {
       pose,
       floor: this.floor,
       robotBattery: this.state?.robotBattery ?? 0,
-      thermalBattery: BRIDGE_THERMAL_BATTERY_PLACEHOLDER,
+      // Not reported yet; shown as a dash.
+      thermalBattery: null,
       signal: 'strong',
       mapping: true,
       hottestTemp: BRIDGE_HOTTEST_TEMP_PLACEHOLDER,

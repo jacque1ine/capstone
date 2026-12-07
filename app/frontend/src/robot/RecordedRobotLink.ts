@@ -7,18 +7,6 @@ import mapRevealed from '../../../../robot/mock/fixtures/detailed/map.revealed.j
 import poseFixture from '../../../../robot/mock/fixtures/pose.sample.json'
 import { log } from '../lib/log'
 
-/**
- * The robot feed, replayed inside the browser.
- *
- * Same fixtures and same trajectory as robot/mock/server.py, and the same
- * conversions as the live link — but with no server, no Python and no network.
- * That is the point: a demo that needs a laptop running a process in another
- * terminal is a demo that fails in the room. This one runs from the deployed
- * build on an iPad with nothing else switched on.
- *
- * It loops, because a panel exam lasts longer than 24 seconds.
- */
-
 const REPLAY_SECONDS = 24
 /** The server reveals the unknown corner at 16 s; so does this. */
 const REVEAL_AT = 16

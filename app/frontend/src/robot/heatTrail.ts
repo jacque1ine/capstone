@@ -3,20 +3,9 @@ import type { ThermalCamera, ThermalHotspot, ThermalState } from './ThermalFeed'
 import type { FloorId, HeatPoint, RobotState } from './types'
 
 /**
- * The heat trail: where the robot was when its camera saw heat, and which way.
- *
- * The camera gives a picture with no distance, so this never claims where the
- * heat *is*. Each mark is "seen from here, towards there", drawn as a wedge.
- * Placing the heat itself needs a range (ultrasonic or LiDAR) and comes later.
- *
- * People are left out on purpose. A person can read 35-37 °C, so temperature
- * alone cannot tell them from heat: anything the camera's detector calls a
- * person is skipped, unless it reads hotter than a person can (a person beside
- * a fire, or an object the detector got wrong), in which case it still counts.
- * People get their own marker, not a heat colour.
- *
- * Nothing here is stored: the trail lives in memory for one scan and is
- * cleared when the scan ends (MFIPPA, decisions log).
+ * Heat trail: where the robot was when its camera saw heat, and which way.
+ * The camera has no range, so each mark is a wedge, not a position. Patches
+ * that look like a person are skipped unless hotter than a person can be.
  */
 
 export type HeatSample = {
@@ -35,8 +24,7 @@ export type HeatSample = {
 export function heatSample(thermal: ThermalState, robot: RobotState | null): HeatSample | null {
   if (!robot || robot.signal === 'lost') return null
   if (thermal.status !== 'live' || thermal.receivedAt === null) return null
-  // A reading from one moment and a position from another put the heat in
-  // the wrong place.
+  // Reading and position must be from about the same moment.
   if (Math.abs(thermal.receivedAt - robot.lastUpdate) > HEAT_TRAIL.pairWindowMs) return null
 
   // The first camera is the one on the robot, as on the Drive screen.
@@ -75,9 +63,7 @@ export function hottestHeat(camera: ThermalCamera): { temp: number; pictureX: nu
     const hottest = candidates.reduce((a, b) => (b.maxTemp > a.maxTemp ? b : a))
     return { temp: hottest.maxTemp, pictureX: hottest.centre.x }
   }
-  // Something very hot that the hotspot finder did not outline (a fire that
-  // fills the picture, say). Too hot to be a person, so it is marked, but its
-  // place in the picture is unknown: straight ahead.
+  // Very hot but not outlined as a hotspot (e.g. fills the picture): mark it straight ahead.
   if (camera.maxTemp >= threshold && camera.maxTemp > HEAT_TRAIL.personMaxC) {
     return { temp: camera.maxTemp, pictureX: 0.5 }
   }
@@ -96,11 +82,7 @@ function looksLikePerson(hotspot: ThermalHotspot, camera: ThermalCamera): boolea
 export class HeatTrail {
   private marks = new Map<FloorId, HeatSample[]>()
 
-  /**
-   * Add a sample. Near an existing mark, the hotter of the two stays, so a
-   * robot standing still does not pile marks up. Returns true if the trail
-   * changed.
-   */
+  /** Near an existing mark, the hotter one stays. Returns true if the trail changed. */
   add(sample: HeatSample): boolean {
     const list = this.marks.get(sample.floor) ?? []
     const near = list.findIndex((m) => Math.hypot(m.x - sample.x, m.y - sample.y) < HEAT_TRAIL.spacingM)

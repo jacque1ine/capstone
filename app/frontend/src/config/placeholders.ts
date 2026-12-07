@@ -43,7 +43,7 @@ export const THERMAL_FEED_URL: string =
   import.meta.env.VITE_THERMAL_URL ?? 'https://flirpi.tail300ccd.ts.net'
 
 /**
- * Where the radar page finds the Raspberry Pi the XM125 radar is plugged into:
+ * Where the app finds the Raspberry Pi the XM125 radar is plugged into:
  * the same Pi as the thermal camera, with the radar server
  * (experiments/xm125-radar/radard.py) mounted under /radar on its public HTTPS
  * address. Override it for a build with VITE_RADAR_URL: on the same Wi-Fi as
@@ -53,6 +53,12 @@ export const THERMAL_FEED_URL: string =
  */
 export const RADAR_FEED_URL: string =
   import.meta.env.VITE_RADAR_URL ?? 'https://flirpi.tail300ccd.ts.net/radar'
+
+/**
+ * The radar only counts once the robot has held still this long: while it
+ * moves, walls look like people. Placeholder; measure on the robot.
+ */
+export const RADAR_STILL = { forS: 4, driftM: 0.02, driftRad: 0.035 } as const
 
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {
@@ -90,19 +96,18 @@ export const BRIDGE_BREADCRUMB_SPACING_M = 0.05
 export const BRIDGE_MAP_MARGIN_M = 1.5
 
 /**
- * REPLACE: the UGV01 bridge does not report the thermal camera's battery or the
- * hottest reading yet. These keep the status pills from showing nonsense, but
- * they are not real readings. The Drive screen still shows the Pi thermal
- * feed's own maximum when that feed is connected.
+ * REPLACE: the UGV01 bridge does not report the hottest reading yet. Drive
+ * shows the Pi thermal feed's maximum when that feed is connected.
  */
-export const BRIDGE_THERMAL_BATTERY_PLACEHOLDER = 100
 export const BRIDGE_HOTTEST_TEMP_PLACEHOLDER = 20
 
 /**
- * The heat trail (src/robot/heatTrail.ts): where the robot's camera saw heat,
- * marked on its path. All of these are first guesses to test with real heat
- * sources and a real person in front of the camera.
+ * Hidden until the marks get their own look: they share the robot's amber and
+ * sit on its heading cone. Set to true to record and draw the trail again.
  */
+export const SHOW_HEAT_TRAIL = false
+
+/** Heat trail (src/robot/heatTrail.ts). First guesses, to test with real heat and people. */
 export const HEAT_TRAIL = {
   /** One mark per this many metres of path; a hotter reading nearby replaces it. */
   spacingM: 0.25,
@@ -112,11 +117,7 @@ export const HEAT_TRAIL = {
   aboveRoomC: 10,
   /** ...and never below this, so a cold house does not mark a radiator, °C. */
   minC: 35,
-  /**
-   * Hotter than a person can read. A patch the detector calls a person still
-   * counts as heat above this: a person beside a fire, or a hot object the
-   * detector got wrong. Missing either is worse than one extra mark.
-   */
+  /** Hotter than a person can read: above this, even a "person" counts as heat. */
   personMaxC: 45,
   /** How the mark is drawn: a wedge this long, metres, clamped in pixels on screen. */
   markLengthM: 0.6,
@@ -124,9 +125,5 @@ export const HEAT_TRAIL = {
   markHalfAngleDeg: 18,
 } as const
 
-/**
- * FLIR ONE Pro thermal field of view across the picture, degrees (datasheet:
- * 55 x 43). Turns a hotspot's place in the picture into a bearing. Assumes the
- * camera faces straight ahead on the robot.
- */
+/** FLIR ONE Pro horizontal field of view, degrees (datasheet 55 x 43). Assumes it faces straight ahead. */
 export const THERMAL_HFOV_DEG = 55

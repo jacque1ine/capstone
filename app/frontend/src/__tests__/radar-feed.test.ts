@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { vitalWords } from '../components/RadarView'
 import { PiRadarFeed } from '../robot/PiRadarFeed'
 
 /**
  * The radar feed's promises: what the Pi sends is turned into the app's own
- * terms, a feed that stops answering is called lost while its last readings
- * are kept, and a breathing or pulse figure that cannot be trusted is never
- * shown as a number.
+ * terms, and a feed that stops answering is called lost while its last
+ * readings are kept. What the app does with them is in presence.test.ts.
  */
 
 const reading = {
@@ -90,27 +88,5 @@ describe('the radar feed', () => {
     feed.disconnect()
 
     expect(feed.getState().sensor).toBe('not-answering')
-  })
-})
-
-describe('breathing and pulse', () => {
-  const still = { moving: false, stillFor: 27 }
-
-  test('a trusted reading is a number', () => {
-    expect(vitalWords({ perMinute: 15.2, reliable: true }, still, 10, 'breaths/min')).toEqual({
-      words: '15 breaths/min',
-      isReading: true,
-    })
-  })
-
-  test('an untrusted reading is never shown as a number', () => {
-    const shown = vitalWords({ perMinute: 72.4, reliable: false }, still, 15, 'beats/min')
-    expect(shown.isReading).toBe(false)
-    expect(shown.words).not.toMatch(/\d/)
-  })
-
-  test('someone who has not held still long enough is told how long is left', () => {
-    expect(vitalWords(null, { moving: false, stillFor: 4 }, 10, 'breaths/min').words).toBe('Hold still 6 s')
-    expect(vitalWords(null, { moving: true, stillFor: 0 }, 10, 'breaths/min').words).toBe('Moving')
   })
 })
