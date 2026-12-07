@@ -60,5 +60,5 @@ export function StatusPill({
 }
 
 export function StatusCluster({ children }: { children: React.ReactNode }) {
-  return <div className="flex shrink-0 items-center gap-7 pl-7 pr-2">{children}</div>
+  return <div className="flex shrink-0 items-center gap-5 px-5">{children}</div>
 }

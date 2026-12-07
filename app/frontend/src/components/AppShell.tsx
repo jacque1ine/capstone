@@ -34,7 +34,7 @@ export function AppShell({
       <header className="flex h-top-bar shrink-0 items-stretch border-b border-divider bg-surface">
         <StopCell />
         <div
-          className={`flex min-w-0 flex-1 items-center gap-4 border-r border-divider px-7 ${
+          className={`flex min-w-0 flex-1 items-center gap-4 border-r border-divider px-5 ${
             contextTone === 'alert' ? 'bg-stop text-on-stop' : ''
           }`}
         >
