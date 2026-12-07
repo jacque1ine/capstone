@@ -14,7 +14,7 @@ import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
 import { useNow, useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
-import { HOME_LABELS, JOYSTICK_PAD_WIDTH } from '../config'
+import { CORNER_VIEW_FOOTPRINT, HOME_LABELS, JOYSTICK_PAD_WIDTH } from '../config'
 
 /** Which picture fills the stage, or null for both side by side. */
 type Enlarged = 'thermal' | 'visible' | null
@@ -62,6 +62,7 @@ export function DriveScreen() {
       home={home}
       state={lost ? 'frozen' : 'live'}
       compact={compact}
+      reserveTopRight={compact ? null : CORNER_VIEW_FOOTPRINT}
     />
   )
 
@@ -150,7 +151,7 @@ export function DriveScreen() {
           {/* Corner view: tap to swap the big and small views. */}
           <button
             type="button"
-            className="absolute right-4 top-4 z-10 h-corner-height w-corner-width overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
+            className="absolute right-corner-margin top-corner-margin z-10 h-corner-height w-corner-width overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
             aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
             onClick={() => setSwapped((s) => !s)}
           >

@@ -40,6 +40,15 @@ export const MAP_INSETS = {
   bottom: layout.mapInset,
 } as const
 
+/**
+ * The room the Drive corner view takes from the top-right of the stage,
+ * margin included, so a full-size map can be drawn clear of it.
+ */
+export const CORNER_VIEW_FOOTPRINT = {
+  width: CORNER_VIEW.width + CORNER_VIEW.margin,
+  height: CORNER_VIEW.height + CORNER_VIEW.margin,
+} as const
+
 /** The corner view has nothing floating over it, so it needs less. */
 export const COMPACT_MAP_INSET = layout.compactMapInset
 
