@@ -3,10 +3,8 @@ SCOUT UGV01 bridge: lets the iPad app drive the Waveshare UGV01.
 
     iPad app  <-- WebSocket (rosbridge-style JSON) -->  this bridge  <-- JSON -->  UGV01 ESP32
 
-The app talks to this bridge the same way it would talk to the TurtleBot's
-rosbridge: it subscribes to topics and publishes commands, with the same topic
-names and ROS message shapes. So a ROS link built for the TurtleBot can drive
-the UGV01 too, and Annie's mock server and this bridge speak the same format.
+The app subscribes to telemetry and publishes commands using rosbridge-style JSON.
+The fixture server uses the same publish and subscribe envelopes.
 
 Topics this bridge publishes (subscribe to them):
     /pose            geometry_msgs/msg/PoseWithCovarianceStamped   10 Hz

@@ -14,19 +14,16 @@ Notes:
   - University networks like Eduroam won't work (they need a login the robot can't do).
 """
 
-import json
 import sys
-import urllib.parse
-import urllib.request
 
-ROBOT_IP = "192.168.4.1"  # the robot's address on its own "UGV" hotspot
+if __package__:
+    from .ugv_http import HOTSPOT_IP, send_command
+else:
+    from ugv_http import HOTSPOT_IP, send_command
 
 
 def send(cmd):
-    query = urllib.parse.quote(json.dumps(cmd))
-    url = f"http://{ROBOT_IP}/js?json={query}"
-    with urllib.request.urlopen(url, timeout=5) as resp:
-        return resp.read().decode("utf-8", errors="ignore").strip()
+    return send_command(HOTSPOT_IP, cmd, timeout=5)
 
 
 def main():
