@@ -41,8 +41,8 @@ super important for us to justify the iPad app design."*
 > timestamps and the scan ID, which is what a timed task test needs. Download
 > it with `window.scoutDownloadLog()` after a run.
 
-**Distinguishing explored / unexplored / occupied / uncertain:** *"this would
-be more a michelle/taira/kasia moment to measure success."*
+**Distinguishing explored, unexplored, occupied and uncertain cells.** The
+review called for the robot side to help measure this target.
 
 > All four are drawn and in the legend: white floor, hatched unexplored, dark
 > walls, dashed guessed walls.
