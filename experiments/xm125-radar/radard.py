@@ -23,7 +23,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
-from radar_map import FOV_HALF_ANGLE_DEG, Tracker, open_sensor
+from tracking import Tracker
+from xm125 import FOV_HALF_ANGLE_DEG, open_sensor
 
 # How long a person must hold still before each reading can be trusted.
 SETTLE_S = {"breathing": 10.0, "pulse": 15.0}

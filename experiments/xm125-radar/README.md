@@ -14,7 +14,9 @@ reading, or finds someone the camera cannot see, while the robot is still. See
 - `radard.py` — the same detection with no window, serving one JSON reading over HTTP.
   This is what runs on the Raspberry Pi and what the SCOUT app reads.
 - `vitals.py` — terminal-only version for one person, using Acconeer's breathing
-  algorithm. Also holds the serial-port fix that `radar_map.py` imports.
+  algorithm.
+- `xm125.py` opens the serial connection or generates simulation frames.
+  `tracking.py` processes those frames for both the map and the HTTP server.
 
 ## Limits found so far
 
