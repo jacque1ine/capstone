@@ -127,11 +127,4 @@ export type DriveCommand = {
   speedLimit: number
 }
 
-export const SPEED = { slow: 0.2, fast: 1.0 } as const
-
-/** Data older than this is labelled stale (specs.md §5). */
-export const STALE_AFTER_MS = 2000
-/** The robot must be commanded to stop within this of losing the link (specs.md §5). */
-export const SIGNAL_LOSS_STOP_MS = 1000
-/** Drive commands go out at about this rate while the joystick is held. */
-export const DRIVE_HZ = 10
+export { SPEED_LIMITS as SPEED, STALE_AFTER_MS, SIGNAL_LOSS_STOP_MS, DRIVE_HZ } from '../config/specs'

@@ -1,23 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { FloorMap } from '../components/FloorMap'
+import { FloorMap, heatColour } from '../components/FloorMap'
 import { FeedRobotLink } from '../robot/FeedRobotLink'
-import { heatColour } from '../components/FloorMap'
+import { liveFeedUrl } from '../robot/sources'
 
-/**
- * The integration check for the robot side's websocket feed.
- *
- * Opened at `?synthetic`, documented in robot/README.md. It connects to
- * the robot side's replay server, subscribes to `/map` and `/pose`, and draws what
- * comes back with the app's own FloorMap — so this proves the real path, not
- * a drawing of it.
- *
- * It is deliberately a bare page rather than the app: no scan, no STOP, no
- * nav. A read-only feed cannot stop a robot, and a screen that looked like
- * the app while being unable to do what the app does would be a lie worth
- * avoiding.
- */
 export function SyntheticPreview() {
-  const url = feedUrl()
+  const url = liveFeedUrl()
   const poseTopic = import.meta.env.VITE_SYNTHETIC_POSE_TOPIC ?? '/pose'
 
   const link = useMemo(() => new FeedRobotLink(url, { map: '/map', pose: poseTopic }), [url, poseTopic])
@@ -142,18 +129,4 @@ function Swatch({ color }: { color: string }) {
       aria-hidden
     />
   )
-}
-
-/**
- * The feed's address.
- *
- * Defaults to the page's own hostname on port 9090, so opening the preview
- * from an iPad on the same Wi-Fi reaches the laptop running the server
- * without anyone editing a file. VITE_SYNTHETIC_WS overrides it.
- */
-function feedUrl(): string {
-  const configured = import.meta.env.VITE_SYNTHETIC_WS
-  if (configured) return configured
-  const host = typeof window === 'undefined' ? 'localhost' : window.location.hostname
-  return `ws://${host}:9090/ws`
 }
