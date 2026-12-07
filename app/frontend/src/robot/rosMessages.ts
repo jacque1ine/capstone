@@ -1,14 +1,5 @@
-import type { OccupancyGrid, Pose } from './types'
-
-/**
- * The ROS 2 messages as they arrive over the websocket, and how they become
- * the app's own types.
- *
- * This is the whole surface between the robot side and the app: an
- * OccupancyGrid and a PoseWithCovarianceStamped, both wrapped in a rosbridge
- * publish frame. Everything downstream works in metres and radians and knows
- * nothing about ROS.
- */
+import { gridBounds } from './occupancy'
+import type { FloorId, FloorMapData, OccupancyGrid, Pose } from './types'
 
 /** nav_msgs/msg/OccupancyGrid, as JSON. */
 export type RosOccupancyGrid = {
@@ -44,12 +35,26 @@ export function toOccupancyGrid(msg: RosOccupancyGrid): OccupancyGrid {
   return {
     width: msg.info.width,
     height: msg.info.height,
-    // Read from the message every time: the fixtures are 0.5 m/cell and the
-    // TurtleBot's SLAM is 0.05, and a hard-coded value would be wrong on one
-    // of them. The origin moves too, as SLAM grows the grid.
     resolution: msg.info.resolution,
     origin: { x: msg.info.origin.position.x, y: msg.info.origin.position.y },
     data: Int8Array.from(msg.data),
+  }
+}
+
+export function toFloorMap(msg: RosOccupancyGrid, floor: FloorId): FloorMapData {
+  const occupancy = toOccupancyGrid(msg)
+  return {
+    floor,
+    occupancy,
+    bounds: gridBounds(occupancy),
+    explored: [],
+    walls: [],
+    guessedWalls: [],
+    unexplored: [],
+    stairs: [],
+    breadcrumbs: [],
+    heat: [],
+    coverage: 'partial',
   }
 }
 
@@ -58,13 +63,6 @@ export function toPose(msg: RosPoseWithCovariance): Pose {
   return { x: position.x, y: position.y, theta: yawOf(orientation) }
 }
 
-/**
- * Yaw out of a quaternion.
- *
- * The robot drives on a floor, so only rotation about z matters, and the full
- * conversion collapses to this. Written out rather than pulled from a library
- * because it is four lines and the assumption behind it is worth stating.
- */
 export function yawOf(q: { x: number; y: number; z: number; w: number }): number {
   const siny = 2 * (q.w * q.z + q.x * q.y)
   const cosy = 1 - 2 * (q.y * q.y + q.z * q.z)
