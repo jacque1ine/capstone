@@ -1,15 +1,6 @@
 import type { OccupancyGrid, Rect, Segment } from './types'
 import { color } from '../styles/tokens'
 
-/**
- * Turning a ROS OccupancyGrid into something a screen can draw.
- *
- * The grid is 160,000-odd bytes for a house. Rendering it as shapes would mean
- * one element per cell, so instead it is painted once into a canvas — one
- * image, redrawn only when a new grid arrives — and everything that moves (the
- * robot, Home, breadcrumbs) stays as vector overlays on top of it.
- */
-
 /** Cells at or above this are drawn as wall; ROS convention is 65. */
 const OCCUPIED = 65
 /** Cells at or below this are drawn as clear floor. */
@@ -25,14 +16,7 @@ export function gridBounds(grid: OccupancyGrid): Rect {
   }
 }
 
-/**
- * Paints the grid into a PNG data URL.
- *
- * One pixel per cell: the image is then scaled to the screen, which keeps this
- * cheap however big the map area is on screen. Drawn with
- * `image-rendering: pixelated` so a cell stays a cell instead of being blurred
- * into a smear that looks more certain than the data is.
- */
+/** Rasterise one pixel per cell. The renderer scales the image and draws moving overlays separately. */
 export function rasterise(grid: OccupancyGrid): string | null {
   const canvas = document.createElement('canvas')
   canvas.width = grid.width
@@ -70,13 +54,7 @@ function rgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-/**
- * Builds a grid from walls and floor areas, the way SLAM would see them.
- *
- * This is for the fake robot: it means the app draws the same thing it will
- * draw with a real robot attached — an actual occupancy grid — rather than a
- * tidy vector drawing that would hide every problem the real one has.
- */
+/** Rasterise the simulated floor geometry into ROS cell values. */
 export function gridFromShapes({
   bounds,
   explored,

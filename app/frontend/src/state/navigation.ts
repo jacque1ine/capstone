@@ -1,13 +1,4 @@
-/**
- * The app's routes, in one place.
- *
- * Hash routes, not paths: GitHub Pages serves static files, so /map would be a
- * 404 on a refresh or a deep link. #/map always lands on index.html.
- *
- * The store changes screens by calling navigateTo, which the router registers
- * on mount. That keeps the store free of React while the URL stays the single
- * source of truth for which screen is showing.
- */
+/** Hash routes let GitHub Pages serve deep links from index.html. */
 
 export const ROUTES = {
   ready: '/ready',

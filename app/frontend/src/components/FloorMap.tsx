@@ -14,15 +14,6 @@ import {
 
 export type MapState = 'live' | 'frozen' | 'empty'
 
-/**
- * The floor map. One floor at a time (specs.md 2), drawn from the layers in
- * the design brief: explored floor, walls, guessed walls, not explored,
- * stairs, breadcrumbs, heat, robot with heading cone, Home pin.
- *
- * Metres go in, pixels come out: the real OccupancyGrid (0.05 m/cell) is
- * turned into this same shape by the robot link, so this component never
- * learns anything about ROS.
- */
 export function FloorMap({
   map,
   pose,
@@ -119,8 +110,7 @@ export function FloorMap({
 
         <Grid width={width} height={height} />
 
-        {/* The occupancy grid as one image. Cells stay cells: a smoothed map
-            would look more certain than the data behind it is. */}
+        {/* Nearest-neighbour scaling preserves occupancy cell boundaries. */}
         {raster ? (
           <image
             href={raster.url}
@@ -132,7 +122,6 @@ export function FloorMap({
           />
         ) : null}
 
-        {/* Vector floor and walls: only when there is no grid to draw. */}
         {!raster &&
           map.explored.map((r, i) => (
             <rect
@@ -145,7 +134,6 @@ export function FloorMap({
             />
           ))}
 
-        {/* Not explored: hatched, and labelled, so it never reads as empty floor */}
         {(raster ? map.unexplored.slice(0, 1) : map.unexplored).map((r, i) => (
           <g key={`u${i}`}>
             <rect
@@ -172,7 +160,6 @@ export function FloorMap({
           </g>
         ))}
 
-        {/* Heat layer: never the red reserved for STOP (specs.md 3) */}
         {showHeat &&
           located.map((h, i) => (
             <circle
@@ -184,7 +171,6 @@ export function FloorMap({
             />
           ))}
 
-        {/* Stairs: a grid has no idea what a staircase is, so this stays. */}
         {map.stairs.map((r, i) => (
           <g key={`s${i}`}>
             <rect
@@ -215,7 +201,6 @@ export function FloorMap({
           </g>
         ))}
 
-        {/* Breadcrumbs: where the robot has driven */}
         <polyline
           points={map.breadcrumbs.map((p) => `${toX(p.x)},${toY(p.y)}`).join(' ')}
           fill="none"
@@ -244,7 +229,6 @@ export function FloorMap({
             />
           ))}
 
-        {/* Guessed walls: dashed, so a guess never looks like a seen wall */}
         {map.guessedWalls.map((w, i) => (
           <line
             key={`g${i}`}
@@ -259,8 +243,6 @@ export function FloorMap({
           />
         ))}
 
-        {/* Walls the LiDAR has seen: the darkest thing on the map. With a
-            grid they are already painted into the image. */}
         {!raster && map.walls.map((w, i) => (
           <line
             key={`w${i}`}
@@ -290,10 +272,7 @@ export function FloorMap({
           </g>
         ) : null}
 
-        {/* Robot: amber, with the heading cone.
-            Sized in metres, then clamped: the TurtleBot4 is 0.34 m across, and
-            a marker measured in pixels swallowed a 4 x 3 m room while being
-            invisible on a whole house. */}
+        {/* Scale the marker in metres and clamp its screen size so it remains visible. */}
         {pose ? (
           <g>
             <path
@@ -361,11 +340,6 @@ export function heatColour(temp: number): string {
   return stops[i]
 }
 
-/**
- * Hotter reads bigger. A warm-but-ordinary reading must not paint a blob the
- * size of a room: that is exactly the "misleading or incomplete data" risk in
- * the sustainability notes.
- */
 function heatRadius(temp: number): number {
   const { low, high } = HEAT_SCALE_RANGE_C
   const t = Math.max(0, Math.min(1, (temp - low) / (high - low)))

@@ -12,13 +12,6 @@ import { Legend, TempReadout } from './parts'
 import { fakeMapFor } from '../robot/fakeMap'
 import { touch } from '../styles/tokens'
 
-/**
- * Every component in every state, on one page.
- *
- * This is for checking the parts against docs/design/screens/03-visual-language.png
- * and for glove testing: a firefighter can try every control here without a
- * scan running. Open it at #/gallery.
- */
 export function GalleryScreen() {
   const [floor, setFloor] = useState('1')
   const [following, setFollowing] = useState(true)

@@ -19,7 +19,6 @@ export type ScanRecord = {
 }
 
 export type ScoutState = {
-  /** Where the data comes from: simulated, recorded or a live feed. */
   source: SourceId
   sheet: SheetName
   scan: ScanRecord | null
@@ -34,12 +33,7 @@ export type ScoutState = {
   heatVersion: number
 }
 
-/**
- * The scan record is the one thing that outlives a reload, so a crash mid-call
- * does not lose the trip (decisions log, 2026-11-25: recovery <= 30 s).
- * No map and no Home point is ever written to storage: nothing about the
- * inside of a private home is kept (MFIPPA).
- */
+/** Persist only scan metadata for recovery. Maps, heat samples and Home stay in memory. */
 const RESUME_KEY = 'scout.scan'
 
 function readResumable(): ScanRecord | null {
@@ -52,7 +46,6 @@ function readResumable(): ScanRecord | null {
 }
 
 export class ScoutStore {
-  /** Not readonly any more: changing source swaps the link underneath. */
   link: RobotLink
   private state: ScoutState
   private listeners = new Set<() => void>()
@@ -100,13 +93,7 @@ export class ScoutStore {
     this.link.disconnect()
   }
 
-  /**
-   * Swap the data source.
-   *
-   * Everything about the old one goes with it: a map, a Home point and a scan
-   * belong to the robot they came from, and carrying them across would show
-   * one source's house while another source's robot drives in it.
-   */
+  /** A scan and its Home point belong to one source. */
   setSource(source: SourceId): void {
     if (source === this.state.source) return
     log('source', { source })
@@ -128,7 +115,6 @@ export class ScoutStore {
     this.start()
   }
 
-  /** What the running link can do, for screens that must not offer more. */
   capabilities() {
     return (
       this.link.capabilities ?? {
@@ -144,8 +130,6 @@ export class ScoutStore {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
-
-  // --- scan lifecycle ---
 
   startScan(): void {
     const id = this.link.startScan()
@@ -179,9 +163,6 @@ export class ScoutStore {
     navigateTo('ready')
   }
 
-  // --- navigation ---
-
-  /** Changing screen changes the URL; the router renders what the URL says. */
   go(route: RouteName): void {
     log('screen', { route })
     this.set({ sheet: 'none' })
@@ -195,8 +176,6 @@ export class ScoutStore {
   closeSheet(): void {
     this.set({ sheet: 'none' })
   }
-
-  // --- floors ---
 
   selectFloor(floor: FloorId): void {
     const robotFloor = this.link.getState()?.floor
@@ -223,8 +202,6 @@ export class ScoutStore {
     })
     if (this.state.scan) localStorage.setItem(RESUME_KEY, JSON.stringify(this.state.scan))
   }
-
-  // --- driving ---
 
   setSpeed(speed: 'slow' | 'fast'): void {
     this.set({ speed })
@@ -302,8 +279,6 @@ export class ScoutStore {
     log('heat.sample', { ...sample })
     this.set({ heatVersion: this.state.heatVersion + 1 })
   }
-
-  // --- derived ---
 
   /** True once the data on screen is older than the stale threshold. */
   isStale(now = Date.now()): boolean {

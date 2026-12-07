@@ -1,18 +1,7 @@
 import type { DriveCommand, FloorId, FloorMapData, RobotState } from './types'
 
-/**
- * The only way the app talks to the robot.
- *
- * Two implementations: FakeRobotLink (made-up data, no robot needed) and
- * RosRobotLink (rosbridge + roslibjs). Screens never import roslibjs directly,
- * so the whole interface can be built and tested before the robot exists.
- */
+/** Telemetry and commands shared by the simulated, replay and bridge adapters. */
 export interface RobotLink {
-  /**
-   * What this link can actually do. A recording and a read-only feed have no
-   * robot on the other end: screens disable driving and say why rather than
-   * offering a control that does nothing.
-   */
   readonly capabilities?: {
     canDrive: boolean
     label: string

@@ -4,11 +4,6 @@ import { cn } from '../lib/cn'
 import { Icon, type IconName } from './Icon'
 import { log } from '../lib/log'
 
-/**
- * Every colour, size and radius below is a token from docs/design/tokens.json,
- * generated into the Tailwind theme: `bg-stop` is the STOP red, `min-h-critical`
- * is the 116 pt critical target. Nothing here is a literal value.
- */
 const button = cva(
   'inline-flex items-center gap-3.5 rounded-button border-2 border-transparent px-6 text-left font-bold transition-transform duration-75 active:scale-[0.985]',
   {
@@ -69,8 +64,6 @@ export function Button({
   return (
     <button
       type="button"
-      /* cn, not the raw class string: two variants can both set a background,
-         and the winner would otherwise be whichever Tailwind emitted last. */
       className={cn(button({ variant, size, disabled, fullWidth }))}
       disabled={disabled}
       aria-disabled={disabled}

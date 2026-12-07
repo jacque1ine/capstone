@@ -5,14 +5,6 @@ import { store } from '../state/store'
 import { useRobot } from '../state/useScout'
 import { downloadLog } from '../lib/log'
 
-/**
- * Test-build only. Drops the link, drains the batteries and says the robot was
- * picked up, so the states that are hard to produce on purpose (signal lost,
- * low battery, carried between floors) can be shown to firefighters and
- * screenshotted without unplugging anything.
- *
- * It is not part of the firefighter build: App only renders it when logging is on.
- */
 export function DevPanel() {
   const [open, setOpen] = useState(false)
   const robot = useRobot()
