@@ -1,15 +1,4 @@
-/**
- * The thermal camera, behind one interface.
- *
- * Same idea as RobotLink: screens and components never learn where thermal
- * data comes from. Today it comes from the Raspberry Pi the FLIR ONE Pro is
- * plugged into (PiThermalFeed, over HTTP). If the frames later reach ROS 2 and
- * travel through rosbridge like everything else, that is a second
- * implementation of this interface and no screen changes.
- *
- * Temperatures are Celsius. Positions are fractions of the picture, 0..1 from
- * the top-left, so nothing here depends on the sensor's resolution.
- */
+// Temperatures are Celsius. Image coordinates are fractions measured from the top left.
 
 export type ThermalHotspotKind = 'person_like' | 'hot_object' | 'warm_area'
 
