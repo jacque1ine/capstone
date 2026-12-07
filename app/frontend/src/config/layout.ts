@@ -23,6 +23,8 @@ export const REFERENCE_SIZE = { width: 1194, height: 834 } as const
 export const CORNER_VIEW = layout.cornerView
 
 export const JOYSTICK_SIZE = layout.joystick.size
+/** The Drive pad's width: wider than tall, so its label fits inside the bottom bar. */
+export const JOYSTICK_PAD_WIDTH = layout.joystick.width
 export const JOYSTICK_KNOB_RATIO = layout.joystick.knobRatio
 
 /**

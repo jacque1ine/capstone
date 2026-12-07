@@ -14,7 +14,7 @@ import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
 import { useNow, useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
-import { HOME_LABELS } from '../config'
+import { HOME_LABELS, JOYSTICK_PAD_WIDTH } from '../config'
 
 /** Which picture fills the stage, or null for both side by side. */
 type Enlarged = 'thermal' | 'visible' | null
@@ -105,12 +105,12 @@ export function DriveScreen() {
         }
         control={
           <>
-            <div className="flex gap-1 rounded-button bg-surface-muted p-1.5" role="group" aria-label="Speed">
+            <div className="flex shrink-0 gap-1 rounded-button bg-surface-muted p-1.5" role="group" aria-label="Speed">
               {(['slow', 'fast'] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
-                  className={`flex min-h-target min-w-28 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                  className={`flex min-h-target min-w-24 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
                     speed === s
                       ? 'bg-floor-selected-bg text-floor-selected-text'
                       : 'bg-surface text-text-secondary'
@@ -124,8 +124,7 @@ export function DriveScreen() {
               ))}
             </div>
             <Joystick
-              size={116}
-              width={168}
+              width={JOYSTICK_PAD_WIDTH}
               disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
               onRelease={() => store.releaseDrive()}
