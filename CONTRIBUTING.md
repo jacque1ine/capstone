@@ -33,8 +33,8 @@ cd robot        # see robot/README.md
 - Branch off `main`, named `<you>/<what>`: `robot/rosbridge-bringup`, `app/drive-screen`.
 - Small commits with a real message. The subject says what changed; the body
   says why, if why is not obvious.
-- Open a pull request. CI runs the app's typecheck, tests and build on every
-  push; a red build does not get merged.
+- Open a pull request against `main`. GitHub Actions runs the frontend tests,
+  typecheck and production build before review. Fix failing checks before merging.
 - Anything touching STOP, the speed caps or the watchdog gets a second pair of
   eyes, whichever folder it lands in.
 

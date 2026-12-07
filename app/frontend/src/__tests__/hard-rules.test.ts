@@ -5,15 +5,6 @@ import { DRIVE_HZ, MAX_SPEED_MS, SPEED_LIMITS, TAP_BUDGET } from '../config'
 import { ROUTES, setNavigator } from '../state/navigation'
 import type { ThermalFeed, ThermalState } from '../robot/ThermalFeed'
 
-/**
- * The hard rules from CLAUDE.md, as tests.
- *
- * These are not here for coverage. Each one is a rule that, if it quietly
- * broke, would not look broken on screen: the robot would still be driving
- * after a release, or a map of someone's house would still be on the iPad
- * after the call. Every one of them is cheap to check and expensive to miss.
- */
-
 function freshStore() {
   localStorage.clear()
   return new ScoutStore(new FakeRobotLink())
@@ -45,11 +36,12 @@ describe('a scan keeps nothing', () => {
     store.startScan()
     store.saveHome('Back door')
 
-    const stored = Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? '')
-    const everything = stored.join(' ')
-    expect(everything).not.toContain('Back door')
-    expect(everything).not.toContain('walls')
-    expect(everything).not.toContain('breadcrumbs')
+    expect(Object.keys(localStorage)).toEqual(['scout.scan'])
+    expect(JSON.parse(localStorage.getItem('scout.scan')!)).toEqual({
+      id: store.getState().scan?.id,
+      startedAt: store.getState().scan?.startedAt,
+      floors: ['1'],
+    })
   })
 
   test('a scan that was never ended comes back as resumable', () => {

@@ -1,33 +1,25 @@
-name: Deploy to GitHub Pages
-
-# Builds the app and publishes it to GitHub Pages so the team and WFR can open
-# it on an iPad without running anything locally.
-#
-# Note: Pages on a private repository needs a paid GitHub plan (Pro, Team or
-# Enterprise). On a free account, either make the repository public or keep
-# testing over Wi-Fi with `npm run dev -- --host`.
-#
-# The published build is a TEST BUILD in one respect: VITE_LOGGING is off here,
-# so the event log and the test panel are not in it.
+name: Check FireMap and deploy to Pages
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# One deploy at a time; a queued run replaces an older one rather than racing.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('firemap-pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/frontend
     steps:
       - uses: actions/checkout@v4
 
@@ -37,40 +29,31 @@ jobs:
           cache: npm
           cache-dependency-path: app/frontend/package-lock.json
 
-      # Turns Pages on the first time this runs, so nobody has to find the
-      # setting, and sets the source to Actions.
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - run: npm ci
-        working-directory: app/frontend
-
-      - name: Check types
-        run: npm run typecheck
-        working-directory: app/frontend
-
-      - name: Test the hard rules
-        run: npm test
-        working-directory: app/frontend
-
-      - name: Build
-        working-directory: app/frontend
-        # The repository name is the path GitHub Pages serves this from.
+      - run: npm test
+      - name: Typecheck and build
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: app/frontend/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - id: deployment
         uses: actions/deploy-pages@v4
