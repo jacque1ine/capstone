@@ -1,14 +1,11 @@
 import type { RobotLink } from './RobotLink'
 import type { DriveCommand, FloorId, FloorMapData, RobotState } from './types'
-import { gridBounds } from './occupancy'
-import { toOccupancyGrid, toPose, type RosOccupancyGrid, type RosPoseWithCovariance } from './rosMessages'
+import { toFloorMap } from './rosMessages'
 import mapStart from '../../../../robot/mock/fixtures/detailed/map.sample.json'
 import mapRevealed from '../../../../robot/mock/fixtures/detailed/map.revealed.json'
-import poseFixture from '../../../../robot/mock/fixtures/pose.sample.json'
 import { log } from '../lib/log'
 
 const REPLAY_SECONDS = 24
-/** The server reveals the unknown corner at 16 s; so does this. */
 const REVEAL_AT = 16
 const PUBLISH_MS = 200
 
@@ -43,54 +40,28 @@ export class RecordedRobotLink implements RobotLink {
     const shouldReveal = elapsed >= REVEAL_AT
 
     if (!this.map || shouldReveal !== this.revealed) {
-      const source = (shouldReveal ? mapRevealed : mapStart) as { msg: RosOccupancyGrid }
-      const occupancy = toOccupancyGrid(source.msg)
-      this.map = {
-        floor: '1',
-        occupancy,
-        bounds: gridBounds(occupancy),
-        explored: [],
-        walls: [],
-        guessedWalls: [],
-        unexplored: [],
-        stairs: [],
-        breadcrumbs: [],
-        heat: [],
-        coverage: 'partial',
-      }
+      this.map = toFloorMap((shouldReveal ? mapRevealed : mapStart).msg, '1')
       this.revealed = shouldReveal
     }
 
     // The server's trajectory: north for 8 s, turn in place for 4 s, east for 12 s.
-    const pose = { ...(poseFixture as { msg: RosPoseWithCovariance }).msg }
     const y = 0.25 + Math.min(elapsed, 8) / 8
     const turn = Math.min(Math.max(elapsed - 8, 0), 4) / 4
     const yaw = ((1 - turn) * Math.PI) / 2
     const x = 0.75 + (2 * Math.min(Math.max(elapsed - 12, 0), 12)) / 12
-    const placed: RosPoseWithCovariance = {
-      ...pose,
-      pose: {
-        ...pose.pose,
-        pose: {
-          position: { x, y, z: 0 },
-          orientation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
-        },
-      },
-    }
-
-    const breadcrumbs = this.map?.breadcrumbs ?? []
+    const breadcrumbs = this.map.breadcrumbs
     const point = { x, y }
     const last = breadcrumbs[breadcrumbs.length - 1]
     if (!last || Math.hypot(last.x - x, last.y - y) > 0.1) {
       // Trail resets with the loop, so it never grows without end.
       this.map = {
-        ...this.map!,
+        ...this.map,
         breadcrumbs: elapsed < PUBLISH_MS / 1000 ? [point] : [...breadcrumbs, point],
       }
     }
 
     this.state = {
-      pose: toPose(placed),
+      pose: { x, y, theta: yaw },
       floor: '1',
       robotBattery: null,
       thermalBattery: null,
@@ -117,8 +88,6 @@ export class RecordedRobotLink implements RobotLink {
     return () => this.listeners.delete(listener)
   }
 
-  // A recording has no robot on the other end. Saying so is the honest
-  // behaviour; pretending to drive would be worse than refusing.
   drive(_command: DriveCommand): void {
     log('demo.drive-ignored')
   }
