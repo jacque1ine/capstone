@@ -1,16 +1,4 @@
-/**
- * The radar, behind one interface.
- *
- * Same idea as ThermalFeed: screens and components never learn where radar
- * data comes from. Today it comes from the Raspberry Pi the XM125 radar is
- * plugged into (PiRadarFeed, over HTTP). If the readings later travel through
- * rosbridge like everything else, that is a second implementation of this
- * interface and no screen changes.
- *
- * The radar has one antenna, so it knows how far away something is but not
- * which way: there is a distance here and deliberately no position. Units are
- * metres, radians and seconds; rates are per minute.
- */
+// The XM125 measures range only. Distances are metres, angles radians and durations seconds.
 
 /** A breathing or pulse rate read from the movement of someone's chest. */
 export type RadarVital = {
