@@ -1,12 +1,4 @@
-/**
- * Numbers that come from docs/specs.md and the Decisions log.
- *
- * Every one of these is a preliminary target, not a measured result: the
- * Google Doc's own warning. When a target is confirmed or changed by testing,
- * change it here and nowhere else, then record it in the Decisions log.
- *
- * Nothing in src/ may write one of these numbers inline.
- */
+/** Preliminary engineering targets from docs/specs.md and the decisions log. */
 
 /** specs.md 6: iPad Drive control speeds.*/
 export const SPEED_LIMITS = {

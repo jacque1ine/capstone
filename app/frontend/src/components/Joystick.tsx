@@ -34,11 +34,7 @@ export function Joystick({
   const radius = size / 2
   const knobRadius = size * JOYSTICK_KNOB_RATIO
 
-  // The latest callback, read by the timer. Keeping it in a ref (not in the
-  // timer's dependencies) matters: the screen re-renders on every robot
-  // message, so a new onCommand arrives about 10 times a second. Restarting the
-  // timer on each one meant it could be reset before it ever fired, and a live
-  // robot publishing at 10 Hz never received a drive command.
+  // Telemetry re-renders can arrive faster than a drive tick. Keep the timer independent of the callback.
   const onCommandRef = useRef(onCommand)
   useEffect(() => {
     onCommandRef.current = onCommand

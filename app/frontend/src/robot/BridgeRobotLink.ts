@@ -10,24 +10,7 @@ import {
   STALE_AFTER_MS,
 } from '../config'
 
-/**
- * A link to a robot over a rosbridge-style WebSocket, without roslibjs.
- *
- * Today this drives the Waveshare UGV01 through ugv01/bridge/bridge.py, which
- * publishes /pose, /odom and /battery_state and listens to /cmd_vel and
- * /scout/stop, with the same message shapes as ROS 2. The messages follow the
- * rosbridge protocol (advertise, subscribe, publish), so the same link can be
- * pointed at the TurtleBot's rosbridge once its topic names are confirmed.
- *
- * Hard rules kept here:
- *  - drive() sends one /cmd_vel per call. The joystick calls it about 10 times
- *    a second while held, then once with zeros on release. The bridge's
- *    watchdog stops the robot when commands stop, so a lost zero is harmless.
- *  - stop() is its own command (/scout/stop), separate from driving.
- *
- * The UGV01 has no SLAM, so the map is only where the robot has driven
- * (breadcrumbs) until the ultrasonic map exists. Return Home is not supported.
- */
+// UGV01 bridge contract and watchdog timing are documented in ugv01/README.md.
 
 export type SocketLike = {
   readyState: number
@@ -165,8 +148,6 @@ export class BridgeRobotLink implements RobotLink {
     this.emit()
   }
 
-  // --- WebSocket ---
-
   private open(): void {
     if (!this.wanted || this.socket) return
     log('bridge.connect', { url: this.url })
@@ -178,9 +159,7 @@ export class BridgeRobotLink implements RobotLink {
       return
     }
     this.socket = socket
-    // Each handler checks it still belongs to the current socket: an old socket
-    // closing late (React StrictMode connects, disconnects and connects again)
-    // must not knock out the new one.
+    // A late event from an old connection must leave its replacement alone.
     const current = () => this.socket === socket
     socket.onopen = () => {
       if (!current()) return

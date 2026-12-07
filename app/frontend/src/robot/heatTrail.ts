@@ -17,10 +17,6 @@ export type HeatSample = {
   bearing: number
 }
 
-/**
- * Pair the latest thermal reading with the robot's position, or null when the
- * pair cannot be trusted or there is nothing hot enough to mark.
- */
 export function heatSample(thermal: ThermalState, robot: RobotState | null): HeatSample | null {
   if (!robot || robot.signal === 'lost') return null
   if (thermal.status !== 'live' || thermal.receivedAt === null) return null

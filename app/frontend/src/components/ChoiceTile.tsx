@@ -1,10 +1,6 @@
 import { Icon, type IconName } from './Icon'
 import { log } from '../lib/log'
 
-/**
- * A big label a gloved hand taps once: Home labels and floor confirmation.
- * One tap both labels and confirms, which is what keeps Save Home at 2 taps.
- */
 export function ChoiceTile({
   label,
   sublabel,

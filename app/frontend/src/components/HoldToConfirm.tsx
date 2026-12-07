@@ -2,18 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { log } from '../lib/log'
 import { END_SCAN_HOLD_MS } from '../config'
 
-/**
- * Press and hold, with a ring that fills. Used for END SCAN, which clears the
- * map and cannot be undone, so it must not be possible to hit by accident.
- * Still one action, so the tap budget holds (1 press-and-hold).
- *
- * Letting go early cancels and the ring empties: nothing happens silently.
- */
-/**
- * Capturing can throw if the pointer is already gone, e.g. a touch that ended
- * between the event and the handler. The hold must still start: losing the
- * capture only means the finger has to stay on the button.
- */
 function capturePointer(element: Element, pointerId: number): void {
   try {
     element.setPointerCapture?.(pointerId)

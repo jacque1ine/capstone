@@ -2,13 +2,7 @@ import { SOURCES } from '../robot/sources'
 import { store } from '../state/store'
 import { useScout } from '../state/useScout'
 
-/**
- * Where the app's data comes from.
- *
- * On the Ready screen only. During a scan the source is fixed: swapping the
- * robot out from under a running incident would be its own hazard, and the
- * status cluster says which one is live the whole time anyway.
- */
+/** Source selection is available before a scan starts. */
 export function SourcePicker() {
   const { source } = useScout()
 

@@ -1,15 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.generated.css';
 
-/*
- * The only stylesheet in the app.
- *
- * Everything else is utility classes on the elements themselves, from the
- * theme generated out of docs/design/tokens.json: bg-surface, text-body,
- * rounded-panel, min-h-critical. What is left here is what utilities cannot
- * express — the app shell, and the two or three painted backgrounds.
- */
-
 @layer base {
   *,
   *::before,

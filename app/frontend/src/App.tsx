@@ -12,21 +12,7 @@ import { ROUTES, setNavigator } from './state/navigation'
 import { useScout } from './state/useScout'
 import { loggingEnabled } from './lib/log'
 
-/**
- * The app shell.
- *
- * The router lives here, so the URL says which screen is showing. Hash
- * routes, because GitHub Pages would 404 on a refresh of /map.
- *
- * Every screen lays itself out in AppShell, which is where STOP, the status
- * cluster, the rail and the nav bar are drawn: one frame, one place for each
- * of them, and no screen able to move them.
- */
-/**
- * ?synthetic opens the robot feed's integration check instead of the app
- * (robot/README.md). Test builds only: it is not something a firefighter can
- * reach, and it cannot stop a robot.
- */
+/** The read-only feed inspector is available in test builds. */
 const showSynthetic =
   loggingEnabled &&
   typeof window !== 'undefined' &&
