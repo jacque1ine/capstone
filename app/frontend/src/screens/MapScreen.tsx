@@ -1,4 +1,4 @@
-import { AppShell, BarAction, BarTitle } from '../components/AppShell'
+import { AppShell, BarTitle } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FollowChip, RailButton } from '../components/FloorButton'
@@ -60,13 +60,14 @@ export function MapScreen() {
           </>
         }
         action={
-          <BarAction
+          <Button
+            size="bar"
             icon="home"
             label="RETURN HOME"
             sublabel={
               !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'
             }
-            tone="home"
+            variant="home"
             disabled={!canDrive || !home || lost}
             id="return-home"
             onPress={() => store.returnHome()}

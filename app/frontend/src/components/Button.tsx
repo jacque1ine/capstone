@@ -12,7 +12,7 @@ const button = cva(
         // One job per colour (design brief).
         primary: 'bg-primary text-on-primary border-robot-outline',
         stop: 'bg-stop text-on-stop justify-center font-stop tracking-wide',
-        home: 'bg-surface text-text border-divider [&_svg]:text-home',
+        home: 'bg-surface text-home border-home',
         secondary: 'bg-surface text-text border-divider',
       },
       size: {
@@ -21,6 +21,14 @@ const button = cva(
         md: 'min-h-20 min-w-target text-button',
         lg: 'min-h-24 text-button',
         xl: 'min-h-critical gap-4 px-8 text-button-large',
+        // The bottom bar's actions: one height across the bar, narrow enough
+        // that a long reason wraps under the label instead of spilling out.
+        bar: 'h-critical px-4 text-label',
+      },
+      pressed: {
+        // A toggle that is on: the same tint as the Following chip it replaced.
+        true: 'border-warn bg-follow-bg text-follow-text',
+        false: '',
       },
       disabled: {
         // Dashed and greyed, never colour alone: the reason is shown too.
@@ -29,13 +37,15 @@ const button = cva(
       },
       fullWidth: { true: 'w-full', false: '' },
     },
-    defaultVariants: { variant: 'secondary', size: 'md', disabled: false, fullWidth: false },
+    defaultVariants: { variant: 'secondary', size: 'md', pressed: false, disabled: false, fullWidth: false },
   },
 )
 
 type ButtonStyles = VariantProps<typeof button>
 export type ButtonVariant = NonNullable<ButtonStyles['variant']>
 export type ButtonSize = NonNullable<ButtonStyles['size']>
+
+const ICON_SIZE: Record<ButtonSize, number> = { sm: 28, md: 28, lg: 32, xl: 40, bar: 24 }
 
 export function Button({
   variant = 'secondary',
@@ -45,6 +55,7 @@ export function Button({
   sublabel,
   disabled = false,
   disabledReason,
+  pressed,
   fullWidth = false,
   onPress,
   id,
@@ -57,16 +68,30 @@ export function Button({
   disabled?: boolean
   /** Shown instead of the sublabel when disabled, so colour is never the only signal. */
   disabledReason?: string
+  /** Set for a toggle: on or off. Left out, the button is not a toggle. */
+  pressed?: boolean
   fullWidth?: boolean
   onPress?: () => void
   id?: string
 }) {
+  const secondaryText = disabled
+    ? 'text-disabled-text'
+    : pressed
+      ? 'text-follow-text'
+      : variant === 'primary'
+        ? 'text-on-primary-secondary'
+        : variant === 'home'
+          ? 'text-home'
+          : 'text-text-secondary'
+
   return (
     <button
       type="button"
-      className={cn(button({ variant, size, disabled, fullWidth }))}
+      className={cn(button({ variant, size, pressed: pressed ?? false, disabled, fullWidth }))}
       disabled={disabled}
       aria-disabled={disabled}
+      aria-pressed={pressed}
+      data-control={id}
       onClick={() => {
         if (disabled) return
         log('tap', { control: id ?? String(label) })
@@ -75,23 +100,16 @@ export function Button({
     >
       {icon ? (
         <span className="flex shrink-0">
-          <Icon name={icon} size={size === 'xl' ? 40 : size === 'lg' ? 32 : 28} />
+          <Icon name={icon} size={ICON_SIZE[size]} />
         </span>
       ) : null}
       <span className={`flex min-w-0 flex-col gap-0.5 ${variant === 'stop' ? 'shrink-0' : ''}`}>
-        <span className="leading-tight">{label}</span>
+        {/* The label never wraps, so the button is never narrower than it. */}
+        <span className="whitespace-nowrap leading-tight">{label}</span>
         {disabled && disabledReason ? (
-          <span className="text-caption font-semibold leading-snug text-disabled-text">
-            {disabledReason}
-          </span>
+          <span className={`text-caption font-semibold leading-snug ${secondaryText}`}>{disabledReason}</span>
         ) : sublabel ? (
-          <span
-            className={`text-caption font-semibold leading-snug ${
-              variant === 'primary' ? 'text-on-primary-secondary' : 'text-text-secondary'
-            }`}
-          >
-            {sublabel}
-          </span>
+          <span className={`text-caption font-semibold leading-snug ${secondaryText}`}>{sublabel}</span>
         ) : null}
       </span>
     </button>

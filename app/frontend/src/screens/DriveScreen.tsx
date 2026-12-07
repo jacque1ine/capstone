@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AppShell, BarAction } from '../components/AppShell'
+import { AppShell } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloorMap, heatColour } from '../components/FloorMap'
@@ -79,22 +79,24 @@ export function DriveScreen() {
         rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
         action={
           <>
-            <BarAction
+            <Button
+              size="bar"
               icon="home"
               label="SET HOME"
               sublabel={!canDrive ? `${sourceLabel}: no robot` : lost ? 'No signal' : 'Saves this spot'}
-              tone="home"
+              variant="home"
               disabled={!canDrive || lost}
               id="set-home"
               onPress={() => store.openSheet('saveHome')}
             />
-            <BarAction
+            <Button
+              size="bar"
               icon="home"
               label="RETURN HOME"
               sublabel={
                 !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'
               }
-              tone="home"
+              variant="home"
               disabled={!canDrive || !home || lost}
               id="return-home-drive"
               onPress={() => store.returnHome()}
