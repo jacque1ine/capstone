@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon, type IconName } from './Icon'
+import { Button } from './Button'
 import { log } from '../lib/log'
 
 export type FloorCoverage = 'none' | 'partial' | 'mapped'
@@ -28,7 +28,7 @@ export function FloorButton({
   return (
     <button
       type="button"
-      className={`relative flex size-critical flex-col items-center justify-center gap-0.5 rounded-chip ${
+      className={`relative flex size-critical shrink-0 flex-col items-center justify-center gap-0.5 rounded-chip ${
         selected ? 'bg-floor-selected-bg' : 'bg-surface-muted'
       }`}
       aria-pressed={selected}
@@ -63,47 +63,27 @@ export function RailLabel({ children }: { children: ReactNode }) {
   )
 }
 
-export function FollowChip({ following, onPress }: { following: boolean; onPress?: () => void }) {
+/**
+ * The map's own controls, in the bottom bar under the right thumb. They used to
+ * sit at the foot of the floor rail, but the rail is then too short for four
+ * floor buttons at 116 pt on an 820 pt iPad Air.
+ */
+export function FollowButton({ following, onPress }: { following: boolean; onPress?: () => void }) {
   return (
-    <button
-      type="button"
-      className={`flex min-h-target flex-col items-center justify-center gap-0.5 rounded-chip p-2 text-caption font-bold ${
-        following ? 'bg-follow-bg text-follow-text' : 'bg-surface-muted text-text-secondary'
-      }`}
-      aria-pressed={following}
-      onClick={() => {
-        log('tap', { control: 'following', following: !following })
-        onPress?.()
-      }}
-    >
-      <Icon name="following" size={22} />
-      {following ? 'Following' : 'Follow'}
-    </button>
+    <Button
+      size="bar"
+      icon="following"
+      label={following ? 'Following' : 'Follow robot'}
+      sublabel={following ? 'Map shows its floor' : 'Back to its floor'}
+      pressed={following}
+      id="following"
+      onPress={onPress}
+    />
   )
 }
 
-export function RailButton({
-  icon,
-  label,
-  id,
-  onPress,
-}: {
-  icon: IconName
-  label: string
-  id?: string
-  onPress?: () => void
-}) {
+export function MovedFloorsButton({ onPress }: { onPress?: () => void }) {
   return (
-    <button
-      type="button"
-      className="flex min-h-target w-critical flex-col items-center justify-center gap-1 rounded-chip bg-surface-muted px-1.5 py-2.5 text-center text-caption font-bold leading-tight active:bg-follow-bg"
-      onClick={() => {
-        log('tap', { control: id ?? label })
-        onPress?.()
-      }}
-    >
-      <Icon name={icon} size={24} />
-      {label}
-    </button>
+    <Button size="bar" icon="floors" label="Moved floors" sublabel="Pick its floor" id="robot-moved-floors" onPress={onPress} />
   )
 }

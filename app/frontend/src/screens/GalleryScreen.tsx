@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloatingPanel, PanelSubtitle, PanelTitle } from '../components/FloatingPanel'
-import { FloorButton, FollowChip, RailButton, RailLabel } from '../components/FloorButton'
+import { FloorButton, FollowButton, MovedFloorsButton, RailLabel } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Icon, type IconName } from '../components/Icon'
@@ -68,9 +68,9 @@ export function GalleryScreen() {
               onPress={() => setFloor(f)}
             />
           ))}
-          <FollowChip following={following} onPress={() => setFollowing((v) => !v)} />
-          <RailButton icon="floors" label="Moved floors" />
         </div>
+        <FollowButton following={following} onPress={() => setFollowing((v) => !v)} />
+        <MovedFloorsButton />
       </Section>
 
       <Section title="Choice tiles" note="Label and confirm are the same tap.">
