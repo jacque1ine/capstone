@@ -39,7 +39,7 @@ The team's Google Doc is the master copy of the specs, decisions and plan. The f
 
 - Build one feature at a time. Propose a plan before writing code.
 - Build the components first, then the screens, all against fake data before testing with a live source.
-- After building or changing a screen, run the app, screenshot it at 1194 × 834 and compare it with the matching image in `docs/design/screens/`.
+- After building or changing a screen, run the app, screenshot it at 1194 × 834 and at the iPad Air's 1180 × 820, and compare it with the matching image in `docs/design/screens/`.
 - When a decision changes, say so; the team records it in the Decisions log.
 
 ## Where things live
