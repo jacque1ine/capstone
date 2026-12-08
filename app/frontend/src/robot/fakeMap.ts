@@ -1,4 +1,4 @@
-import type { FloorId, FloorMapData, Segment } from './types'
+import type { FloorId, FloorMapData, OccupancyGrid, Segment } from './types'
 import { gridFromShapes } from './occupancy'
 
 /**
@@ -42,13 +42,13 @@ const floor1: FloorMapData = {
   breadcrumbs: [
     { x: 3.1, y: 0.6 },
     { x: 3.0, y: 1.6 },
-    { x: 2.9, y: 2.7 },
-    { x: 3.2, y: 3.6 },
-    { x: 3.4, y: 4.4 },
-    { x: 3.6, y: 5.0 },
-    { x: 4.6, y: 5.3 },
-    { x: 5.6, y: 5.5 },
-    { x: 6.4, y: 5.4 },
+    { x: 3.3, y: 2.6 },
+    { x: 4.2, y: 3.1 },
+    { x: 5.2, y: 3.4 },
+    { x: 6.0, y: 3.7 },
+    { x: 6.1, y: 4.4 },
+    { x: 6.3, y: 5.0 },
+    { x: 6.7, y: 5.2 },
     { x: 7.1, y: 5.2 },
   ],
   heat: [
@@ -66,7 +66,8 @@ const floor2: FloorMapData = {
   explored: [{ x: 0, y: 3.4, w: 7.4, h: 4.6 }],
   walls: [
     ...rectWalls(0, 0, 12, 8),
-    { x1: 7.4, y1: 3.4, x2: 7.4, y2: 8 },
+    { x1: 7.4, y1: 3.4, x2: 7.4, y2: 4.4 },
+    { x1: 7.4, y1: 5.4, x2: 7.4, y2: 8 },
     { x1: 0, y1: 3.4, x2: 7.4, y2: 3.4 },
   ],
   guessedWalls: [{ x1: 7.4, y1: 3.4, x2: 12, y2: 3.4 }],
@@ -122,6 +123,27 @@ export function fakeMapFor(floor: FloorId): FloorMapData | null {
   const map = withGrid(floor === '1' ? floor1 : floor2)
   grids.set(floor, map)
   return map
+}
+
+const solids = new Map<FloorId, OccupancyGrid>()
+
+/**
+ * The house as the simulated robot bumps into it: the walls it has seen, the
+ * ones SLAM is guessing at and the stairs, at the same resolution and wall
+ * thickness as the drawn grid so the robot stops where the wall is drawn.
+ */
+export function fakeWallsFor(floor: FloorId): OccupancyGrid | null {
+  const cached = solids.get(floor)
+  if (cached) return cached
+  const map = fakeMapFor(floor)
+  if (!map) return null
+  const grid = gridFromShapes({
+    bounds: map.bounds,
+    explored: [],
+    walls: [...map.walls, ...map.guessedWalls, ...map.stairs.flatMap(stairsOutline)],
+  })
+  solids.set(floor, grid)
+  return grid
 }
 
 /** An empty floor the robot has just been carried to. */

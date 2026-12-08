@@ -53,6 +53,13 @@ export const FAKE_ROBOT_START = {
   hottestTemp: 118,
 } as const
 
+/**
+ * The robot's footprint as a circle, metres: the map marker's body and the
+ * simulated robot's bumper. The TurtleBot4 is 0.339 m wide (specs.md 6).
+ * REPLACE with the UGV01's measured size.
+ */
+export const ROBOT_RADIUS_M = 0.17
+
 /** How often the fake robot publishes. Matches a rosbridge feed at 10 Hz. */
 export const FAKE_PUBLISH_MS = 100
 

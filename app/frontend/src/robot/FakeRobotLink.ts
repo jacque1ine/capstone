@@ -1,8 +1,11 @@
 import type { RobotLink } from './RobotLink'
-import { fakeFloors, fakeMapFor } from './fakeMap'
-import type { DriveCommand, FloorId, FloorMapData, RobotState } from './types'
+import { fakeFloors, fakeMapFor, fakeWallsFor } from './fakeMap'
+import { circleHitsWall } from './occupancy'
+import type { DriveCommand, FloorId, FloorMapData, OccupancyGrid, RobotState } from './types'
 import { log } from '../lib/log'
-import { FAKE_PUBLISH_MS, FAKE_ROBOT_START, FAKE_TURN_RATE } from '../config'
+import { FAKE_PUBLISH_MS, FAKE_ROBOT_START, FAKE_TURN_RATE, ROBOT_RADIUS_M } from '../config'
+
+type FakeRobotStart = Pick<RobotState, 'pose' | 'floor' | 'robotBattery' | 'thermalBattery' | 'hottestTemp'>
 
 /**
  * A robot that only exists in the browser. Drives, maps, drains its batteries
@@ -25,15 +28,15 @@ export class FakeRobotLink implements RobotLink {
   private command: DriveCommand | null = null
   private scanId: string | null = null
 
-  constructor() {
+  constructor(start: FakeRobotStart = FAKE_ROBOT_START) {
     this.state = {
-      pose: { ...FAKE_ROBOT_START.pose },
-      floor: FAKE_ROBOT_START.floor,
-      robotBattery: FAKE_ROBOT_START.robotBattery,
-      thermalBattery: FAKE_ROBOT_START.thermalBattery,
+      pose: { ...start.pose },
+      floor: start.floor,
+      robotBattery: start.robotBattery,
+      thermalBattery: start.thermalBattery,
       signal: 'strong',
       mapping: true,
-      hottestTemp: FAKE_ROBOT_START.hottestTemp,
+      hottestTemp: start.hottestTemp,
       lastUpdate: Date.now(),
       lifted: false,
     }
@@ -135,23 +138,18 @@ export class FakeRobotLink implements RobotLink {
       return
     }
 
-    let { x, y, theta } = this.state.pose
+    let pose = this.state.pose
     if (this.command) {
       const dt = FAKE_PUBLISH_MS / 1000
-      theta += this.command.turn * FAKE_TURN_RATE * dt
-      const v = this.command.forward * this.command.speedLimit
-      x += Math.cos(theta) * v * dt
-      y += Math.sin(theta) * v * dt
-      const map = this.maps.get(this.state.floor)
-      if (map) {
-        x = clamp(x, map.bounds.x + 0.3, map.bounds.x + map.bounds.w - 0.3)
-        y = clamp(y, map.bounds.y + 0.3, map.bounds.y + map.bounds.h - 0.3)
-      }
+      const theta = pose.theta + this.command.turn * FAKE_TURN_RATE * dt
+      const distance = this.command.forward * this.command.speedLimit * dt
+      const walls = fakeWallsFor(this.state.floor)
+      pose = { ...moveAgainstWalls(walls, pose.x, pose.y, Math.cos(theta) * distance, Math.sin(theta) * distance), theta }
     }
 
     this.state = {
       ...this.state,
-      pose: { x, y, theta },
+      pose,
       lastUpdate: Date.now(),
     }
     this.emit()
@@ -162,6 +160,29 @@ export class FakeRobotLink implements RobotLink {
   }
 }
 
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, v))
+/**
+ * Moves in steps no longer than a grid cell, so it cannot hop a thin wall, and
+ * slides along a wall it meets instead of stopping dead. A robot set down
+ * overlapping a wall moves freely until it is clear, so it is never stuck.
+ */
+function moveAgainstWalls(walls: OccupancyGrid | null, x: number, y: number, dx: number, dy: number) {
+  const blocked = (px: number, py: number) => walls !== null && circleHitsWall(walls, px, py, ROBOT_RADIUS_M)
+  if (!walls || blocked(x, y)) return { x: x + dx, y: y + dy }
+
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / walls.resolution))
+  const stepX = dx / steps
+  const stepY = dy / steps
+  for (let i = 0; i < steps; i++) {
+    if (!blocked(x + stepX, y + stepY)) {
+      x += stepX
+      y += stepY
+    } else if (!blocked(x + stepX, y)) {
+      x += stepX
+    } else if (!blocked(x, y + stepY)) {
+      y += stepY
+    } else {
+      break
+    }
+  }
+  return { x, y }
 }
