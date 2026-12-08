@@ -1,4 +1,4 @@
-import type { FloorId, FloorMapData, Segment } from './types'
+import type { FloorId, FloorMapData, OccupancyGrid, Segment } from './types'
 import { gridFromShapes } from './occupancy'
 
 /**
@@ -123,6 +123,27 @@ export function fakeMapFor(floor: FloorId): FloorMapData | null {
   const map = withGrid(floor === '1' ? floor1 : floor2)
   grids.set(floor, map)
   return map
+}
+
+const solids = new Map<FloorId, OccupancyGrid>()
+
+/**
+ * The house as the simulated robot bumps into it: the walls it has seen, the
+ * ones SLAM is guessing at and the stairs, at the same resolution and wall
+ * thickness as the drawn grid so the robot stops where the wall is drawn.
+ */
+export function fakeWallsFor(floor: FloorId): OccupancyGrid | null {
+  const cached = solids.get(floor)
+  if (cached) return cached
+  const map = fakeMapFor(floor)
+  if (!map) return null
+  const grid = gridFromShapes({
+    bounds: map.bounds,
+    explored: [],
+    walls: [...map.walls, ...map.guessedWalls, ...map.stairs.flatMap(stairsOutline)],
+  })
+  solids.set(floor, grid)
+  return grid
 }
 
 /** An empty floor the robot has just been carried to. */
