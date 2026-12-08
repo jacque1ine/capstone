@@ -61,3 +61,6 @@ export const TAP_BUDGET = {
   returnHome: 1,
   stop: 1,
 } as const;
+
+/** specs.md 1: contrast of at least 7:1 for primary text and critical controls. */
+export const MIN_CRITICAL_CONTRAST = 7;
