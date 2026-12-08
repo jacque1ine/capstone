@@ -1,4 +1,4 @@
-import { AppShell, BarAction } from '../components/AppShell'
+import { AppShell } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { SourcePicker } from '../components/SourcePicker'
 import { RobotStatus } from './parts'
@@ -41,8 +41,7 @@ export function ReadyScreen() {
         <>
           {resumable ? (
             <Button
-              variant="secondary"
-              size="sm"
+              size="bar"
               label="Start new scan"
               sublabel="Clears the map from the scan before"
               id="start-new-scan"
@@ -50,7 +49,8 @@ export function ReadyScreen() {
             />
           ) : null}
           {/* The thermal cameras can be checked before a scan starts. */}
-          <BarAction
+          <Button
+            size="bar"
             icon="thermal"
             label="THERMAL"
             sublabel="Check the cameras"

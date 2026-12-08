@@ -1,7 +1,7 @@
-import { AppShell, BarAction, BarTitle } from '../components/AppShell'
+import { AppShell, BarTitle } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
-import { FollowChip, RailButton } from '../components/FloorButton'
+import { FollowButton, MovedFloorsButton } from '../components/FloorButton'
 import { FloorMap } from '../components/FloorMap'
 import { HoldToConfirm } from '../components/HoldToConfirm'
 import { Sheet } from '../components/Sheet'
@@ -45,28 +45,22 @@ export function MapScreen() {
           )
         }
         status={<RobotStatus robot={robot} />}
-        rail={
+        rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
+        control={
           <>
-            <FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />
-            <div className="mt-auto flex flex-col gap-gap">
-              <FollowChip following={following} onPress={() => store.setFollowing(!following)} />
-              <RailButton
-                icon="floors"
-                label="Moved floors"
-                id="robot-moved-floors"
-                onPress={() => store.openSheet('floorConfirm')}
-              />
-            </div>
+            <FollowButton following={following} onPress={() => store.setFollowing(!following)} />
+            <MovedFloorsButton onPress={() => store.openSheet('floorConfirm')} />
           </>
         }
         action={
-          <BarAction
+          <Button
+            size="bar"
             icon="home"
             label="RETURN HOME"
             sublabel={
               !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends the robot back'
             }
-            tone="home"
+            variant="home"
             disabled={!canDrive || !home || lost}
             id="return-home"
             onPress={() => store.returnHome()}

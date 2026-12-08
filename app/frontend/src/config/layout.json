@@ -8,7 +8,8 @@
   },
   "cornerView": {
     "width": 280,
-    "height": 190
+    "height": 190,
+    "margin": 16
   },
   "joystick": {
     "size": 116,
@@ -16,7 +17,7 @@
     "knobRatio": 0.3
   },
   "navTab": {
-    "width": 170
+    "width": 150
   },
   "mapInset": 32,
   "compactMapInset": 16,

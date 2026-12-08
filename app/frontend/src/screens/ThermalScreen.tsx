@@ -1,4 +1,5 @@
-import { AppShell, BarAction, BarTitle } from '../components/AppShell'
+import { Button } from '../components/Button'
+import { AppShell, BarTitle } from '../components/AppShell'
 import { Icon } from '../components/Icon'
 import { ThermalCameraView } from '../components/ThermalCameraView'
 import { RobotStatus } from './parts'
@@ -33,7 +34,7 @@ export function ThermalScreen() {
       nav={scan !== null}
       action={
         scan ? null : (
-          <BarAction icon="back" label="BACK" sublabel="To the start" id="thermal-back" onPress={() => navigateTo('ready')} />
+          <Button size="bar" icon="back" label="BACK" sublabel="To the start" id="thermal-back" onPress={() => navigateTo('ready')} />
         )
       }
       contextTone={lost && count > 0 ? 'alert' : 'surface'}

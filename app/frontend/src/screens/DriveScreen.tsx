@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AppShell, BarAction } from '../components/AppShell'
+import { AppShell } from '../components/AppShell'
 import { Button } from '../components/Button'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloorMap, heatColour } from '../components/FloorMap'
@@ -14,7 +14,7 @@ import { store } from '../state/store'
 import { thermalFeed, useThermal } from '../state/thermal'
 import { useNow, useRobot, useScout } from '../state/useScout'
 import { SPEED } from '../robot/types'
-import { HOME_LABELS } from '../config'
+import { CORNER_VIEW_FOOTPRINT, HOME_LABELS, JOYSTICK_PAD_WIDTH } from '../config'
 
 /** Which picture fills the stage, or null for both side by side. */
 type Enlarged = 'thermal' | 'visible' | null
@@ -62,6 +62,7 @@ export function DriveScreen() {
       home={home}
       state={lost ? 'frozen' : 'live'}
       compact={compact}
+      reserveTopRight={compact ? null : CORNER_VIEW_FOOTPRINT}
     />
   )
 
@@ -79,22 +80,24 @@ export function DriveScreen() {
         rail={<FloorPicker floors={floors} selectedFloor={selectedFloor} robotFloor={robot?.floor} />}
         action={
           <>
-            <BarAction
+            <Button
+              size="bar"
               icon="home"
               label="SET HOME"
               sublabel={!canDrive ? `${sourceLabel}: no robot` : lost ? 'No signal' : 'Saves this spot'}
-              tone="home"
+              variant="home"
               disabled={!canDrive || lost}
               id="set-home"
               onPress={() => store.openSheet('saveHome')}
             />
-            <BarAction
+            <Button
+              size="bar"
               icon="home"
               label="RETURN HOME"
               sublabel={
                 !canDrive ? `${sourceLabel}: no robot` : !home ? 'Save Home first' : lost ? 'No signal' : 'Sends it back'
               }
-              tone="home"
+              variant="home"
               disabled={!canDrive || !home || lost}
               id="return-home-drive"
               onPress={() => store.returnHome()}
@@ -103,12 +106,12 @@ export function DriveScreen() {
         }
         control={
           <>
-            <div className="flex gap-1 rounded-button bg-surface-muted p-1.5" role="group" aria-label="Speed">
+            <div className="flex shrink-0 gap-1 rounded-button bg-surface-muted p-1.5" role="group" aria-label="Speed">
               {(['slow', 'fast'] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
-                  className={`flex min-h-target min-w-28 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
+                  className={`flex min-h-target min-w-24 flex-col items-center justify-center gap-0.5 rounded-chip text-label font-bold ${
                     speed === s
                       ? 'bg-floor-selected-bg text-floor-selected-text'
                       : 'bg-surface text-text-secondary'
@@ -122,8 +125,7 @@ export function DriveScreen() {
               ))}
             </div>
             <Joystick
-              size={116}
-              width={168}
+              width={JOYSTICK_PAD_WIDTH}
               disabled={lost || !canDrive}
               onCommand={(forward, turn) => store.drive(forward, turn)}
               onRelease={() => store.releaseDrive()}
@@ -149,7 +151,7 @@ export function DriveScreen() {
           {/* Corner view: tap to swap the big and small views. */}
           <button
             type="button"
-            className="absolute right-4 top-4 z-10 h-corner-height w-corner-width overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
+            className="absolute right-corner-margin top-corner-margin z-10 h-corner-height w-corner-width overflow-hidden rounded-panel border-2 border-surface bg-map-background p-0"
             aria-label={swapped ? 'Show the camera full screen' : 'Show the map full screen'}
             onClick={() => setSwapped((s) => !s)}
           >

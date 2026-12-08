@@ -82,7 +82,7 @@ export function Joystick({
   return (
     <div
       ref={padRef}
-      className={`relative flex touch-none items-center justify-center border-2 bg-surface-muted ${
+      className={`relative flex shrink-0 touch-none items-center justify-center border-2 bg-surface-muted ${
         width ? 'rounded-button' : 'rounded-full'
       } ${disabled ? 'border-dashed border-disabled-border' : 'border-divider'}`}
       style={{ width: padWidth, height: size }}

@@ -124,8 +124,10 @@ export function PresenceLine({
         <Icon name={who.someone ? 'warning' : 'thermal'} size={compact ? 26 : 30} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className={`truncate font-bold leading-tight ${compact ? 'text-body' : 'text-bar-title'}`}>{who.title}</span>
-        <span className="truncate text-caption font-semibold text-text-secondary">{who.detail}</span>
+        {/* Wraps rather than truncates: whether someone is in there must
+            never be cut to "No perso…" when the bar is narrow. */}
+        <span className={`font-bold leading-tight ${compact ? 'text-body' : 'text-bar-title'}`}>{who.title}</span>
+        <span className="text-caption font-semibold leading-snug text-text-secondary">{who.detail}</span>
       </span>
     </div>
   )

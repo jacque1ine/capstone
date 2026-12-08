@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { Button } from './Button'
-import { Icon, type IconName } from './Icon'
 import { NavBar } from './NavBar'
 import { store } from '../state/store'
 
@@ -35,7 +34,7 @@ export function AppShell({
       <header className="flex h-top-bar shrink-0 items-stretch border-b border-divider bg-surface">
         <StopCell />
         <div
-          className={`flex min-w-0 flex-1 items-center gap-4 border-r border-divider px-7 ${
+          className={`flex min-w-0 flex-1 items-center gap-4 border-r border-divider px-5 ${
             contextTone === 'alert' ? 'bg-stop text-on-stop' : ''
           }`}
         >
@@ -54,7 +53,7 @@ export function AppShell({
       </div>
 
       {nav || action || control ? (
-        <footer className="flex h-bottom-bar shrink-0 items-center justify-between gap-4 border-t border-divider bg-surface px-4 py-2">
+        <footer className="flex h-bottom-bar shrink-0 items-center justify-between gap-gap border-t border-divider bg-surface px-4 py-2">
           <div className="flex min-w-0 flex-1 items-center gap-gap">{action}</div>
           {nav ? <NavBar /> : null}
           <div className="flex min-w-0 flex-1 items-center justify-end gap-gap">{control}</div>
@@ -120,50 +119,5 @@ export function BarTitle({
         </div>
       ) : null}
     </div>
-  )
-}
-
-export function BarAction({
-  icon,
-  label,
-  sublabel,
-  tone = 'secondary',
-  disabled = false,
-  onPress,
-  id,
-}: {
-  icon: IconName
-  label: string
-  sublabel?: string
-  tone?: 'secondary' | 'home' | 'primary'
-  disabled?: boolean
-  onPress?: () => void
-  id?: string
-}) {
-  const look = disabled
-    ? 'border-dashed border-disabled-border bg-disabled-bg text-disabled-text'
-    : tone === 'home'
-      ? 'border-home bg-surface text-home'
-      : tone === 'primary'
-        ? 'border-robot-outline bg-primary text-on-primary'
-        : 'border-divider bg-surface text-text'
-
-  return (
-    <button
-      type="button"
-      className={`flex h-critical min-w-0 items-center gap-3.5 whitespace-nowrap rounded-button border-2 px-4 text-left text-label font-bold ${look}`}
-      disabled={disabled}
-      aria-disabled={disabled}
-      onClick={() => !disabled && onPress?.()}
-      data-control={id}
-    >
-      <Icon name={icon} size={24} />
-      <span className="flex min-w-0 flex-col">
-        {label}
-        {sublabel ? (
-          <span className={`text-caption font-semibold ${disabled ? '' : 'opacity-80'}`}>{sublabel}</span>
-        ) : null}
-      </span>
-    </button>
   )
 }

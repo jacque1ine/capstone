@@ -21,6 +21,7 @@ export function FloorMap({
   state = 'live',
   showHeat = true,
   compact = false,
+  reserveTopRight = null,
 }: {
   map: FloorMapData | null
   pose: Pose | null
@@ -29,6 +30,8 @@ export function FloorMap({
   showHeat?: boolean
   /** Small view, e.g. the corner map on Drive: no room is needed for panels. */
   compact?: boolean
+  /** A box floating over the stage's top-right corner that the floor must stay clear of. */
+  reserveTopRight?: { width: number; height: number } | null
 }) {
   // The map is drawn at whatever size it actually has, so one layout covers
   // every iPad, split screen and desktop browser.
@@ -47,19 +50,29 @@ export function FloorMap({
   const view = useMemo(() => {
     if (!map) return null
     // Fit the floor into the screen, leaving room for the floating panels.
-    const inset = compact
+    const base = compact
       ? { left: COMPACT_MAP_INSET, right: COMPACT_MAP_INSET, top: COMPACT_MAP_INSET, bottom: COMPACT_MAP_INSET }
       : mapInsetsFor(width, height)
-    const availableW = width - inset.left - inset.right
-    const availableH = height - inset.top - inset.bottom
-    const scale = Math.min(availableW / map.bounds.w, availableH / map.bounds.h)
+    const fit = (inset: typeof base) => {
+      const availableW = width - inset.left - inset.right
+      const availableH = height - inset.top - inset.bottom
+      return { inset, availableW, availableH, scale: Math.min(availableW / map.bounds.w, availableH / map.bounds.h) }
+    }
+    // Keep clear of the reserved corner by giving up width or height,
+    // whichever leaves the floor larger.
+    const { inset, availableW, availableH, scale } = reserveTopRight
+      ? [
+          fit({ ...base, right: base.right + reserveTopRight.width }),
+          fit({ ...base, top: base.top + reserveTopRight.height }),
+        ].reduce((a, b) => (b.scale > a.scale ? b : a))
+      : fit(base)
     const originX = inset.left + (availableW - map.bounds.w * scale) / 2
     const originY = inset.top + (availableH - map.bounds.h * scale) / 2
     // y is flipped: ROS y points up, SVG y points down.
     const toX = (x: number) => originX + (x - map.bounds.x) * scale
     const toY = (y: number) => originY + (map.bounds.h - (y - map.bounds.y)) * scale
     return { scale, toX, toY }
-  }, [map, width, height, compact])
+  }, [map, width, height, compact, reserveTopRight])
 
   if (!map || !view) {
     return (

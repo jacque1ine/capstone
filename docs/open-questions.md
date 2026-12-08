@@ -117,6 +117,15 @@ against the rule that heat never reuses STOP red (specs.md 3).
 **The hold length for END SCAN is 1.5 s** because the brief says so. It has
 not been tried with structural gloves on.
 
+**Following and Moved floors sit in the bottom bar, not the floor rail.** The
+brief puts "Robot moved floors" near the floor rail. On an iPad Air (1180 ×
+820) the rail is too short for the floor buttons at 116 pt plus those two, and
+with four floors it is too short on the 11-inch iPad Pro as well.
+
+> On the Map screen they are the bottom bar's right-hand controls, where Drive
+> keeps its speed and joystick. The rail holds only floors, on Map and on
+> Drive. Needs an entry in the Decisions log if the team keeps it.
+
 **Topic names are unconfirmed.** `src/robot/RosRobotLink.ts` lists the usual
 TurtleBot4 names with `confirmed: false` and the commands to check them on the
 robot. Nothing is coded against them yet.

@@ -23,6 +23,8 @@ export const REFERENCE_SIZE = { width: 1194, height: 834 } as const
 export const CORNER_VIEW = layout.cornerView
 
 export const JOYSTICK_SIZE = layout.joystick.size
+/** The Drive pad's width: wider than tall, so its label fits inside the bottom bar. */
+export const JOYSTICK_PAD_WIDTH = layout.joystick.width
 export const JOYSTICK_KNOB_RATIO = layout.joystick.knobRatio
 
 /**
@@ -36,6 +38,15 @@ export const MAP_INSETS = {
   right: layout.mapInset,
   top: layout.mapInset,
   bottom: layout.mapInset,
+} as const
+
+/**
+ * The room the Drive corner view takes from the top-right of the stage,
+ * margin included, so a full-size map can be drawn clear of it.
+ */
+export const CORNER_VIEW_FOOTPRINT = {
+  width: CORNER_VIEW.width + CORNER_VIEW.margin,
+  height: CORNER_VIEW.height + CORNER_VIEW.margin,
 } as const
 
 /** The corner view has nothing floating over it, so it needs less. */
