@@ -49,6 +49,28 @@ export function rasterise(grid: OccupancyGrid): string | null {
   return canvas.toDataURL('image/png')
 }
 
+/** Whether a circle at (x, y) touches an occupied cell or reaches past the grid's edge. */
+export function circleHitsWall(grid: OccupancyGrid, x: number, y: number, radius: number): boolean {
+  const { origin, resolution, width, height, data } = grid
+  const minCol = Math.floor((x - radius - origin.x) / resolution)
+  const maxCol = Math.floor((x + radius - origin.x) / resolution)
+  const minRow = Math.floor((y - radius - origin.y) / resolution)
+  const maxRow = Math.floor((y + radius - origin.y) / resolution)
+  if (minCol < 0 || minRow < 0 || maxCol >= width || maxRow >= height) return true
+
+  for (let row = minRow; row <= maxRow; row++) {
+    for (let col = minCol; col <= maxCol; col++) {
+      if (data[row * width + col] < OCCUPIED) continue
+      const left = origin.x + col * resolution
+      const bottom = origin.y + row * resolution
+      const dx = x - Math.min(Math.max(x, left), left + resolution)
+      const dy = y - Math.min(Math.max(y, bottom), bottom + resolution)
+      if (dx * dx + dy * dy < radius * radius) return true
+    }
+  }
+  return false
+}
+
 function rgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
