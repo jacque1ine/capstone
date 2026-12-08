@@ -83,7 +83,31 @@ export type FloorMapData = {
   breadcrumbs: { x: number; y: number }[]
   /** Thermal readings projected onto the floor. */
   heat: HeatPoint[]
+  /** People found by the camera and radar, where the link places them. */
+  people?: PersonMark[]
   coverage: 'none' | 'partial' | 'mapped'
+}
+
+/**
+ * Somebody the robot's sensors found, placed on the map.
+ *
+ * The thermal camera gives the direction, the LiDAR the distance in that
+ * direction, and the radar confirms it and adds breathing when the robot is
+ * still. A mark stays where the person was last seen and says how long ago.
+ */
+export type PersonMark = {
+  id: number
+  x: number
+  y: number
+  seenBy: ('camera' | 'radar')[]
+  /** False when only the radar saw them: the distance is known, the direction is not. */
+  located: boolean
+  /** Seen within the last few seconds. */
+  inView: boolean
+  /** Seconds since they were last seen. */
+  seenAgo: number
+  /** Breaths a minute from the radar, or null where it has no reliable reading. */
+  breathing: number | null
 }
 
 export type HomePoint = {

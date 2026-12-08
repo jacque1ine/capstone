@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { gridBounds, rasterise } from '../robot/occupancy'
-import type { FloorMapData, HomePoint, Pose } from '../robot/types'
+import type { FloorMapData, HomePoint, PersonMark, Pose } from '../robot/types'
 import { color } from '../styles/tokens'
 import { useElementSize } from '../lib/useElementSize'
 import {
@@ -8,6 +8,7 @@ import {
   HEAT_RADIUS_M,
   HEAT_SCALE_RANGE_C,
   HEAT_TRAIL,
+  PERSON_MARK_RADIUS_M,
   REFERENCE_SIZE,
   ROBOT_RADIUS_M,
   mapInsetsFor,
@@ -270,6 +271,22 @@ export function FloorMap({
           />
         ))}
 
+        {/* People: a figure in a ring, never colour alone. Dashed once out of view. */}
+        {(map.people ?? []).map((p) => (
+          <g key={`p${p.id}`} opacity={p.inView ? 1 : 0.6} data-person={p.id}>
+            <circle
+              cx={toX(p.x)}
+              cy={toY(p.y)}
+              r={personRadius(scale)}
+              fill={color.surface}
+              stroke={color.text}
+              strokeWidth={3}
+              strokeDasharray={p.inView && p.located ? undefined : '5 4'}
+            />
+            <path d={figurePath(toX(p.x), toY(p.y), personRadius(scale))} fill={color.text} />
+          </g>
+        ))}
+
         {/* Home */}
         {home && home.floor === map.floor ? (
           <g>
@@ -316,6 +333,21 @@ export function FloorMap({
           </g>
         ) : null}
       </svg>
+
+      {compact
+        ? null
+        : (map.people ?? []).map((p) => (
+            <div
+              key={p.id}
+              className="pointer-events-none absolute -translate-x-1/2 whitespace-nowrap rounded-chip border-2 border-text bg-surface px-3 py-1 text-caption font-bold text-text"
+              style={{
+                left: `${(toX(p.x) / width) * 100}%`,
+                top: `${((toY(p.y) + personRadius(scale) + 6) / height) * 100}%`,
+              }}
+            >
+              {personLabel(p)}
+            </div>
+          ))}
 
       {home && home.floor === map.floor && !compact ? (
         <div
@@ -384,6 +416,34 @@ function arrowPath(cx: number, cy: number, theta: number, r: number): string {
   const left = [cx + Math.cos(a + 2.4) * r, cy + Math.sin(a + 2.4) * r]
   const right = [cx + Math.cos(a - 2.4) * r, cy + Math.sin(a - 2.4) * r]
   return `M ${tip[0]} ${tip[1]} L ${left[0]} ${left[1]} L ${right[0]} ${right[1]} Z`
+}
+
+function personRadius(scale: number): number {
+  return clamp(PERSON_MARK_RADIUS_M * scale, 14, 24)
+}
+
+/** A head and shoulders, sized to sit inside the ring. */
+function figurePath(cx: number, cy: number, r: number): string {
+  const head = r * 0.26
+  const top = cy - r * 0.5
+  const w = r * 0.5
+  return (
+    `M ${cx - head} ${top} a ${head} ${head} 0 1 0 ${2 * head} 0 a ${head} ${head} 0 1 0 ${-2 * head} 0 Z ` +
+    `M ${cx - w} ${cy + r * 0.55} v ${-r * 0.25} a ${w} ${r * 0.45} 0 0 1 ${2 * w} 0 v ${r * 0.25} Z`
+  )
+}
+
+/** What the mark says: who saw them, and how long ago once they are out of view. */
+export function personLabel(p: PersonMark): string {
+  if (!p.inView) return `Person · seen ${age(p.seenAgo)} ago`
+  const by = p.seenBy.length === 2 ? 'camera and radar' : p.seenBy[0] === 'radar' ? 'radar' : 'camera'
+  const where = p.located ? '' : ' · direction not known'
+  const breathing = p.breathing === null ? '' : ` · breathing ${Math.round(p.breathing)}/min`
+  return `Person · ${by}${where}${breathing}`
+}
+
+function age(seconds: number): string {
+  return seconds < 90 ? `${Math.round(seconds)} s` : `${Math.round(seconds / 60)} min`
 }
 
 function pinPath(x: number, y: number): string {

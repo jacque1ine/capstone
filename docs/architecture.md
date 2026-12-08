@@ -56,6 +56,13 @@ Grid dimensions, resolution and origin come from the ROS occupancy message.
 Robot positions use metres and headings use radians. The thermal and radar
 feeds poll their own Pi services.
 
+The Pi lidar map source (`PiMapRobotLink`) is read-only too. It polls the
+Pi's `/api/map/grid` for the occupancy grid the Pi builds from its RPLIDAR,
+the robot's position on it, and the people the Pi has placed on the map: the
+thermal camera gives a person's direction, the LiDAR the distance that way,
+and the radar confirms it and adds breathing while the robot is still. Ending
+a scan clears the map on the Pi as well as in the app.
+
 - Joystick release sends one zero-speed `/cmd_vel`. The bridge watchdog stops
   the tracks when commands stop arriving, including when an iPad loses its link.
 - STOP sends `/scout/stop`. The UGV01 bridge also briefly blocks drive commands

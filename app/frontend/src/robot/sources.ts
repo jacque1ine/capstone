@@ -3,7 +3,8 @@ import { FakeRobotLink } from './FakeRobotLink'
 import { RecordedRobotLink } from './RecordedRobotLink'
 import { FeedRobotLink } from './FeedRobotLink'
 import { BridgeRobotLink } from './BridgeRobotLink'
-import { ROBOT_URL } from '../config'
+import { PiMapRobotLink } from './PiMapRobotLink'
+import { PI_MAP_URL, ROBOT_URL } from '../config'
 
 export const SOURCES = [
   {
@@ -26,6 +27,11 @@ export const SOURCES = [
     label: 'UGV01 robot',
     detail: 'The real robot, driven through the bridge on the laptop.',
   },
+  {
+    id: 'pi',
+    label: 'Pi lidar map',
+    detail: 'The Pi’s LiDAR map, with people from the camera and radar.',
+  },
 ] as const
 
 export type SourceId = (typeof SOURCES)[number]['id']
@@ -38,6 +44,7 @@ export function createLink(id: SourceId): RobotLink {
   if (id === 'recorded') return new RecordedRobotLink()
   if (id === 'live') return new FeedRobotLink(liveFeedUrl())
   if (id === 'ugv01') return new BridgeRobotLink(ugv01Url())
+  if (id === 'pi') return new PiMapRobotLink(PI_MAP_URL)
   return new FakeRobotLink()
 }
 

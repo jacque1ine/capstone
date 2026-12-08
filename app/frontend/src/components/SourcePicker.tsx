@@ -19,7 +19,7 @@ export function SourcePicker() {
               key={option.id}
               type="button"
               aria-pressed={selected}
-              className={`flex min-h-target w-64 flex-col gap-1 rounded-button border-2 px-4 py-3 text-left ${
+              className={`flex min-h-target w-52 flex-col gap-1 rounded-button border-2 px-4 py-3 text-left ${
                 selected
                   ? 'border-robot-outline bg-floor-selected-bg text-floor-selected-text'
                   : 'border-divider bg-surface text-text'

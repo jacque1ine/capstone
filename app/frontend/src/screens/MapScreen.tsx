@@ -75,7 +75,10 @@ export function MapScreen() {
             state={lost ? 'frozen' : 'live'}
           />
         </div>
-        <Legend showHeatSeen={map?.heat.some((h) => h.kind === 'seen') ?? false} />
+        <Legend
+          showHeatSeen={map?.heat.some((h) => h.kind === 'seen') ?? false}
+          showPeople={(map?.people?.length ?? 0) > 0}
+        />
       </AppShell>
 
       <FloorConfirmSheet floors={floors} open={sheet === 'floorConfirm'} />
