@@ -9,6 +9,7 @@ import {
   HEAT_SCALE_RANGE_C,
   HEAT_TRAIL,
   REFERENCE_SIZE,
+  ROBOT_RADIUS_M,
   mapInsetsFor,
 } from '../config'
 
@@ -303,7 +304,7 @@ export function FloorMap({
             <circle
               cx={toX(pose.x)}
               cy={toY(pose.y)}
-              r={clamp(0.17 * scale, 9, 20)}
+              r={clamp(ROBOT_RADIUS_M * scale, 9, 20)}
               fill={color.robot}
               stroke={color.robotOutline}
               strokeWidth={2.5}
