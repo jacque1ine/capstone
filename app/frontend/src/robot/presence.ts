@@ -1,4 +1,4 @@
-import { RADAR_STILL } from '../config'
+import { RADAR_HOLD_S, RADAR_STILL } from '../config'
 import type { RadarPerson, RadarState } from './RadarFeed'
 import type { ThermalCamera } from './ThermalFeed'
 import type { Pose } from './types'
@@ -18,24 +18,16 @@ type CameraView = Pick<ThermalCamera, 'people' | 'warmBodies' | 'peopleFromModel
  *   readings cannot be used right now (see usableRadarPeople).
  */
 export function presence(camera: CameraView | null, radar: readonly RadarPerson[] | null): Presence {
-  // Kept short: this shares the top bar with the temperature readout.
-  const away = radar && radar.length > 0 ? `${radar[0].distance.toFixed(1)} m` : null
-  const nearest = away && `${away} away`
+  // Which sensor found them does not matter to the crew: only that someone is
+  // there, how many where the camera can count them, and how far where the radar can tell.
   const seen = camera?.people.length ?? 0
-
-  if (seen > 0) {
+  const nearest = radar && radar.length > 0 ? radar[0].distance : null
+  if (seen > 0 || (camera?.warmBodies ?? 0) > 0 || nearest !== null) {
     return {
       someone: true,
-      title: `${seen} ${seen === 1 ? 'person' : 'people'} seen`,
-      detail: nearest ? `Radar: ${nearest}` : 'Person detector',
+      title: seen > 1 ? `${seen} people detected` : 'Person detected',
+      detail: nearest !== null ? `${nearest.toFixed(1)} m away` : 'In camera view',
     }
-  }
-  // Radar only: hidden from the camera by smoke or furniture, or out of view.
-  if (nearest) {
-    return { someone: true, title: 'Someone in range', detail: `Radar only · ${away}` }
-  }
-  if (camera && camera.warmBodies > 0) {
-    return { someone: true, title: 'Warm body in view', detail: 'Thermal camera' }
   }
   if (!camera && !radar) {
     return { someone: false, title: 'No person check', detail: 'No thermal camera' }
@@ -44,7 +36,7 @@ export function presence(camera: CameraView | null, radar: readonly RadarPerson[
     someone: false,
     title: 'Nobody seen',
     detail: !camera
-      ? 'Radar only'
+      ? 'No thermal camera'
       : radar
         ? 'Camera and radar'
         : camera.peopleFromModel
@@ -81,4 +73,23 @@ export class Stillness {
 function moved(a: Pose, b: Pose): boolean {
   const turn = Math.abs(Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta)))
   return Math.hypot(b.x - a.x, b.y - a.y) > RADAR_STILL.driftM || turn > RADAR_STILL.driftRad
+}
+
+/** Keeps the radar's last people for RADAR_HOLD_S after they drop out, so the line does not flicker. */
+export class RadarHold {
+  private last: RadarPerson[] = []
+  private at = 0
+
+  update(people: RadarPerson[] | null, now: number): RadarPerson[] | null {
+    if (people === null) {
+      this.last = []
+      return null
+    }
+    if (people.length > 0) {
+      this.last = people
+      this.at = now
+      return people
+    }
+    return now - this.at < RADAR_HOLD_S * 1000 ? this.last : people
+  }
 }

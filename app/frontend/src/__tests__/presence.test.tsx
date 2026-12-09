@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { PresenceLine } from '../components/ThermalCameraView'
-import { RADAR_STILL } from '../config'
-import { Stillness, presence, usableRadarPeople } from '../robot/presence'
+import { RADAR_HOLD_S, RADAR_STILL } from '../config'
+import { RadarHold, Stillness, presence, usableRadarPeople } from '../robot/presence'
 import type { RadarPerson, RadarState } from '../robot/RadarFeed'
 import { ROUTES } from '../state/navigation'
 
@@ -36,30 +36,26 @@ function radar(patch: Partial<RadarState> = {}): RadarState {
 
 describe('who is in view', () => {
   test('the camera alone', () => {
-    expect(presence(oneSeen, null)).toMatchObject({ someone: true, title: '1 person seen' })
+    expect(presence(oneSeen, null)).toEqual({ someone: true, title: 'Person detected', detail: 'In camera view' })
     expect(presence(nobody, null)).toMatchObject({ someone: false, title: 'Nobody seen' })
-    expect(presence({ ...nobody, warmBodies: 1 }, null)).toMatchObject({ someone: true, title: 'Warm body in view' })
+    expect(presence({ ...nobody, warmBodies: 1 }, null)).toMatchObject({ someone: true, title: 'Person detected' })
+    expect(presence({ ...oneSeen, people: [...oneSeen.people, ...oneSeen.people] }, null).title).toBe(
+      '2 people detected',
+    )
   })
 
-  test('the radar adds a distance to a person the camera sees', () => {
-    expect(presence(oneSeen, [person(2.34)])).toEqual({
-      someone: true,
-      title: '1 person seen',
-      detail: 'Radar: 2.3 m away',
-    })
+  test('the radar adds how far away they are', () => {
+    expect(presence(oneSeen, [person(2.34)])).toEqual({ someone: true, title: 'Person detected', detail: '2.3 m away' })
+    expect(presence({ ...nobody, warmBodies: 2 }, [person(0.56)]).detail).toBe('0.6 m away')
   })
 
-  test('the radar finds someone the camera cannot see', () => {
-    expect(presence(nobody, [person(4)])).toEqual({
-      someone: true,
-      title: 'Someone in range',
-      detail: 'Radar only · 4.0 m',
-    })
+  test('the radar finds someone the camera cannot see, without saying which sensor', () => {
+    expect(presence(nobody, [person(4)])).toEqual({ someone: true, title: 'Person detected', detail: '4.0 m away' })
   })
 
   test('"nobody" says which sensors looked', () => {
     expect(presence(nobody, []).detail).toBe('Camera and radar')
-    expect(presence(null, []).detail).toBe('Radar only')
+    expect(presence(null, []).detail).toBe('No thermal camera')
     expect(presence({ ...nobody, peopleFromModel: false }, null).detail).toBe('No person detector')
   })
 
@@ -95,6 +91,23 @@ describe('when the radar counts', () => {
   })
 })
 
+describe('radar people do not flicker', () => {
+  test('a person stays for RADAR_HOLD_S after the radar drops them', () => {
+    const hold = new RadarHold()
+    const someone = [person(1.4)]
+    expect(hold.update(someone, 0)).toBe(someone)
+    expect(hold.update([], RADAR_HOLD_S * 1000 - 1)).toBe(someone)
+    expect(hold.update([], RADAR_HOLD_S * 1000)).toEqual([])
+  })
+
+  test('nothing is held once the radar stops counting, e.g. the robot drives off', () => {
+    const hold = new RadarHold()
+    hold.update([person(1.4)], 0)
+    expect(hold.update(null, 100)).toBeNull()
+    expect(hold.update([], 200)).toEqual([])
+  })
+})
+
 describe('the radar has no UI of its own', () => {
   afterEach(cleanup)
 
@@ -104,7 +117,7 @@ describe('the radar has no UI of its own', () => {
 
   test('who is in view is a reading, not a button', () => {
     render(<PresenceLine presence={presence(oneSeen, [person(2)])} />)
-    expect(screen.getByRole('status').textContent).toContain('1 person seen')
+    expect(screen.getByRole('status').textContent).toContain('Person detected')
     expect(screen.queryByRole('button')).toBeNull()
   })
 })

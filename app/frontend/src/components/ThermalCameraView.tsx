@@ -1,4 +1,6 @@
+import { CameraImage } from './CameraImage'
 import { Icon } from './Icon'
+import { sideways, upright } from '../robot/cameraRotation'
 import { presence, type Presence } from '../robot/presence'
 import type { ThermalCamera, ThermalHotspotKind } from '../robot/ThermalFeed'
 
@@ -96,12 +98,12 @@ export function ThermalDetails({
 
 function Picture({ src, label, frozen }: { src: string; label: string; frozen: boolean }) {
   return (
-    <figure className="relative m-0 self-start overflow-hidden rounded-chip bg-camera-background">
-      <img
-        src={src}
-        alt={label}
-        className={`block aspect-4/3 w-full object-cover ${frozen ? 'opacity-50 grayscale' : ''}`}
-      />
+    <figure
+      className={`relative m-0 self-start overflow-hidden rounded-chip bg-camera-background ${
+        sideways() ? 'aspect-3/4' : 'aspect-4/3'
+      }`}
+    >
+      <CameraImage src={src} alt={label} fit="cover" className={frozen ? 'opacity-50 grayscale' : ''} />
       <figcaption className="absolute bottom-2 left-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold">
         {label}
       </figcaption>
@@ -143,7 +145,8 @@ function Reading({ label, value }: { label: string; value: string }) {
 }
 
 /** "top left", "middle centre": where in the picture, in words. */
-function where(centre: { x: number; y: number }): string {
+function where(point: { x: number; y: number }): string {
+  const centre = upright(point)
   const row = centre.y < 1 / 3 ? 'top' : centre.y > 2 / 3 ? 'bottom' : 'middle'
   const column = centre.x < 1 / 3 ? 'left' : centre.x > 2 / 3 ? 'right' : 'centre'
   return `${row} ${column}`

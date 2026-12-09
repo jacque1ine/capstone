@@ -94,15 +94,17 @@ camera (`robot/PiRadarFeed.ts`, server in `experiments/xm125-radar/radard.py`).
 Everything said above about the thermal route applies: it goes over the
 internet by default, the address is public with no login, and it is not
 through rosbridge. The radar only supplements the camera's person detection
-(`robot/presence.ts`): on Drive, "who is in view" adds the nearest distance
-when the camera sees someone, and says "Someone in range" when only the radar
-does. On top of that:
+(`robot/presence.ts`): on Drive, "who is in view" says "Person detected"
+whichever sensor found them, with the radar's nearest distance when it has
+one. It never says which sensor it was. On top of that:
 
 > - **Only while the robot is still.** The radar finds people by what moves,
 >   so while the robot drives, walls look like people. Its readings count only
->   after the robot has held still for `RADAR_STILL.forS` (4 s, a placeholder
+>   after the robot has held still for `RADAR_STILL.forS` (2 s, a placeholder
 >   in `src/config/placeholders.ts`). Until then, and whenever the radar is
 >   unreachable or simulated, the answer is the camera's alone.
+>   A person the radar finds stays on screen for `RADAR_HOLD_S` (2 s) after
+>   it last reports them, because its readings flicker.
 > - **Distance only.** The radar has one antenna, so it cannot tell left from
 >   right, and nothing from it can be placed on the floor map until the sensor
 >   sweeps (a servo, or the robot turning) or a second one is added.

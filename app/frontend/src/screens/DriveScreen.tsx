@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { AppShell } from '../components/AppShell'
 import { Button } from '../components/Button'
+import { CameraImage } from '../components/CameraImage'
 import { ChoiceTile } from '../components/ChoiceTile'
 import { FloorMap, heatColour } from '../components/FloorMap'
 import { Icon } from '../components/Icon'
@@ -229,7 +230,7 @@ function CameraView({
   if (picture && small) {
     return (
       <div className={`absolute inset-0 overflow-hidden bg-camera-background ${frozen ? 'opacity-50 grayscale' : ''}`}>
-        <img src={picture} alt="Thermal picture" className="absolute inset-0 size-full object-contain" />
+        <CameraImage src={picture} alt="Thermal picture" />
       </div>
     )
   }
@@ -257,11 +258,7 @@ function CameraView({
             data-control={`camera-${view.id}`}
             onClick={() => onToggle?.(view.id)}
           >
-            <img
-              src={view.src}
-              alt=""
-              className={`absolute inset-0 size-full object-contain ${frozen ? 'opacity-50 grayscale' : ''}`}
-            />
+            <CameraImage src={view.src} alt="" className={frozen ? 'opacity-50 grayscale' : ''} />
             {/* Bottom-left: the corner map covers the top-right. */}
             <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-xl bg-surface px-3 py-1.5 text-caption font-bold text-text">
               {view.label}

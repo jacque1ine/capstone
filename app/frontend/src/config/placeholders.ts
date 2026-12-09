@@ -42,7 +42,13 @@ export const RADAR_FEED_URL: string =
  * The radar only counts once the robot has held still this long: while it
  * moves, walls look like people. Placeholder; measure on the robot.
  */
-export const RADAR_STILL = { forS: 4, driftM: 0.02, driftRad: 0.035 } as const
+export const RADAR_STILL = { forS: 2, driftM: 0.02, driftRad: 0.035 } as const
+
+/**
+ * The radar's people flicker between readings (it answers every 0.5 s), so a
+ * person stays on screen this long after the radar last reported them, s.
+ */
+export const RADAR_HOLD_S = 2
 
 /** Fake robot starting state, for builds with no robot attached. */
 export const FAKE_ROBOT_START = {
@@ -116,5 +122,14 @@ export const HEAT_TRAIL = {
   markHalfAngleDeg: 18,
 } as const
 
-/** FLIR ONE Pro horizontal field of view, degrees (datasheet 55 x 43). Assumes it faces straight ahead. */
+/** FLIR ONE Pro field of view along the picture's long side, degrees (datasheet 55 x 43). Assumes it faces straight ahead. */
 export const THERMAL_HFOV_DEG = 55
+/** Along the short side, degrees. */
+export const THERMAL_VFOV_DEG = 43
+
+/**
+ * How far to turn the camera's pictures to stand them upright, degrees
+ * clockwise: 0, 90, 180 or 270.
+ */
+export const CAMERA_ROTATION_DEG: CameraRotation = 180
+export type CameraRotation = 0 | 90 | 180 | 270

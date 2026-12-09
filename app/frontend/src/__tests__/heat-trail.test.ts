@@ -2,12 +2,15 @@ import { describe, expect, test } from 'vitest'
 import { HeatTrail, heatSample, hottestHeat, markThreshold } from '../robot/heatTrail'
 import type { ThermalCamera, ThermalHotspot, ThermalState } from '../robot/ThermalFeed'
 import type { RobotState } from '../robot/types'
-import { HEAT_TRAIL, THERMAL_HFOV_DEG } from '../config'
+import { CAMERA_ROTATION_DEG, HEAT_TRAIL } from '../config'
+import { upright, uprightHfovDeg } from '../robot/cameraRotation'
 
 const NOW = 1_000_000
 
+/** A hotspot at `x` across the upright picture, placed where the turned camera reports it. */
 function hotspot(maxTemp: number, x = 0.5, kind: ThermalHotspot['kind'] = 'hot_object'): ThermalHotspot {
-  return { kind, isNew: true, centre: { x, y: 0.5 }, areaFraction: 0.05, meanTemp: maxTemp - 5, maxTemp }
+  const centre = upright({ x, y: 0.5 }, ((360 - CAMERA_ROTATION_DEG) % 360) as typeof CAMERA_ROTATION_DEG)
+  return { kind, isNew: true, centre, areaFraction: 0.05, meanTemp: maxTemp - 5, maxTemp }
 }
 
 function camera(patch: Partial<ThermalCamera> = {}): ThermalCamera {
@@ -96,7 +99,7 @@ describe('pairing a reading with the robot', () => {
   test('heat on the left of the picture is to the robot\'s left', () => {
     const left = camera({ hotspots: [hotspot(80, 0)] })
     const sample = heatSample(thermal(left), robot())
-    expect(sample?.bearing).toBeCloseTo(((THERMAL_HFOV_DEG / 2) * Math.PI) / 180)
+    expect(sample?.bearing).toBeCloseTo(((uprightHfovDeg() / 2) * Math.PI) / 180)
   })
 
   test('skips readings it cannot trust', () => {

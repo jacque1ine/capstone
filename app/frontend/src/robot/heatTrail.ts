@@ -1,4 +1,5 @@
-import { HEAT_TRAIL, THERMAL_HFOV_DEG } from '../config'
+import { HEAT_TRAIL } from '../config'
+import { upright, uprightHfovDeg } from './cameraRotation'
 import type { ThermalCamera, ThermalHotspot, ThermalState } from './ThermalFeed'
 import type { FloorId, HeatPoint, RobotState } from './types'
 
@@ -30,7 +31,7 @@ export function heatSample(thermal: ThermalState, robot: RobotState | null): Hea
   const heat = hottestHeat(camera)
   if (!heat) return null
 
-  const offAxis = (0.5 - heat.pictureX) * ((THERMAL_HFOV_DEG * Math.PI) / 180)
+  const offAxis = (0.5 - heat.pictureX) * ((uprightHfovDeg() * Math.PI) / 180)
   return {
     floor: robot.floor,
     x: robot.pose.x,
@@ -57,7 +58,7 @@ export function hottestHeat(camera: ThermalCamera): { temp: number; pictureX: nu
   )
   if (candidates.length > 0) {
     const hottest = candidates.reduce((a, b) => (b.maxTemp > a.maxTemp ? b : a))
-    return { temp: hottest.maxTemp, pictureX: hottest.centre.x }
+    return { temp: hottest.maxTemp, pictureX: upright(hottest.centre).x }
   }
   // Very hot but not outlined as a hotspot (e.g. fills the picture): mark it straight ahead.
   if (camera.maxTemp >= threshold && camera.maxTemp > HEAT_TRAIL.personMaxC) {

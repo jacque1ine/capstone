@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { RADAR_FEED_URL } from '../config'
 import { PiRadarFeed } from '../robot/PiRadarFeed'
 import type { RadarFeed, RadarPerson, RadarState } from '../robot/RadarFeed'
-import { Stillness, usableRadarPeople } from '../robot/presence'
+import { RadarHold, Stillness, usableRadarPeople } from '../robot/presence'
 import type { Pose } from '../robot/types'
 
 /**
@@ -25,5 +25,6 @@ export function useRadar(): RadarState {
 export function useRadarPeople(pose: Pose | null, now: number): RadarPerson[] | null {
   const radar = useRadar()
   const stillness = useRef(new Stillness())
-  return usableRadarPeople(radar, stillness.current.update(pose, now))
+  const hold = useRef(new RadarHold())
+  return hold.current.update(usableRadarPeople(radar, stillness.current.update(pose, now)), now)
 }
