@@ -19,6 +19,8 @@ Topics this bridge listens to (publish to them):
 
 Safety:
     - Watchdog: if no /cmd_vel arrives for WATCHDOG_S (0.3 s), the robot is stopped.
+      It is checked every WATCH_S (20 ms), and the stop goes out at once, not on the
+      next loop tick.
       The app also sends one zero on release; the watchdog covers it if that is lost.
     - Speeds are capped at MAX_SPEED (1.0 m/s, the UGV01's listed top speed).
     - STOP is its own command and also blocks driving for STOP_HOLD_S, so a
@@ -54,6 +56,8 @@ LOOP_HZ = 10          # how often the bridge reads the robot and sends a speed
 # gap longer than this while driving makes the robot pause, which is safe.
 WATCHDOG_S = 0.3
 STOP_HOLD_S = 0.5     # ignore drive commands for this long after STOP
+WATCH_S = 0.02        # how often to check whether the robot must stop now, between loop ticks
+RESEND_S = 0.5        # resend an unchanged speed this often; otherwise only changes are sent
 MAX_SPEED = 1.0       # m/s cap per track. Raised from the 0.31 spec limit for the UGV01 (2026-11-30)
 TRACK_WIDTH = 0.15    # m between track centres, measured on the UGV01 (2026-11-30)
 YAW_SIGN = 1          # set to -1 if the app's robot turns the opposite way to the real one
@@ -62,8 +66,8 @@ YAW_SIGN = 1          # set to -1 if the app's robot turns the opposite way to t
 #              The IMU's yaw was seen snapping back to the starting direction after turns.
 #   "imu"    - the yaw angle the driver board reports.
 HEADING_SOURCE = "tracks"
-TURN_SCALE = 1.0      # tracks slip when turning. Spin the robot one full turn and compare: if the
-                      # app shows only 300 deg for a real 360, set this to 360 / 300 = 1.2
+TURN_SCALE = 0.80     # tracks slip when turning: real turn / reported turn. Measured with
+                      # scripts/turn_check.py (2026-12-07): 6 turns of 81-88 deg read 101-116 deg.
 BATTERY_EMPTY_V = 9.0   # 3S Li-ion: robot may shut down near 9 V (Waveshare wiki)
 BATTERY_FULL_V = 12.6
 
@@ -168,6 +172,9 @@ class Bridge:
         self.v = self.w = 0.0
         self.volts = None
         self.robot_ok = False
+        self.sent = None             # track speeds last sent to the robot (None: not yet)
+        self.sent_at = 0.0
+        self.wake = asyncio.Event()  # set when the robot must stop before the next tick
 
     # -- commands from the app --
     def on_cmd_vel(self, msg):
@@ -183,7 +190,8 @@ class Bridge:
         self.cmd = (0.0, 0.0)
         self.cmd_time = 0.0
         self.stopped_until = time.time() + STOP_HOLD_S
-        self._safe_speed(0.0, 0.0)
+        if self._safe_speed(0.0, 0.0):
+            self.sent, self.sent_at = (0.0, 0.0), time.time()
 
     def track_speeds(self):
         """Left/right speeds for the current command, or zero if the watchdog has tripped."""
@@ -269,14 +277,37 @@ class Bridge:
         return {"/pose": self.pose_msg, "/odom": self.odom_msg,
                 "/battery_state": self.battery_msg}[topic](t)
 
+    async def send_speed(self):
+        """Send the track speeds if they changed, or if RESEND_S has passed."""
+        speeds = self.track_speeds()
+        if speeds == self.sent and time.time() - self.sent_at < RESEND_S:
+            return  # each request costs ~75 ms over Wi-Fi; skipping keeps the loop fast
+        if await asyncio.to_thread(self._safe_speed, *speeds):
+            self.sent, self.sent_at = speeds, time.time()
+
+    async def watch(self):
+        """Wake the loop as soon as the robot must stop (watchdog tripped, or a zero
+        command), instead of waiting for its next tick."""
+        while True:
+            await asyncio.sleep(WATCH_S)
+            if self.track_speeds() == (0.0, 0.0) and self.sent not in (None, (0.0, 0.0)):
+                self.wake.set()
+
     # -- main loop: read robot, send speed, publish --
     async def run(self):
+        watcher = asyncio.create_task(self.watch())
+        try:
+            await self.loop()
+        finally:
+            watcher.cancel()
+
+    async def loop(self):
         tick = 0
         period = 1.0 / LOOP_HZ
         while True:
             start = time.time()
-            left, right = self.track_speeds()
-            await asyncio.to_thread(self._safe_speed, left, right)
+            self.wake.clear()
+            await self.send_speed()
             try:
                 fb = await asyncio.to_thread(self.robot.feedback)
             except Exception as e:  # noqa: BLE001
@@ -295,7 +326,10 @@ class Bridge:
             else:
                 self.robot_ok = False
             tick += 1
-            await asyncio.sleep(max(0.0, period - (time.time() - start)))
+            try:  # sleep until the next tick, unless the robot must stop sooner
+                await asyncio.wait_for(self.wake.wait(), max(0.0, period - (time.time() - start)))
+            except asyncio.TimeoutError:
+                pass
 
 
 PUBLISHED = {"/pose", "/odom", "/battery_state"}

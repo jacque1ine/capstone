@@ -39,6 +39,9 @@ Full command list: Waveshare's `ugv_rpi` repo, notebook
 | `scripts/set_wifi.py`       | Makes the robot join another Wi-Fi network (2.4 GHz only) and keep its `UGV` hotspot.          |
 | `scripts/path_plot.py` | Drive with the arrow keys and watch the dead-reckoned path drawn live. Saves a CSV to `logs/`. Needs `matplotlib`. |
 | `scripts/pi_serial_test.py` | Same test as `wifi_test.py`, over the Pi's serial port. Needs `pyserial`.                      |
+| `scripts/drive.py` | Through the bridge: drives for a set time (default 0.2 m/s for 2 s), then stops. |
+| `scripts/stop_time.py` | Through the bridge: times how long the robot takes to stop and how far it rolls, against the 1 s spec. |
+| `scripts/turn_check.py` | Through the bridge: spins left and right and checks the heading's direction and, with a hand measurement, its accuracy. |
 
 Put the robot on a block so the tracks are off the ground for first runs.
 
@@ -95,9 +98,39 @@ Before relying on it, check the turning direction (`YAW_SIGN`) at the top of `br
 Heading comes from the tracks by default (`HEADING_SOURCE = "tracks"`): the bridge adds up
 turning from the speed difference between the two tracks. The IMU yaw was snapping back to the
 starting direction after turns, so it is kept only as an option (`"imu"`). Every 2 s the bridge
-prints both headings so they can be compared. Tracks slip when turning, so calibrate
-`TURN_SCALE`: spin the robot exactly one full turn, read the "tracks" number, and set
-`TURN_SCALE = 360 / that number`.
+prints both headings so they can be compared. Tracks slip when turning, so `TURN_SCALE`
+corrects it: real turn / reported turn. It is 0.80, from `scripts/turn_check.py` on
+2026-12-07, where the tracks over-read turns by about 25%. Re-run that script to check it.
+
+## Tests through the bridge
+
+`drive.py`, `stop_time.py` and `turn_check.py` in `scripts/` drive the robot
+through the bridge, the same way the app does. Start the bridge first, then run
+them from the repo root with the UGV01 environment (`ugv01/.venv/bin/python
+ugv01/scripts/<script>.py --help`). Add `--url ws://<ip>:9090/ws` if the bridge
+is on another machine. Each one stops the robot when it ends or on Ctrl-C, and
+the bridge stops it if the script dies. Give it clear floor anyway.
+
+**`stop_time.py`** drives until the tracks report the speed, then cuts the
+commands and times how long until `/odom` shows them at zero (accurate to about
+0.1 s, as `/odom` comes 10 times a second):
+
+| `--mode` | What it does | What it tests |
+|---|---|---|
+| `lost` (default) | Stops sending commands | The watchdog: the iPad or Wi-Fi dies mid-drive |
+| `release` | Sends one zero-speed command | Letting go of the joystick |
+| `stop` | Sends STOP | The STOP button |
+
+**`turn_check.py`** spins left, then right, until the bridge's heading has
+changed by `--angle` (default 90°). A left turn must increase the heading.
+To check the amount too, put tape on the floor along the robot's side before
+each turn, measure the real turn afterwards (protractor or phone compass) and
+type it in; the script prints the error. A steady error means `TURN_SCALE` in
+`bridge.py` needs adjusting. `--no-ask` checks the direction only.
+
+Both take `--runs` and `--csv ugv01/logs/<name>.csv` (`logs/` is not
+committed). With `bridge.py --fake` they only show the script works: the
+simulated robot is perfect.
 
 ## Batteries
 
