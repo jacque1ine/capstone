@@ -51,7 +51,8 @@ export function createLink(id: SourceId): RobotLink {
 export function liveFeedUrl(): string {
   const configured = import.meta.env.VITE_SYNTHETIC_WS
   if (configured) return configured
-  return `ws://${pageHost()}:9090/ws`
+  const protocol = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${protocol}//${pageHost()}:9090/ws`
 }
 
 export function ugv01Url(search: string = pageSearch()): string {

@@ -36,7 +36,14 @@ export class FeedRobotLink implements RobotLink {
   connect(): void {
     if (this.socket || this.reconnectTimer !== null) return
     log('feed.connect', { url: this.url })
-    const socket = new WebSocket(this.url)
+    let socket: WebSocket
+    try {
+      socket = new WebSocket(this.url)
+    } catch {
+      // A blocked or invalid URL fails before the browser installs socket handlers.
+      this.setConnected(false)
+      return
+    }
     this.socket = socket
 
     socket.onopen = () => {

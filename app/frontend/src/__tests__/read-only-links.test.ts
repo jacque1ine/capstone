@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { FeedRobotLink } from '../robot/FeedRobotLink'
+import { liveFeedUrl } from '../robot/sources'
 import { RecordedRobotLink } from '../robot/RecordedRobotLink'
 import startMap from '../../../../robot/mock/fixtures/detailed/map.sample.json'
 import endMap from '../../../../robot/mock/fixtures/detailed/map.revealed.json'
@@ -54,6 +55,26 @@ test('live snapshots change only on feed events, including a dropped connection'
   } finally {
     link.disconnect()
   }
+})
+
+test('the default live feed uses the transport allowed by the page', () => {
+  for (const [protocol, transport] of [['https:', 'wss:'], ['http:', 'ws:']]) {
+    vi.stubGlobal('window', { location: { protocol, hostname: 'feed.test' } })
+    expect(liveFeedUrl()).toBe(`${transport}//feed.test:9090/ws`)
+  }
+})
+
+test('a browser that refuses to open the live socket leaves the link disconnected', () => {
+  vi.stubGlobal('WebSocket', class {
+    constructor() {
+      throw new DOMException('Connection blocked', 'SecurityError')
+    }
+  })
+  const link = new FeedRobotLink('ws://feed.test/ws')
+  link.connect()
+  expect(link.isConnected()).toBe(false)
+  expect(link.getState()).toBeNull()
+  link.disconnect()
 })
 
 test('the recording follows the fixture route, reveals the room and loops', () => {
