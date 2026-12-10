@@ -133,3 +133,15 @@ robot. Nothing is coded against them yet.
 **No component gallery yet.** The design brief asks for a page showing every
 component in every state at 1194 × 834. Worth building before usability
 round 1.
+
+**The Pi lidar map is a second link, like the thermal and radar feeds.** It
+comes over HTTP from the Pi (`PI_MAP_URL`), not through rosbridge, and the Pi
+does not drive the robot, so this source cannot be used with the joystick.
+Replace it once the map and pose come from the robot's own bridge.
+
+**People on the map assume every sensor faces forward.** The Pi places a
+person using the camera's direction and the LiDAR's distance, which is only
+right if the camera, radar and LiDAR all point the same way on the robot. The
+mounting angles are settings on the Pi and have not been measured. People have
+been placed in simulation only, not yet with a real person in front of the
+robot. The source picker's tiles were narrowed to fit a fifth source.

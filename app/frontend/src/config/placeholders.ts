@@ -39,6 +39,19 @@ export const RADAR_FEED_URL: string =
   import.meta.env.VITE_RADAR_URL ?? 'https://flirpi.tail300ccd.ts.net/radar'
 
 /**
+ * Where the app finds the Pi's LiDAR map (the flir-pi server's /api/map/grid):
+ * the same Pi as the thermal camera. Override it with VITE_PI_MAP_URL.
+ * REPLACE once the map comes through rosbridge like the other robot sources.
+ */
+export const PI_MAP_URL: string = import.meta.env.VITE_PI_MAP_URL ?? THERMAL_FEED_URL
+
+/**
+ * A person mark on the map, metres: about a person's footprint. Placeholder;
+ * the real spread comes from the camera's alignment error (specs.md 3).
+ */
+export const PERSON_MARK_RADIUS_M = 0.3
+
+/**
  * The radar only counts once the robot has held still this long: while it
  * moves, walls look like people. Placeholder; measure on the robot.
  */
