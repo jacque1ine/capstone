@@ -14,11 +14,6 @@ import { clockTime, useRobot, useScout } from '../state/useScout'
  * takes the big slot and starting a new scan drops to a secondary button:
  * resuming is the 1 tap, because losing the map mid-call is the worse mistake.
  */
-/** A reading the link does not report shows as a dash, never as 0%. */
-function percent(value: number | null): string {
-  return value === null ? '—' : `${Math.round(value)}%`
-}
-
 export function ReadyScreen() {
   const { resumable } = useScout()
   const robot = useRobot()
@@ -60,48 +55,38 @@ export function ReadyScreen() {
         </>
       }
     >
-      <div className="bg-grid flex flex-1 flex-col items-center justify-center gap-2.5 px-20">
-        <div className="text-5xl font-bold tracking-tight">
-          {resumable ? 'Scan not ended' : 'Ready to scan'}
-        </div>
-        <div className="text-body font-semibold text-text-secondary">
-          {robot
-            ? `Robot battery ${percent(robot.robotBattery)} · thermal camera ${percent(
-                robot.thermalBattery,
-              )} · signal ${robot.signal}`
-            : 'Connecting to the robot…'}
-        </div>
-        {/* Chosen before a scan, never during one: changing where the data
-            comes from mid-incident would be its own hazard. */}
-        <div className="mt-8">
+      <div className="bg-grid flex min-h-0 flex-1 flex-col overflow-y-auto px-screen-inset py-4">
+        <div className="mx-auto my-auto flex w-full max-w-[72rem] flex-col items-center gap-[clamp(0.75rem,2.5dvh,1.75rem)]">
+          <h1 className="text-center text-[clamp(2rem,3.5vw,3rem)] leading-tight font-bold tracking-tight">
+            {resumable ? 'Scan not ended' : 'Ready to scan'}
+          </h1>
           <SourcePicker />
-        </div>
-
-        <div className="mt-8 w-[38rem]">
-          {resumable ? (
-            <Button
-              variant="primary"
-              size="xl"
-              icon="mapping"
-              label="RESUME SCAN"
-              sublabel={`Started ${clockTime(resumable.startedAt)} · ${resumable.floors.length} floor${
-                resumable.floors.length === 1 ? '' : 's'
-              }`}
-              fullWidth
-              id="resume-scan"
-              onPress={() => store.resumeScan()}
-            />
-          ) : (
-            <Button
-              variant="primary"
-              size="xl"
-              icon="mapping"
-              label="START SCAN"
-              fullWidth
-              id="start-scan"
-              onPress={() => store.startScan()}
-            />
-          )}
+          <div className="w-full max-w-[38rem]">
+            {resumable ? (
+              <Button
+                variant="primary"
+                size="xl"
+                icon="mapping"
+                label="RESUME SCAN"
+                sublabel={`Started ${clockTime(resumable.startedAt)} · ${resumable.floors.length} floor${
+                  resumable.floors.length === 1 ? '' : 's'
+                }`}
+                fullWidth
+                id="resume-scan"
+                onPress={() => store.resumeScan()}
+              />
+            ) : (
+              <Button
+                variant="primary"
+                size="xl"
+                icon="mapping"
+                label="START SCAN"
+                fullWidth
+                id="start-scan"
+                onPress={() => store.startScan()}
+              />
+            )}
+          </div>
         </div>
       </div>
     </AppShell>

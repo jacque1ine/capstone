@@ -10,27 +10,27 @@ export const SOURCES = [
   {
     id: 'simulated',
     label: 'Simulated robot',
-    detail: 'Made-up house, drives and stops. For usability tests.',
+    detail: 'Practice driving in a test house.',
   },
   {
     id: 'recorded',
     label: 'Recorded feed',
-    detail: 'The robot team’s replay, playing in the app. Nothing to run.',
+    detail: 'Replay a saved run in the app.',
   },
   {
     id: 'live',
     label: 'Live feed',
-    detail: 'A websocket: the replay server, or rosbridge on the robot.',
+    detail: 'Stream from the replay server or rosbridge.',
   },
   {
     id: 'ugv01',
     label: 'UGV01 robot',
-    detail: 'The real robot, driven through the bridge on the laptop.',
+    detail: 'Drive the robot through the laptop bridge.',
   },
   {
     id: 'pi',
     label: 'Pi lidar map',
-    detail: 'The Pi’s LiDAR map, with people from the camera and radar.',
+    detail: 'LiDAR map with people detected by camera and radar.',
   },
 ] as const
 
