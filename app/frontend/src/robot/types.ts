@@ -132,6 +132,7 @@ export type RobotState = {
   thermalBattery: number | null
   signal: 'strong' | 'ok' | 'weak' | 'lost'
   mapping: boolean
+  mapStatus?: "Live" | "Stale" | "Pose lost" | "Ended"
   /** Hottest reading in the camera's view, °C, or null where there is no camera. */
   hottestTemp: number | null
   /** Timestamp (ms) of the last message from the robot. */

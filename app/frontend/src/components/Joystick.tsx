@@ -56,18 +56,19 @@ export function Joystick({
       const box = pad.getBoundingClientRect()
       const dx = clientX - (box.left + box.width / 2)
       const dy = clientY - (box.top + box.height / 2)
-      const limit = radius - knobRadius
-      const dist = Math.hypot(dx, dy)
-      const k = dist > limit ? limit / dist : 1
-      const x = dx * k
-      const y = dy * k
-      setKnob({ x, y })
-      vector.current = {
-        forward: clamp(-y / limit),
-        turn: clamp(-x / limit),
-      }
+      // Use the full pad for steering. Small thumb offsets should still drive straight.
+      const horizontal = clamp(dx / (box.width / 2 || padWidth / 2))
+      const vertical = clamp(dy / (box.height / 2 || radius))
+      const steering = deadZone(horizontal, 0.3)
+      const forward = -deadZone(vertical, 0.16)
+      const turn = -steering * Math.abs(steering)
+      vector.current = { forward, turn }
+      setKnob({
+        x: -turn * (padWidth / 2 - knobRadius),
+        y: -forward * (radius - knobRadius),
+      })
     },
-    [radius, knobRadius],
+    [radius, knobRadius, padWidth],
   )
 
   const release = useCallback(() => {
@@ -87,7 +88,7 @@ export function Joystick({
       } ${disabled ? 'border-dashed border-disabled-border' : 'border-divider'}`}
       style={{ width: padWidth, height: size }}
       role="application"
-      aria-label="Drive joystick: hold and drag to drive, let go to stop"
+      aria-label="Drive joystick: up for forward, down for reverse, left or right to turn. Release to stop."
       onPointerDown={(e) => {
         if (disabled) return
         try {
@@ -112,28 +113,32 @@ export function Joystick({
         className={`absolute inset-2 ${width ? 'rounded-chip' : 'rounded-full'} bg-surface`}
         aria-hidden
       />
+      <span aria-hidden className="pointer-events-none absolute left-3 font-bold">↶</span>
+      <span aria-hidden className="pointer-events-none absolute right-3 font-bold">↷</span>
       <div
-        className={`relative rounded-full border-[3px] ${
+        className={`relative flex items-center justify-center rounded-full border-[3px] ${
           disabled ? 'border-disabled-border bg-disabled-bg' : 'border-robot-outline bg-primary'
         } ${knob ? '' : 'transition-transform duration-[40ms]'}`}
         style={{
           width: knobRadius * 2,
           height: knobRadius * 2,
-          marginBottom: 14,
           transform: `translate(${knob?.x ?? 0}px, ${knob?.y ?? 0}px)`,
         }}
-      />
-      <span
-        className={`pointer-events-none absolute bottom-2 text-caption font-bold ${
-          knob ? 'text-warn' : 'text-text-secondary'
-        }`}
       >
-        {knob ? 'Driving' : 'Hold to drive'}
-      </span>
+        <span aria-hidden className="pointer-events-none text-center text-caption font-bold text-white">
+          ↑<br />{!knob ? 'Drive' : knob.y < 0 ? 'Forward' : knob.y > 0 ? 'Reverse' : knob.x ? 'Turn' : 'Neutral'}<br />↓
+        </span>
+      </div>
     </div>
   )
 }
 
 function clamp(v: number): number {
   return Math.max(-1, Math.min(1, v))
+}
+
+
+function deadZone(value: number, threshold: number): number {
+  if (Math.abs(value) <= threshold) return 0
+  return Math.sign(value) * (Math.abs(value) - threshold) / (1 - threshold)
 }

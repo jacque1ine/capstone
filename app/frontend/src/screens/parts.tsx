@@ -24,7 +24,10 @@ export function RobotStatus({ robot }: { robot: RobotState | null }) {
 
   return (
     <StatusCluster>
-      {lost ? (
+      {robot.mapStatus ? (<>
+        <StatusPill icon="mapping" label="Map" value={robot.mapStatus} tone={robot.mapping ? "ok" : "warn"} />
+        <StatusPill icon="signal" label="Control" value={lost ? "Lost" : "Live"} tone={lost ? "bad" : "ok"} />
+      </>) : lost ? (
         <StatusPill icon="warning" label="Signal" value="No signal" tone="bad" />
       ) : (
         <>

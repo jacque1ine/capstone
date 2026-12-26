@@ -65,6 +65,25 @@ TURN_SCALE = 1.0      # tracks slip when turning. Spin the robot one full turn a
 BATTERY_EMPTY_V = 9.0   # 3S Li-ion: robot may shut down near 9 V (Waveshare wiki)
 BATTERY_FULL_V = 12.6
 
+IMU_ENABLED = os.getenv("UGV_IMU") == "1"
+TRACK_WIDTH = float(os.getenv("UGV_WIDTH", TRACK_WIDTH))
+TURN_SCALE = float(os.getenv("UGV_TURN_SCALE", TURN_SCALE))
+if not (0 < TRACK_WIDTH < math.inf and 0 < TURN_SCALE < math.inf):
+    raise ValueError("invalid track calibration")
+
+
+def parse_imu(raw, timestamp):
+    """Keep unverified readings in firmware units until calibrated."""
+    try:
+        gyro = [float(raw["g" + axis]) for axis in "xyz"]
+        accel = [float(raw["a" + axis]) for axis in "xyz"]
+    except (KeyError, ValueError, TypeError):
+        return None
+    if not all(map(math.isfinite, gyro + accel)):
+        return None
+    return dict(timestamp=timestamp, gyro=gyro, accel=accel)
+
+
 log = logging.getLogger("ugv01-bridge")
 
 
@@ -93,7 +112,7 @@ class SerialRobot:
 
     def __init__(self, port):
         import serial  # only needed on the Pi
-        self.ser = serial.Serial(port, 115200, timeout=0.2)
+        self.ser = serial.Serial(port, 115200, timeout=0.012)
 
     def _write(self, cmd):
         self.ser.write((json.dumps(cmd) + "\n").encode("utf-8"))
@@ -104,7 +123,10 @@ class SerialRobot:
     def feedback(self):
         self.ser.reset_input_buffer()
         self._write({"T": 130})
-        deadline = time.time() + 0.3
+        if IMU_ENABLED:
+            self._write({"T": 126})
+        tracks = imu = None
+        deadline = time.time() + 0.065
         while time.time() < deadline:
             line = self.ser.readline()
             try:
@@ -112,8 +134,14 @@ class SerialRobot:
             except ValueError:
                 continue
             if msg.get("T") == 1001:
-                return msg
-        return None
+                tracks = msg
+            elif "gx" in msg:
+                imu = msg
+            if tracks and (imu or not IMU_ENABLED):
+                break
+        if tracks and imu:
+            tracks["imu"] = imu
+        return tracks
 
 
 class FakeRobot:
@@ -166,6 +194,14 @@ class Bridge:
         self.v = self.w = 0.0
         self.volts = None
         self.robot_ok = False
+        self.imu = None
+        self.tracks = None
+
+    def telemetry(self):
+        fresh = self.robot_ok and self.last_t is not None and 0 <= time.time() - self.last_t < WATCHDOG_S
+        return dict(timestamp=self.last_t, fresh=fresh, pose=[self.x, self.y, self.theta],
+                    tracks=self.tracks if fresh else None, imu=self.imu if fresh else None,
+                    odom=self.odom_msg(self.last_t) if fresh else None)
 
     # -- commands from the app --
     def on_cmd_vel(self, msg):
@@ -205,14 +241,18 @@ class Bridge:
     def update_pose(self, fb):
         now = time.time()
         dt = 0.0 if self.last_t is None else now - self.last_t
+        if not 0 <= dt <= WATCHDOG_S:
+            dt = 0.0
+        self.tracks = [fb["L"], fb["R"]]
+        self.imu = parse_imu(fb.get("imu", {}), now)
         if self.yaw0 is None:
-            self.yaw0 = fb["y"]  # the robot's starting direction becomes 0 rad (+x)
+            self.yaw0 = fb.get("y", 0)  # the robot's starting direction becomes 0 rad (+x)
         self.v = (fb["L"] + fb["R"]) / 2.0
         self.w = TURN_SCALE * (fb["R"] - fb["L"]) / TRACK_WIDTH
 
         # Both headings are kept, relative to the starting direction, so they can be compared.
         self.track_heading += self.w * dt
-        imu_heading = math.radians(YAW_SIGN * (fb["y"] - self.yaw0))
+        imu_heading = math.radians(YAW_SIGN * (fb.get("y", 0) - self.yaw0))
         heading = self.track_heading if HEADING_SOURCE == "tracks" else imu_heading
         self.theta = math.atan2(math.sin(heading), math.cos(heading))
 
@@ -281,6 +321,10 @@ class Bridge:
                 fb = None
                 if self.robot_ok:
                     log.warning("lost robot feedback: %s", e)
+            if not isinstance(fb, dict) or not all(
+                isinstance(fb.get(k), (float, int)) and math.isfinite(fb[k]) for k in ("L", "R")
+            ):
+                fb = None
             if fb is not None:
                 if not self.robot_ok:
                     log.info("robot feedback OK (battery %.2f V)", fb.get("v", 0))
@@ -292,6 +336,7 @@ class Bridge:
                     await self.publish("/battery_state", self.current("/battery_state"))
             else:
                 self.robot_ok = False
+                self.last_t = None
             tick += 1
             await asyncio.sleep(max(0.0, period - (time.time() - start)))
 
@@ -299,10 +344,20 @@ class Bridge:
 PUBLISHED = {"/pose", "/odom", "/battery_state"}
 
 
+async def telemetry(request):
+    if request.remote not in ("127.0.0.1", "::1"):
+        raise web.HTTPForbidden()
+    return web.json_response(request.app["bridge"].telemetry())
+
+
 async def websocket(request):
     bridge = request.app["bridge"]
     ws = web.WebSocketResponse(heartbeat=5)
-    await ws.prepare(request)
+    try:
+        await ws.prepare(request)
+    except ConnectionResetError:
+        # The browser may cancel the handshake before becoming a controller.
+        return web.Response(status=400)
     bridge.clients[ws] = set()
     log.info("app connected (%d client(s))", len(bridge.clients))
     try:
@@ -318,6 +373,8 @@ async def websocket(request):
             op, topic = message.get("op"), message.get("topic")
             if op == "subscribe" and topic in PUBLISHED:
                 bridge.clients[ws].add(topic)
+                if topic != "/battery_state" and not bridge.robot_ok:
+                    continue
                 await ws.send_json({"op": "publish", "topic": topic, "msg": bridge.current(topic)})
             elif op == "unsubscribe":
                 bridge.clients[ws].discard(topic)
@@ -329,8 +386,7 @@ async def websocket(request):
     finally:
         bridge.clients.pop(ws, None)
         log.info("app disconnected (%d client(s))", len(bridge.clients))
-        if not bridge.clients:
-            bridge.on_stop()
+        bridge.on_stop()
     return ws
 
 
@@ -366,6 +422,7 @@ def main():
 
     app = web.Application()
     app["bridge"] = Bridge(robot)
+    app.router.add_get("/telemetry", telemetry)
     app.router.add_get("/ws", websocket)
     app.router.add_get("/", websocket)  # roslibjs connects to the root path by default
     app.on_startup.append(start_loop)
