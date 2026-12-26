@@ -70,7 +70,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9091)
-    parser.add_argument("--source", choices=["mock", "flir"], default="mock")
+    parser.add_argument("--source", choices=["mock", "flir", "ros2"], default="mock")
     parser.add_argument(
         "--telemetry", help="Follow a fake bridge instead of the automatic tour"
     )
@@ -81,6 +81,10 @@ def main():
         from .flir import flir
 
         source = flir(args.flir_url)
+    if args.source == "ros2":
+        from .ros import ros2
+
+        source = ros2()
     web.run_app(Hub(source).app(), host=args.host, port=args.port)
 
 
