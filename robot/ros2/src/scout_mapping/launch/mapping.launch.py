@@ -3,7 +3,7 @@ from ament_index_python.packages import get_package_share_directory as share
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.substitutions import LaunchConfiguration as Arg
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -12,6 +12,8 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     config = Path(share("scout_mapping")) / "config"
     defaults = dict(
+        simulation="false",
+        odom_scale="1.0",
         port="/dev/ttyUSB0",
         baud="115200",
         ekf="false",
@@ -39,6 +41,7 @@ def generate_launch_description():
             Node(
                 package="sllidar_ros2",
                 executable="sllidar_node",
+                condition=UnlessCondition(Arg("simulation")),
                 parameters=[
                     dict(
                         serial_port=Arg("port"),
@@ -55,7 +58,15 @@ def generate_launch_description():
                     {
                         k: ParameterValue(Arg(k), value_type=t)
                         for k, t in dict(
-                            ekf=bool, url=str, gyro_scale=float, accel_scale=float
+                            simulation=bool,
+                            odom_scale=float,
+                            laser_x=float,
+                            laser_y=float,
+                            laser_yaw=float,
+                            ekf=bool,
+                            url=str,
+                            gyro_scale=float,
+                            accel_scale=float,
                         ).items()
                     }
                 ],

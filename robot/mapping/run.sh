@@ -13,8 +13,16 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 0' INT TERM
+monitor() {
+  while true; do
+    for pid in "${children[@]}"; do
+      if ! kill -0 "$pid" 2>/dev/null; then echo 'A service exited' >&2; exit 1; fi
+    done
+    sleep 1
+  done
+}
 case "$mode" in
-  mock)
+  mock|slam)
     # Non-interactive shells can inherit an older system Node even with nvm installed.
     supports_vite() {
       node -e 'const [major, minor] = process.versions.node.split(".").map(Number)
@@ -34,6 +42,26 @@ case "$mode" in
     echo "Running SCOUT with Node $(node -v)"
     python=.venv/bin/python
     npm --prefix app/frontend run tokens
+    if [[ $mode == slam ]]; then
+      # Keep both WebSockets on loopback and separate from the regular bridge.
+      docker build -t scout-jazzy robot/ros2
+      mkdir -p .scout/slam
+      cid=$(docker run -d --rm --name scout-slam --stop-signal SIGINT \
+        -p 127.0.0.1:19090:9090 -p 127.0.0.1:19091:9091 \
+        -v "$PWD/robot/mapping:/scout/robot/mapping:ro" \
+        -v "$PWD/ugv01/bridge:/scout/ugv01/bridge:ro" \
+        -v "$PWD/.scout/slam:/data" -e PYTHONPATH=/scout \
+        scout-jazzy bash -c 'source install/setup.bash && exec ros2 launch scout_mapping simulation.launch.py "$@"' simulation "$@")
+      trap 'docker stop "$cid" >/dev/null 2>&1 || true; cleanup' EXIT
+      docker logs -f "$cid" &
+      children+=($!)
+      export VITE_ROBOT_URL=ws://127.0.0.1:19090/ws
+      export VITE_MAPPING_WS=ws://127.0.0.1:19091/ws
+      app/frontend/node_modules/.bin/vite app/frontend --host 127.0.0.1 --port 5174 --strictPort &
+      children+=($!)
+      echo 'SLAM simulation — open http://127.0.0.1:5174/?source=scout'
+      monitor
+    fi
     bridge=(--fake)
     mapping=(--telemetry http://127.0.0.1:9090/telemetry)
     ;;
@@ -48,7 +76,7 @@ case "$mode" in
       mapping=(--flir-url "${FLIR_URL:-http://flirpi.local:8000}")
     fi
     ;;
-  *) echo 'Expected mock, ros2 or flir' >&2; exit 2 ;;
+  *) echo 'Expected mock, slam, ros2 or flir' >&2; exit 2 ;;
 esac
 # Refuse to combine a simulation with an already-running controller.
 "$python" - "$host" "$mode" <<'PY'
@@ -73,9 +101,4 @@ else
   "$python" -m http.server 8080 --bind "$host" --directory app/frontend/dist &
 fi
 children+=($!)
-while true; do
-  for pid in "${children[@]}"; do
-    if ! kill -0 "$pid" 2>/dev/null; then echo 'A service exited' >&2; exit 1; fi
-  done
-  sleep 1
-done
+monitor

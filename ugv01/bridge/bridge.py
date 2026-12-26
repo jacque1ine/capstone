@@ -353,7 +353,11 @@ async def telemetry(request):
 async def websocket(request):
     bridge = request.app["bridge"]
     ws = web.WebSocketResponse(heartbeat=5)
-    await ws.prepare(request)
+    try:
+        await ws.prepare(request)
+    except ConnectionResetError:
+        # The browser may cancel the handshake before becoming a controller.
+        return web.Response(status=400)
     bridge.clients[ws] = set()
     log.info("app connected (%d client(s))", len(bridge.clients))
     try:

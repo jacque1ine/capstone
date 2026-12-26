@@ -27,6 +27,46 @@ Open [SCOUT](http://127.0.0.1:5173/?source=scout), start a scan, select Drive an
 
 Use an isolated trusted Wi-Fi router with client isolation disabled. WAN can be unplugged. Reserve an address for the host and connect the iPad to that SSID. Use `SCOUT_HOST=0.0.0.0 robot/mapping/run.sh` and open `http://HOST_IP:5173/?source=scout`. These services have no authentication or TLS. Keep them off public networks. Avoid HTTPS pages with insecure WebSockets. Separate hosts can use `?source=scout&robot=ws://PI_IP:9090/ws&mapping=ws://PI_IP:9091/ws` or the existing robot configuration and `VITE_MAPPING_WS`.
 
+## Real SLAM Toolbox with a simulated robot on Mac
+
+Start Docker Desktop and use a **Mac terminal** in the checkout. If the prompt looks like `root@…:/ws#`, type `exit` first. After the frontend install above, run:
+
+```sh
+robot/mapping/run.sh slam
+```
+
+Open [SCOUT with ROS](http://127.0.0.1:5174/?source=scout), start a scan and select Drive. Hold the joystick upward. The initial pose faces the opening in the divider 1.5 m ahead. Drive through it to uncover space hidden behind the divider, pivot, then come back. The map should change and the marker should follow. The original port 5173 demo still uses its own simple grid.
+
+The launcher builds the Jazzy image and starts a container called `scout-slam`. Vite runs on the Mac. Only loopback ports 19090 (fake bridge) and 19091 (ROS mapping) are forwarded. No real driver or serial device is used. The ROS launch uses read-only mounts of robot/mapping and ugv01/bridge. Use the launcher to supply those mounts. Each launch creates a new SQLite journal under .scout/slam. Ctrl-C in the launcher terminal stops the stack. If interrupted unexpectedly, use `docker stop scout-slam` before restarting.
+
+```text
+Joystick → fake tracks → simulated pose → 360 rays → /scan ────────┐
+                              └→ /odom + odom → base_link TF ──────┤
+                                                              SLAM Toolbox
+SCOUT map ← WebSocket ← /map + map → base_link TF ←────────────────┘
+```
+
+In a second Mac terminal, sample five seconds of ROS traffic and compare positions while stopped:
+
+```sh
+docker exec scout-slam bash -c 'source install/setup.bash && python3 -m robot.mapping.inspect_slam'
+```
+
+Expect about 10 Hz for /scan and /odom, and 1 Hz for /map. Discovery can lower the first sample. At startup, the back, right, front and left distances are 4, 3, 5 and 3 metres. The checker verifies 360 rays, a single SLAM Toolbox map publisher, free and occupied cells, and the corrected TF. To inspect individual messages, enter the running container:
+
+```sh
+docker exec -it scout-slam bash
+source install/setup.bash
+ros2 topic echo /scan --once --field ranges
+ros2 topic echo /odom --once
+ros2 topic info /map -v
+ros2 run tf2_ros tf2_echo map base_link
+```
+
+To test drift correction, stop the launcher and run `robot/mapping/run.sh slam odom_scale:=1.1`. Drive straight for roughly six seconds at Slow, release, wait for two map updates and repeat the checker. The 10% distance bias affects reported odometry only. Compare the odometry and SLAM errors relative to the simulated pose. Returning near the start tests consistency but does not establish that a loop closure occurred.
+
+The world is a 9 m by 6 m room with two cabinets, a divider and a 2 m opening. The simulation uses instantaneous planar rays and a circular collision boundary. It does not model sensor noise, scan distortion, IMU readings or track slip. No occupancy cells are passed from this world to SLAM.
+
 ## Raspberry Pi 4
 
 Use 64-bit Ubuntu 24.04. Install [ROS 2 Jazzy ros-base and development tools](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) for ROS mode. Build the frontend on the Mac with `npm --prefix app/frontend run build` and copy the complete generated `app/frontend/dist` directory to the same path on the Pi, or build there after npm ci.
@@ -115,7 +155,7 @@ Start Scan sends `{"action":"start","id":"unique-id"}`. End sends `{"action":"en
 sqlite3 .scout/mock.sqlite 'select distinct session from events'
 .venv/bin/python -m robot.mapping.server --source mock --replay SESSION_ID
 # Automated checks
-.venv/bin/python -m unittest robot.mapping.test_pipeline robot.mapping.test_sessions robot.mapping.test_flir robot.mapping.test_ros
+.venv/bin/python -m unittest robot.mapping.test_room robot.mapping.test_pipeline robot.mapping.test_sessions robot.mapping.test_flir robot.mapping.test_ros
 .venv/bin/python ugv01/bridge/test_bridge.py
 npm --prefix app/frontend test
 npm --prefix app/frontend run build
