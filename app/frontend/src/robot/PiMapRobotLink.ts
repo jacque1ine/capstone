@@ -203,7 +203,7 @@ export function decodeCells(base64: string): Int8Array {
   return data
 }
 
-function toPerson(p: NonNullable<PiMapReading['people']>[number]): PersonMark {
+export function toPerson(p: NonNullable<PiMapReading['people']>[number]): PersonMark {
   return {
     id: p.id,
     x: p.x_m,

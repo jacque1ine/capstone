@@ -1,3 +1,4 @@
+import { ScoutRobotLink } from "./ScoutRobotLink"
 import type { RobotLink } from './RobotLink'
 import { FakeRobotLink } from './FakeRobotLink'
 import { RecordedRobotLink } from './RecordedRobotLink'
@@ -32,6 +33,7 @@ export const SOURCES = [
     label: 'Pi lidar map',
     detail: 'LiDAR map with people detected by camera and radar.',
   },
+  { id: "scout", label: "SCOUT", detail: "Drive with live LiDAR mapping." },
 ] as const
 
 export type SourceId = (typeof SOURCES)[number]['id']
@@ -41,6 +43,7 @@ export function sourceInfo(id: SourceId) {
 }
 
 export function createLink(id: SourceId): RobotLink {
+  if (id === "scout") return new ScoutRobotLink(ugv01Url(), new URLSearchParams(pageSearch()).get("mapping") || import.meta.env.VITE_MAPPING_WS || `ws://${pageHost()}:9091/ws`)
   if (id === 'recorded') return new RecordedRobotLink()
   if (id === 'live') return new FeedRobotLink(liveFeedUrl())
   if (id === 'ugv01') return new BridgeRobotLink(ugv01Url())
