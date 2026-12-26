@@ -15,6 +15,23 @@ trap cleanup EXIT
 trap 'exit 0' INT TERM
 case "$mode" in
   mock)
+    # Non-interactive shells can inherit an older system Node even with nvm installed.
+    supports_vite() {
+      node -e 'const [major, minor] = process.versions.node.split(".").map(Number)
+        process.exit((major === 20 && minor >= 19) || (major === 22 && minor >= 12) || major > 22 ? 0 : 1)' 2>/dev/null
+    }
+    if ! supports_vite; then
+      export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+      if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+        source "$NVM_DIR/nvm.sh" --no-use
+        nvm use --silent 24 || true
+      fi
+      if ! supports_vite; then
+        echo "SCOUT needs a newer Node.js. Install Node 24 (nvm install 24), then rerun robot/mapping/run.sh." >&2
+        exit 1
+      fi
+    fi
+    echo "Running SCOUT with Node $(node -v)"
     python=.venv/bin/python
     npm --prefix app/frontend run tokens
     bridge=(--fake)

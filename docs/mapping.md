@@ -17,6 +17,8 @@ iPad SCOUT ── ws :9090/ws ── UGV bridge ── GPIO UART or fake tracks
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r robot/mapping/requirements.txt
+# With nvm, install and activate the version in .nvmrc
+nvm install 24
 npm --prefix app/frontend ci
 robot/mapping/run.sh
 ```
