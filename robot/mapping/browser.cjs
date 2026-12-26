@@ -52,12 +52,15 @@ const map = () =>
     const b = await p
       .getByRole('application', { name: /Drive joystick/ })
       .boundingBox()
-    await p.mouse.move(b.x + b.width / 2, b.y + 6)
+    await p.mouse.move(b.x + b.width / 2 + 23, b.y + 6)
     await p.mouse.down()
     await wait(1600)
     const feedback = () =>
       fetch('http://127.0.0.1:19390/telemetry').then((r) => r.json())
-    assert((await feedback()).pose[0] > 0.05)
+    const { pose, tracks } = await feedback()
+    assert(pose[0] > 0.15)
+    assert.equal(pose[2], 0)
+    assert.equal(tracks[0], tracks[1])
     assert.notEqual(old, await marker.getAttribute('d'))
     m.kill()
     await p.getByText('Stale', { exact: true }).waitFor()
