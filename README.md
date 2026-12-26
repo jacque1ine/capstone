@@ -1,5 +1,7 @@
 # SCOUT
 
+[Run the combined LiDAR and drive simulation or deploy to the Pi](docs/mapping.md)
+
 SCOUT is a SYDE 461/462 capstone prototype for Waterloo Fire Rescue. FireMap
 is the landscape iPad app. It can display a map and robot pose, show thermal
 and visible-light images, and send drive and STOP commands to the Waveshare
