@@ -11,3 +11,7 @@ app/frontend/src/styles/tokens.generated.css
 # Screenshots taken while checking screens, and logs from test runs
 screenshots/*.png
 app/backend/logs/
+
+.venv/
+__pycache__/
+.scout/
