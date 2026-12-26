@@ -75,7 +75,6 @@ async def ros2():
     version = 0
     mapped = -math.inf
     next_status = next_pose = 0
-    trail = []
 
     def spin():
         nonlocal version, mapped, next_status, next_pose
@@ -97,12 +96,7 @@ async def ros2():
             if status["localized"]:
                 t = transform.transform
                 xy = [t.translation.x, t.translation.y]
-                if not trail or math.dist(trail[-1], xy) > 0.05:
-                    trail.append(xy)
-                    del trail[:-500]
-                events.append(
-                    pose(*xy, yaw(t.rotation), timestamp, trail_m=trail.copy())
-                )
+                events.append(pose(*xy, yaw(t.rotation), timestamp))
             if now >= next_status:
                 next_status = now + 1
                 events.append(status)

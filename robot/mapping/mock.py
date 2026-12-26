@@ -25,7 +25,6 @@ class Room:
 
 async def simulate(telemetry=None):
     room = Room()
-    trail = []
     tick = 0
     async with aiohttp.ClientSession(
         timeout=aiohttp.ClientTimeout(total=0.3)
@@ -55,10 +54,7 @@ async def simulate(telemetry=None):
                     1.6 * math.cos(t),
                     math.atan2(-1.6 * math.sin(t), 2 * math.cos(t)),
                 )
-            if not trail or math.dist(trail[-1], (x, y)) > 0.04:
-                trail.append([x, y])
-                trail = trail[-500:]
-            yield pose(x, y, a, trail_m=trail)
+            yield pose(x, y, a)
             if tick % 10 == 0:
                 yield room.scan(x, y, tick // 10)
                 yield health(True, True, False)

@@ -1,7 +1,6 @@
 import math
 import argparse
 import asyncio
-import json
 import uuid
 from aiohttp import web
 from .mock import simulate
@@ -20,7 +19,7 @@ class Hub:
             self.publish(frame("session", id=uuid.uuid4().hex, active=True))
         self.latest["status"] = health(False)
         self.current = {}
-        self.trail = []
+        self.trail = self.latest.get("pose", {}).get("trail_m", []).copy()
         self.version = self.latest.get("map", {}).get("version", 0)
 
     def publish(self, event):
@@ -78,7 +77,11 @@ class Hub:
 
     async def connect(self, request):
         ws = web.WebSocketResponse(heartbeat=5)
-        await ws.prepare(request)
+        try:
+            await ws.prepare(request)
+        except ConnectionResetError:
+            # React development mode can close a link during the upgrade.
+            return web.Response(status=400)
         pending, wake = self.clients[ws] = (self.latest.copy(), asyncio.Event())
         wake.set()
 
@@ -109,6 +112,13 @@ class Hub:
 
     async def lifecycle(self, app):
         reader = asyncio.create_task(self.run())
+
+        def finished(task):
+            if not task.cancelled() and task.exception():
+                app.logger.error("Mapping source failed", exc_info=task.exception())
+                self.publish(health(False))
+
+        reader.add_done_callback(finished)
         yield
         reader.cancel()
         await asyncio.gather(reader, return_exceptions=True)

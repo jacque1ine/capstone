@@ -127,7 +127,7 @@ export class ScoutRobotLink implements RobotLink {
       if (ws !== this.socket) return
       try {
         const event: Event = JSON.parse(e.data)
-        if (event.type === 'status') arm()
+        if (event.type === 'status' && this.status !== 'Ended') arm()
         this.receive(event)
       } catch {
         ws.close()
@@ -161,9 +161,12 @@ export class ScoutRobotLink implements RobotLink {
         this.trail = []
         this.status = 'Stale'
       }
-      if (!e.active) this.status = 'Ended'
+      if (!e.active) {
+        this.status = 'Ended'
+        clearTimeout(this.timeout)
+      }
     }
-    if (e.type === 'status')
+    if (e.type === 'status' && this.status !== 'Ended')
       this.status = e.stale ? 'Stale' : e.localized ? 'Live' : 'Pose lost'
     if (
       e.type === 'map' &&
