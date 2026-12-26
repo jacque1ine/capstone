@@ -70,12 +70,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9091)
-    parser.add_argument("--source", choices=["mock"], default="mock")
+    parser.add_argument("--source", choices=["mock", "flir"], default="mock")
     parser.add_argument(
         "--telemetry", help="Follow a fake bridge instead of the automatic tour"
     )
+    parser.add_argument("--flir-url", default="http://flirpi.local:8000")
     args = parser.parse_args()
     source = simulate(args.telemetry)
+    if args.source == "flir":
+        from .flir import flir
+
+        source = flir(args.flir_url)
     web.run_app(Hub(source).app(), host=args.host, port=args.port)
 
 
